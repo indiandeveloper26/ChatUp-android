@@ -223,7 +223,19 @@ const [alluser, setalluser] = useState()
   let userlocal=async()=>{
     const getusrname= await AsyncStorage.getItem('username')
     setusernmae(getusrname)
+    try {
+    const getusrname= await AsyncStorage.getItem('username')
+    const gtapi=await axios.post('http://192.168.31.144:4000/saveuser/alluser',{usernamee:getusrname})
     
+    //   Alert.alert('userdd',usernmae)
+       console.warn('dataapi',gtapi.data.datatt. addusername)
+     setloding(false)
+    //  Alert.alert("api cfalling")
+          setalluser(gtapi.data.datatt. addusername)
+      } catch (error) {
+        // Alert.alert("error")
+        console.warn('eror',error)
+      }
     // Alert.alert("yes",usernmae)
   }
 
@@ -237,7 +249,7 @@ const [alluser, setalluser] = useState()
   //  Alert.alert("api cfalling")
         setalluser(gtapi.data.datatt. addusername)
     } catch (error) {
-      Alert.alert("error")
+    //   Alert.alert("error")
       console.warn('eror',error)
     }
   

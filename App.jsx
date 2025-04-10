@@ -9,6 +9,7 @@ import adduer from './src/component/adduser';
 import loging from './src/screen/loging';
 import Sing from './src/screen/singup';
 import SearchScreen from './src/component/searchbar';
+import room from './src/screen/chatroom';
 function HomeScreen() {
   let naviation=useNavigation()
   return (
@@ -43,6 +44,7 @@ function RootStack() {
 
       <Stack.Screen name="singup" component={Sing} />
 
+      <Stack.Screen name="room" component={room} />
     </Stack.Navigator>
   );
 }
