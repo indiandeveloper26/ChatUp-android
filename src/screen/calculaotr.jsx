@@ -73,7 +73,7 @@ else{
           <TouchableOpacity style={styles.button} onPress={() => handlePress('5')}>
             <Text style={styles.buttonText}>5</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={() => handlePress('6')}>
+          <TouchableOpacity onLongPress={()=>navigation.navigate("adduser")} style={styles.button} onPress={() => handlePress('6')}>
             <Text style={styles.buttonText}>6</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.button} onPress={() => handlePress('*')}>

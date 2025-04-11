@@ -36,7 +36,7 @@ setTimeout(() => {
 
   
 const getusraddd=async()=>{
-  const getapi= await (await axios.post('http://192.168.31.144:4000/saveuser/alluser',{username:localusernam})).data
+  const getapi= await (await axios.post('https://final-chat-sever-1-1.onrender.com/saveuser/alluser',{username:localusernam})).data
 console.log(getapi)
 }
 
@@ -48,10 +48,14 @@ console.log(getapi)
 
 const adduser=async(item)=>{
 
-  let gtapi=(await axios.post('http://192.168.31.144:4000/saveuser/adduser',{localusernam,adduser:item})).data
+try {
+  let gtapi=(await axios.post('https://final-chat-sever-1-1.onrender.com/saveuser/adduser',{localusernam,adduser:item})).data
 
-navigation.navigate('adduser')
-console.log('useradd',gtapi)
+  navigation.navigate('adduser')
+  console.log('useradd',gtapi)
+} catch (error) {
+  Alert.alert("error")
+}
 
 
 }
@@ -91,7 +95,7 @@ const search=async()=>{
 
  
 // Alert.alert('seac now')
-  const getapi= await (await axios.post('http://192.168.31.144:4000/search',{username:searchText})).data
+  const getapi= await (await axios.post('https://final-chat-sever-1-1.onrender.com/search',{username:searchText})).data
 
 
 

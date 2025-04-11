@@ -52,17 +52,18 @@ const Sing = () => {
 
 
       try {
-          const api=await  (await axios.post('http://192.168.31.144:4000/saveuser/singup',{username:email,password:confirmPassword})).data
+          const api=await  (await axios.post('https://final-chat-sever-1-1.onrender.com/saveuser/singup',{username:email,password:confirmPassword})).data
           console.warn('first',api.token)
 
 
           await AsyncStorage.setItem('tokenn',api.token)
+          await AsyncStorage.setItem('username',api.user.username)
         
        
           console.warn('tokenget',api.token)
 
           if (api.token) {
-           navigation.navigate('Adduser')
+           navigation.navigate('adduser')
           }
 
       } catch (error) {

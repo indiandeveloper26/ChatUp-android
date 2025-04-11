@@ -4,16 +4,17 @@ import { View, Text, TextInput, Button, FlatList, StyleSheet, Alert, ScrollView 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import io from 'socket.io-client';
 import axios from 'axios';
+import { useNavigation } from '@react-navigation/native';
 
 // Connect to the Socket.IO server
 const socket = io('http://localhost:4000');  // Replace with your server's IP address if needed
 
 const room = ({route}) => {
 
-  const { item } = route.params;
+  // const { item } = route.params;
 
-
-Alert.alert(JSON.stringify(item))
+let navigation= useNavigation()
+// Alert.alert(JSON.stringify(item))
 
 console.warn('usrnmae','useraddd')
 
@@ -85,8 +86,11 @@ let userlocal=async()=>{
 
 
 useEffect(() => {
-  const socketInstance = io('http://192.168.31.144:4000'); // Connect to the server
-  setSocket(socketInstance);
+  // const socketInstance = io('http://192.168.31.144:4000');
+  //  // Connect to the server http://192.168.31.144:4000
+
+  const socketInstance = io('http://192.168.31.144:4000');
+  setSocket(socket);
 
   // Listen for username set confirmation
 
@@ -100,6 +104,12 @@ useEffect(() => {
 
 
   socketInstance.on('usernameSet', (data) => {
+
+    console.log('private',data)
+  });
+
+
+  socketInstance.on('server', (data) => {
 
     console.log('private',data)
   });
@@ -125,31 +135,53 @@ useEffect(() => {
 //   console.log(data)
 // })
 
+// const setUser = async() => {
+//   const getusrname= await AsyncStorage.getItem('username')
+//   Alert.alert("usename connect",getusrname)
 
-const setUser = () => {
-  if (socket) {
+//   socket.emit('setUsername','sahil' );
+// //   if (socket) {
 
-try {
-      socket.emit('setUsername',usrma );
+// // try {
+// //       socket.emit('setUsername','sahil' );
+// //       Alert.alert("usename connect")
 
-} catch (error) {
+// // } catch (error) {
 
-console.warn(error)
+// // console.warn(error)
 
-}      // Alert.alert('setuser')
+// // }      // Alert.alert('setuser')
 
-  }
+// //   }
 
 
 
-};
-useEffect(() => {
+// };
+
+// useEffect(() => {
 
   
-setUser()
-}, [])
+// setUser()
+// }, [])
 
 
+useEffect(() => {
+  const getUsername = async () => {
+    try {
+      const storedUsername = await AsyncStorage.getItem('username');
+      if (storedUsername) {
+        setUsername(storedUsername);
+        socketInstance.emit('setUsername', 'sahilindia');
+
+        Alert.alert("serusername")
+      }
+    } catch (e) {
+      console.log('Error fetching username:', e);
+    }
+  };
+
+  getUsername();
+}, []);
 
 
 
@@ -171,6 +203,54 @@ const sendPrivateMessage = () => {
   const [messages, setMessages] = useState([]);
 
 
+
+
+
+
+
+
+
+
+  useEffect(() => {
+    const getUsername = async () => {
+      try {
+        const storedUsername = await AsyncStorage.getItem('username');
+        if (storedUsername) {
+          setUsername(storedUsername);
+          socketInstance.emit('setUsername','sahil' );        
+            Alert.alert("hello mot")
+        }
+      } catch (e) {
+        console.log('Error fetching username:', e);
+      }
+    };
+
+    getUsername();
+  }, []);
+
+
+  const getUsername = async () => {
+
+    // setUsername(storedUsername);
+    socket.emit('setUsername','sahil' );        
+      Alert.alert("hello mot")
+    // try {
+    //   const storedUsername = await AsyncStorage.getItem('username');
+    //   if (storedUsername) {
+    //     setUsername(storedUsername);
+    //     socket.emit('setUsername','sahil' );        
+    //       Alert.alert("hello mot")
+    //   }
+    // } catch (e) {
+    //   console.log('Error fetching username:', e);
+    // }
+
+
+  };
+
+
+
+
   return (
 
    
@@ -180,7 +260,10 @@ const sendPrivateMessage = () => {
 
 
 
-<Button title='setuser' onPress={()=>setUser()}></Button>
+<Button title='setuser' onPress={()=>getUsername()}></Button>
+
+
+<Button title='setuser' onPress={()=>navigation.navigate("roomc")}></Button>
 </>
 
 

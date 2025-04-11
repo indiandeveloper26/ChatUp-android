@@ -145,7 +145,7 @@ const loging = () => {
     if (isValid) {
   
       try {
-        const api=await  (await axios.post('http://192.168.31.144:4000/saveuser/login',{username:email,password:confirmPassword})).data
+        const api=await  (await axios.post('https://final-chat-sever-1-1.onrender.com/saveuser/login',{username:email,password:confirmPassword})).data
         console.warn('first',api)
         setloding(true)
     await AsyncStorage.setItem('tokenn',api.token)

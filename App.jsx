@@ -10,6 +10,8 @@ import loging from './src/screen/loging';
 import Sing from './src/screen/singup';
 import SearchScreen from './src/component/searchbar';
 import room from './src/screen/chatroom';
+import test from './src/component/test';
+import roomc from './src/screen/room';
 function HomeScreen() {
   let naviation=useNavigation()
   return (
@@ -26,8 +28,10 @@ const Stack = createNativeStackNavigator();
 function RootStack() {
   return (
     <Stack.Navigator>
+
+{/* <Stack.Screen name="test" component={test} /> */}
             <Stack.Screen name="Call" component={call} />
-           <Stack.Screen
+           {/* <Stack.Screen
            
            options={{
             headerLeft: () => (
@@ -37,14 +41,38 @@ function RootStack() {
             ),
           }}
            
-           name="adduser" component={adduer} />
+           name="adduser" component={adduer} /> */}
+
+<Stack.Screen
+  name="adduser"
+  component={adduer}
+  options={({ navigation }) => ({
+    title: 'Add User',
+    headerLeft: () => (
+      <TouchableOpacity
+        onPress={() => navigation.navigate('Call')}
+        style={{ marginLeft: 10, padding: 5 }}
+      >
+        <Text style={{ fontSize: 16, color: '#007bff' }}>Back to Call</Text>
+      </TouchableOpacity>
+    ),
+    headerStyle: {
+      backgroundColor: '#fff',
+      elevation: 3,
+    },
+    headerTitleStyle: {
+      fontWeight: 'bold',
+    },
+  })}
+/>
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="loging" component={loging} />
       <Stack.Screen name="search" component={SearchScreen} />
 
       <Stack.Screen name="singup" component={Sing} />
-
-      <Stack.Screen name="room" component={room} />
+      {/* <Stack.Screen name="room" component={room} /> */}
+      <Stack.Screen name="room" component={roomc} />
+      {/* <Stack.Screen name="roomc" component={roomc} /> */}
     </Stack.Navigator>
   );
 }
