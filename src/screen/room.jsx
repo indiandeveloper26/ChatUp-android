@@ -3,6 +3,7 @@ import { View, Text, Button } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import from global socket.js
 import socket from '../component/socket';
+import ChatScreen from '../component/chatscreen';
 const roomc = ({route}) => {
 
   const { item } = route.params;
@@ -55,7 +56,7 @@ const sendPrivateMessage = () => {
 
     // setMessages((pre)=>[...pre,message])
    
-      socket.emit('sendMessage', 'kahna', 'private mess');
+      socket.emit('sendMessage', item.adduser, 'private mess');
        // Clear the input field after sending the message
   
  
@@ -63,19 +64,26 @@ const sendPrivateMessage = () => {
   };
 
   return (
-    <View style={{ padding: 20 }}>
-      <Text>👤 Username: {username}</Text>
-      {/* <Text>👤  {JSON.stringify(item)}</Text> */}
-      <Text>Socket.IO Status: {connected ? '🟢 Connected' : '🔴 Disconnected'}</Text>
-      {messages.map((msg, index) => (
-        <Text key={index}>{msg.from}: {msg.message}</Text>
-      ))}
+    // <View style={{ padding: 20 }}>
+    //   <Text>👤 Username: {username}</Text>
+    //   {/* <Text>👤  {JSON.stringify(item)}</Text> */}
+    //   <Text>Socket.IO Status: {connected ? '🟢 Connected' : '🔴 Disconnected'}</Text>
+    //   {messages.map((msg, index) => (
+    //     <Text key={index}>{msg.from}: {msg.message}</Text>
+    //   ))}
 
 
-      <Button onPress={()=>sendPrivateMessage()} title='private megg'></Button>
+    //   <Button onPress={()=>sendPrivateMessage()} title='private megg'></Button>
 
-      <Text>👤  {JSON.stringify(item.adduser)}</Text>
-    </View>
+    //   {/* <Text>👤  {JSON.stringify(item.adduser)}</Text> */}
+    // </View>
+<>
+{/* //   <Text>👤  {JSON.stringify(item.adduser)}</Text> */}
+
+<Text>Socket.IO Status: {connected ? '🟢 Connected' : '🔴 Disconnected'}</Text>
+<ChatScreen sendr={item.adduser} />
+</>
+
   );
 };
 

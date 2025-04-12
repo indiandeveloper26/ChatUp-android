@@ -405,12 +405,13 @@
 
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, Button } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/AntDesign';
 import User from 'react-native-vector-icons/EvilIcons';
 import axios from 'axios';
+import ChatListScreen from './what-chat';
 
 const API_BASE_URL = 'https://final-chat-sever-1-1.onrender.com'; // Change if deploying
 
@@ -462,7 +463,7 @@ const adduer = () => {
         onPress={() => navigation.navigate('search', { username })}
         style={styles.addUserButton}
       >
-        <Icon name="adduser" size={30} color="#900" />
+        <Icon name="adduser" size={30} color="#900" /> <Button onPress={()=>navigation.navigate("singup")} title=' gjo'></Button>
       </TouchableOpacity>
 
       <FlatList
@@ -481,6 +482,8 @@ const adduer = () => {
         )}
       />
     </View>
+
+    // <ChatListScreen alluser={allUsers}/>
   );
 };
 

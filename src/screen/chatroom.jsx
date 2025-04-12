@@ -75,7 +75,7 @@ let userlocal=async()=>{
     setusrma(getusrname)
    
   }
-  useEffect(() => {
+  useEffect(() => {http://192.168.31.144:4000
     userlocal()
   
    
@@ -86,13 +86,12 @@ let userlocal=async()=>{
 
 
 useEffect(() => {
-  // const socketInstance = io('http://192.168.31.144:4000');
-  //  // Connect to the server http://192.168.31.144:4000
 
-  const socketInstance = io('http://192.168.31.144:4000');
+
+  const socketInstance = io('');
   setSocket(socket);
 
-  // Listen for username set confirmation
+  
 
     
 
