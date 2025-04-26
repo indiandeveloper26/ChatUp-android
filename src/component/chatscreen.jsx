@@ -167,8 +167,12 @@ import {
 } from 'react-native';
 
 import socket from './socket';
+import ChatListScreen from './test-what-caht';
+import { useNavigation } from '@react-navigation/native';
 
 // 🔄 Replace with your server IP
+
+let navigation=useNavigation()
 
 const ChatScreen = (props) => {
 
@@ -198,7 +202,7 @@ const ChatScreen = (props) => {
       createdAt: new Date(),
       sender: 'me',
     };
-    socket.emit('sendMessage', props.sendr,messages);
+    socket.emit('sendMessage', 'samm',messages);
     setMessages((prev) => [inputText, ...prev]);
     setInputText('');
     
@@ -239,29 +243,20 @@ const ChatScreen = (props) => {
         messages.map((item)=>{
             return(
                 <>
-                <Text>{item.message}</Text>
+          
+
+            <TouchableOpacity onPress={()=>navigation.navigate("room")} style={{display:'flex', flexDirection:"row", }}>
+            <Text style={{fontSize:23, marginTop:11}}>{item.from}</Text>
+            <Text style={{fontSize:23, marginTop:11}}>{item.message}</Text> 
+            </TouchableOpacity>
                 </>
             )
         })
       }
       
 
-
-      <View style={styles.inputRow}>
-        <TextInput
-          style={styles.input}
-          value={inputText}
-          onChangeText={setInputText}
-          placeholder="Type a message..."
-        />
-        <TouchableOpacity onPress={sendMessage} style={styles.sendBtn}>
-          <Text style={styles.sendText}>Send</Text>
-        </TouchableOpacity>
-
-        {/* <TouchableOpacity onPress={()=>Alert.alert(JSON.stringify(messages.id))} style={styles.sendBtn}>
-          <Text style={styles.sendText}>mess</Text>
-        </TouchableOpacity> */}
-      </View>
+{/* <ChatListScreen/> */}
+      
 
     </KeyboardAvoidingView>
   );

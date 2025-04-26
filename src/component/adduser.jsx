@@ -412,8 +412,14 @@ import Icon from 'react-native-vector-icons/AntDesign';
 import User from 'react-native-vector-icons/EvilIcons';
 import axios from 'axios';
 import ChatListScreen from './what-chat';
+import { io } from 'socket.io-client';
 
-const API_BASE_URL = 'https://final-chat-sever-1-1.onrender.com'; // Change if deploying
+const API_BASE_URL = 'http://192.168.31.144:4000'; // Change if deploying
+
+
+
+
+
 
 const adduer = () => {
   const [allUsers, setAllUsers] = useState([]);
@@ -422,6 +428,8 @@ const adduer = () => {
   const navigation = useNavigation();
 
   const fetchUsernameAndUsers = async () => {
+
+// Alert.alert("hell")
     try {
       const storedUsername = await AsyncStorage.getItem('username');
       setUsername(storedUsername);
@@ -444,22 +452,57 @@ const adduer = () => {
     }
   };
 
-  useEffect(() => {
-    fetchUsernameAndUsers();
-  }, []);
+  // useEffect(() => {
+  //   const joinChat = async () => {
+  //     const storedUsername = await AsyncStorage.getItem('username');
+  //     if (storedUsername) {
+  //       setUsername(storedUsername);
+
+  //       // Connect and setup listeners
+  //       if (!socket.connected) {
+  //         socket.connect();
+  //       }
+
+  //       socket.emit('setUsername', storedUsername);
+
+  //       socket.on('usernameSet', (msg) => {
+  //         console.log(msg);
+  //         setConnected(true);
+  //       });
+
+  //       socket.on('privateMessage', (data) => {
+  //         setMessages((prev) => [...prev, data]);
+  //       });
+
+  //       socket.on('disconnect', () => {
+  //         console.log('Disconnected from server');
+  //         setConnected(false);
+  //       });
+  //     }
+  //   };
+
+  //   joinChat();
+
+  //   // Cleanup on unmount
+  //   return () => {
+  //     socket.off('privateMessage');
+  //     socket.off('usernameSet');
+  //     // 👇 Don't disconnect here, so when user comes back, socket is still connected
+  //   };
+  // }, []);
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#00ff00" />
-        <Text>Loading...</Text>
+        <Text>Loading..ggg.</Text>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         onPress={() => navigation.navigate('search', { username })}
         style={styles.addUserButton}
       >
@@ -480,7 +523,7 @@ const adduer = () => {
             </View>
           </TouchableOpacity>
         )}
-      />
+      /> */}
     </View>
 
     // <ChatListScreen alluser={allUsers}/>

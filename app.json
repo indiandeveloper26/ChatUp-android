@@ -1,4 +1,12 @@
 {
   "name": "Chatfinal",
-  "displayName": "Chatfinal"
+  "displayName": "Chatfinal",
+  
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-2106548992086389~3096388850"
+ 
+  }
+
+
+
 }

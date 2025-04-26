@@ -1,0 +1,308 @@
+
+
+
+
+// import React, { useState } from 'react';
+// import {
+//   View,
+//   TextInput,
+//   StyleSheet,
+//   Text,
+//   ActivityIndicator,
+//   FlatList,
+//   TouchableOpacity,
+//   Alert,
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/FontAwesome5';
+// import api from '../component/basaxiosapi';
+// import { useNavigation } from '@react-navigation/native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// const SearchBar = () => {
+//   const [searchTerm, setSearchTerm] = useState('');
+//   const [data, setData] = useState([]);
+//   const [loading, setLoading] = useState(false);
+//   let navigation = useNavigation();
+
+//   const searchBar = async (text) => {
+//     setSearchTerm(text);
+
+//     if (!text.trim()) {
+//       setData([]);
+//       return;
+//     }
+
+//     setLoading(true);
+//     try {
+//       const response = await api.post("/search", { username: text });
+//       console.log('API response:', response.data);
+//       setData((pres)=>[...pres,response.data]); // Directly setting the data array
+//     } catch (error) {
+//       console.log('Error:', error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const saveToLocalStorage = async (item) => {
+//     try {
+//       // Retrieve current chat list from AsyncStorage
+//       const existingData = await AsyncStorage.getItem('chatList');
+//       const chatList = existingData ? JSON.parse(existingData) : [];
+
+//       // Add new item to the chat list
+//       chatList.push(item);
+
+//       // Save updated chat list to AsyncStorage
+//       await AsyncStorage.setItem('chatList', JSON.stringify(chatList));
+
+//       // Optionally navigate to the ChatList screen or show a success message
+//       Alert.alert('Item saved!', `${item.username || item.name} has been added to your chat list.`);
+//       navigation.navigate('chatroom',{item:item.username});  // Or change to another screen as needed
+//     } catch (error) {
+//       console.log('Error saving to AsyncStorage:', error);
+//     }
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity
+//       style={styles.resultItem}
+//       onPress={() => saveToLocalStorage(item)} // Pass the item to the save function
+//     >
+//       <Text style={styles.resultText}>
+//         {item.username} {/* Make sure you access the correct field */}
+//       </Text>
+//     </TouchableOpacity>
+//   );
+
+//   return (
+//     <View style={{ padding: 20 }}>
+//       <View style={styles.container}>
+//         <Icon name="search" size={20} color="#aaa" style={styles.icon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Search..."
+//           value={searchTerm}
+//           onChangeText={searchBar}
+//           placeholderTextColor="#888"
+//           returnKeyType="search"
+//         />
+//       </View>
+
+//       {loading ? (
+//         <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+//       ) : (
+//         data.length > 0 ? (
+//           <FlatList
+//             data={data}
+//             renderItem={renderItem}
+//             keyExtractor={(item, index) => index.toString()} // Use unique keys (you can replace this with a unique field from `item`)
+//           />
+//         ) : (
+//           <Text style={styles.emptyMessage}>No results found.</Text>
+//         )
+//       )}
+//     </View>
+//   );
+// };
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flexDirection: 'row',
+//     backgroundColor: '#f1f1f1',
+//     borderRadius: 12,
+//     paddingHorizontal: 10,
+//     paddingVertical: 8,
+//     alignItems: 'center',
+//   },
+//   icon: {
+//     marginRight: 8,
+//   },
+//   input: {
+//     flex: 1,
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   resultItem: {
+//     padding: 12,
+//     backgroundColor: '#f9f9f9',
+//     borderBottomWidth: 1,
+//     borderBottomColor: '#ddd',
+//     borderRadius: 8,
+//     marginBottom: 10,
+//     elevation: 3,
+//     shadowColor: '#000',
+//     shadowOpacity: 0.1,
+//     shadowRadius: 3,
+//     shadowOffset: { width: 0, height: 2 },
+//   },
+//   resultText: {
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   emptyMessage: {
+//     textAlign: 'center',
+//     fontSize: 16,
+//     color: '#888',
+//     marginTop: 20,
+//   },
+// });
+
+// export default SearchBar;
+
+
+
+
+import React, { useState } from 'react';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  Text,
+  ActivityIndicator,
+  FlatList,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/FontAwesome5';
+import api from '../component/basaxiosapi';
+import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const SearchBar = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  let navigation = useNavigation();
+
+  const searchBar = async (text) => {
+    setSearchTerm(text);
+
+    if (!text.trim()) {
+      setData([]); // Clear data when search bar is empty
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await api.post("/search", { username: text });
+      console.log('API response:', response.data);
+
+      // Update data to add new results while preserving old ones
+      setData((prevData) => {
+        // Check if the result already exists to avoid duplicates
+        if (!prevData.some(item => item.username === response.data.username)) {
+          return [...prevData, response.data];
+        }
+        return prevData;
+      });
+    } catch (error) {
+      console.log('Error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveToLocalStorage = async (item) => {
+    try {
+      // Retrieve current chat list from AsyncStorage
+      const existingData = await AsyncStorage.getItem('chatList');
+      const chatList = existingData ? JSON.parse(existingData) : [];
+
+      // Check if the item is already in the chat list
+      if (!chatList.some((chatItem) => chatItem.username === item.username)) {
+        chatList.push(item); // Add item if not already present
+        await AsyncStorage.setItem('chatList', JSON.stringify(chatList));
+        Alert.alert('Item saved!', `${item.username} has been added to your chat list.`);
+        navigation.navigate('chatroom', { item: item.username }); // Navigate to chat room screen
+      } else {
+        Alert.alert('Already exists', `${item.username} is already in your chat list.`);
+      }
+    } catch (error) {
+      console.log('Error saving to AsyncStorage:', error);
+    }
+  };
+
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.resultItem}
+      onPress={() => saveToLocalStorage(item)} // Pass the item to the save function
+    >
+      <Text style={styles.resultText}>{item.username}</Text> {/* Display username */}
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={{ padding: 20 }}>
+      <View style={styles.container}>
+        <Icon name="search" size={20} color="#aaa" style={styles.icon} />
+        <TextInput
+          style={styles.input}
+          placeholder="Search..."
+          value={searchTerm}
+          onChangeText={searchBar} // Update search term as user types
+          placeholderTextColor="#888"
+          returnKeyType="search"
+        />
+      </View>
+
+      {loading ? (
+        <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+      ) : (
+        data.length > 0 ? (
+          <FlatList
+            data={data}
+            renderItem={renderItem}
+            keyExtractor={(item, index) => index.toString()} // Use unique keys (you can replace this with a unique field from `item`)
+          />
+        ) : (
+          <Text style={styles.emptyMessage}>No results found.</Text>
+        )
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    backgroundColor: '#f1f1f1',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  icon: {
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333',
+  },
+  resultItem: {
+    padding: 12,
+    backgroundColor: '#f9f9f9',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+    borderRadius: 8,
+    marginBottom: 10,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  resultText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  emptyMessage: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#888',
+    marginTop: 20,
+  },
+});
+
+export default SearchBar;
