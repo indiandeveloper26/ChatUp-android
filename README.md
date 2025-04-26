@@ -98,3 +98,4 @@ To learn more about React Native, take a look at the following resources:
 # chat-app-v-3
 # chat-app-v-5
 # chat-app-v-4
+# chat-app-v-6
