@@ -270,11 +270,252 @@
 // export default loging;
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation } from '@react-navigation/native';
+// import axios from 'axios';
+
+
+// import React, { useState } from 'react';
+// import {
+//   View,
+//   Text,
+//   TextInput,
+//   TouchableOpacity,
+//   StyleSheet,
+//   Alert,
+//   ActivityIndicator,
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
+// const LoginScreen = () => {
+//   const [username, setUsername] = useState('');
+//   const [password, setPassword] = useState('');
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [errors, setErrors] = useState({});
+//   const [loding, setloding] = useState(false)
+
+
+//   let navigation=useNavigation()
+
+//   const validate = () => {
+//     const newErrors = {};
+//     if (!username.trim()) {
+//       newErrors.username = 'Username is required';
+//     }
+//     if (!password) {
+//       newErrors.password = 'Password is required';
+//     } else if (password.length < 6) {
+//       newErrors.password = 'Password must be at least 6 characters';
+//     }
+//     setErrors(newErrors);
+//     return Object.keys(newErrors).length === 0;
+//   };
+
+//   const handleLogin = async() => {
+//     setloding(true)
+//     if (validate()) {
+//       // Perform login logic
+
+          
+
+//       try {
+//                 const api=await  (await axios.post('http://192.168.34.92:4000/saveuser/login',{username:username,password:password})).data
+//                 console.warn('first',api)
+//                 // setloding(true)
+//             await AsyncStorage.setItem('tokenn',api.token)
+//             await AsyncStorage.setItem('username',api.user.username)
+//                 // await AsyncStorage.setItem('tokenn',api.token)
+//                Alert.alert("toekn",api.token)
+//                   if (api.token) {
+//                     console.warn('tokenget set now')
+        
+//                     Alert.alert('data',JSON.stringify(api.user.username))
+        
+               
+        
+        
+//                     navigation.navigate('chatlist',{"usernamem":api.user.username})
+//                   }
+//                   setloding(false)
+        
+//             } catch (error) {
+//               console.warn('firsterr',error)
+//             }
+          
+//       console.log('Username:', username);
+//       console.log('Password:', password);
+//     }
+//   };
+
+//   return (
+//     <View style={styles.container}>
+//       <Text style={styles.title}>Login</Text>
+
+//       <TextInput
+//         style={[styles.input, errors.username && styles.errorInput]}
+//         placeholder="Username"
+//         value={username}
+//         onChangeText={text => {
+//           setUsername(text);
+//           if (errors.username) setErrors(prev => ({ ...prev, username: null }));
+//         }}
+//       />
+//       {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
+
+//       <View style={[styles.passwordContainer, errors.password && styles.errorInput]}>
+//         <TextInput
+//           style={styles.passwordInput}
+//           placeholder="Password"
+//           secureTextEntry={!showPassword}
+//           value={password}
+//           onChangeText={text => {
+//             setPassword(text);
+//             if (errors.password) setErrors(prev => ({ ...prev, password: null }));
+//           }}
+//         />
+//         <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+//           <Icon
+//             name={showPassword ? 'eye-off' : 'eye'}
+//             size={24}
+//             color="gray"
+//           />
+//         </TouchableOpacity>
+//       </View>
+//       {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
+//       <TouchableOpacity style={styles.button} onPress={handleLogin}>
+//         <Text style={styles.buttonText}>Log In</Text>
+//       </TouchableOpacity>
+//      <TouchableOpacity  onPress={()=>navigation.navigate("singup")}>
+//      <Text>caaaarte auucount</Text>
+//      </TouchableOpacity>
+
+//      {
+//       loding?<ActivityIndicator></ActivityIndicator> :null
+//      }
+     
+//     </View>
+//   );
+// };
+
+// export default LoginScreen;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     padding: 24,
+//     justifyContent: 'center',
+//     backgroundColor: '#fff',
+//   },
+//   title: {
+//     fontSize: 28,
+//     fontWeight: 'bold',
+//     marginBottom: 24,
+//     alignSelf: 'center',
+//   },
+//   input: {
+//     borderWidth: 1,
+//     borderColor: '#ccc',
+//     borderRadius: 12,
+//     padding: 12,
+//     marginBottom: 8,
+//   },
+//   passwordContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     borderWidth: 1,
+//     borderColor: '#ccc',
+//     borderRadius: 12,
+//     paddingHorizontal: 12,
+//     marginBottom: 8,
+//   },
+//   passwordInput: {
+//     flex: 1,
+//     paddingVertical: 12,
+//   },
+//   errorText: {
+//     color: 'red',
+//     marginBottom: 8,
+//     fontSize: 12,
+//     marginLeft: 4,
+//   },
+//   errorInput: {
+//     borderColor: 'red',
+//   },
+//   button: {
+//     backgroundColor: '#007bff',
+//     padding: 14,
+//     borderRadius: 12,
+//     alignItems: 'center',
+//     marginTop: 12,
+//   },
+//   buttonText: {
+//     color: '#fff',
+//     fontSize: 16,
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
-
-
 import React, { useState } from 'react';
 import {
   View,
@@ -292,10 +533,9 @@ const LoginScreen = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [loding, setloding] = useState(false)
+  const [loading, setLoading] = useState(false);
 
-
-  let navigation=useNavigation()
+  const navigation = useNavigation();
 
   const validate = () => {
     const newErrors = {};
@@ -311,53 +551,47 @@ const LoginScreen = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleLogin = async() => {
-    setloding(true)
+  const handleLogin = async () => {
+    setLoading(true);
     if (validate()) {
-      // Perform login logic
-
-          
-
       try {
-                const api=await  (await axios.post('http://192.168.34.92:4000/saveuser/login',{username:username,password:password})).data
-                console.warn('first',api)
-                // setloding(true)
-            await AsyncStorage.setItem('tokenn',api.token)
-            await AsyncStorage.setItem('username',api.user.username)
-                // await AsyncStorage.setItem('tokenn',api.token)
-               Alert.alert("toekn",api.token)
-                  if (api.token) {
-                    console.warn('tokenget set now')
-        
-                    Alert.alert('data',JSON.stringify(api.user.username))
-        
-               
-        
-        
-                    navigation.navigate('chatlist',{"usernamem":api.user.username})
-                  }
-                  setloding(false)
-        
-            } catch (error) {
-              console.warn('firsterr',error)
-            }
-          
-      console.log('Username:', username);
-      console.log('Password:', password);
+        const api = await (
+ await axios.post('http://10.77.54.92:4000/loging', {
+            username: username,
+            password: password,
+          })
+        ).data;
+
+        await AsyncStorage.setItem('tokenn', api.token);
+        await AsyncStorage.setItem('username', api.user.username);
+
+        if (api.token) {
+          navigation.navigate('chatlist', { usernamem: api.user.username });
+        }
+      } catch (error) {
+        console.warn('Login Error:', error);
+        Alert.alert('Login Failed', 'Please check your credentials');
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      setLoading(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Login</Text>
+      <Text style={styles.title}>Welcome Back 👋</Text>
+      <Text style={styles.subtitle}>Sign in to continue</Text>
 
       <TextInput
         style={[styles.input, errors.username && styles.errorInput]}
         placeholder="Username"
+        placeholderTextColor="#888"
         value={username}
-        onChangeText={text => {
+        onChangeText={(text) => {
           setUsername(text);
-          if (errors.username) setErrors(prev => ({ ...prev, username: null }));
+          if (errors.username) setErrors((prev) => ({ ...prev, username: null }));
         }}
       />
       {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
@@ -366,34 +600,36 @@ const LoginScreen = () => {
         <TextInput
           style={styles.passwordInput}
           placeholder="Password"
+          placeholderTextColor="#888"
           secureTextEntry={!showPassword}
           value={password}
-          onChangeText={text => {
+          onChangeText={(text) => {
             setPassword(text);
-            if (errors.password) setErrors(prev => ({ ...prev, password: null }));
+            if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
           }}
         />
         <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-          <Icon
-            name={showPassword ? 'eye-off' : 'eye'}
-            size={24}
-            color="gray"
-          />
+          <Icon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={24} color="#666" />
         </TouchableOpacity>
       </View>
       {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Log In</Text>
+      <TouchableOpacity style={styles.button} onPress={handleLogin} activeOpacity={0.8}>
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Log In</Text>
+        )}
       </TouchableOpacity>
-     <TouchableOpacity  onPress={()=>navigation.navigate("singup")}>
-     <Text>caaaarte auucount</Text>
-     </TouchableOpacity>
 
-     {
-      loding?<ActivityIndicator></ActivityIndicator> :null
-     }
-     
+      <TouchableOpacity
+        onPress={() => navigation.navigate('singup')}
+        style={styles.signupLink}
+      >
+        <Text style={styles.signupText}>
+          Don't have an account? <Text style={{ fontWeight: 'bold' }}>Sign up</Text>
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -403,54 +639,76 @@ export default LoginScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
+    backgroundColor: '#f2f6fc',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    paddingHorizontal: 24,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 24,
+    color: '#333',
     alignSelf: 'center',
   },
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+    alignSelf: 'center',
+    marginBottom: 32,
+  },
   input: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
+    borderColor: '#ddd',
+    fontSize: 16,
+    color: '#333',
   },
   passwordContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    marginBottom: 8,
+    borderColor: '#ddd',
+    marginBottom: 12,
   },
   passwordInput: {
     flex: 1,
-    paddingVertical: 12,
-  },
-  errorText: {
-    color: 'red',
-    marginBottom: 8,
-    fontSize: 12,
-    marginLeft: 4,
-  },
-  errorInput: {
-    borderColor: 'red',
+    paddingVertical: 14,
+    fontSize: 16,
+    color: '#333',
   },
   button: {
     backgroundColor: '#007bff',
-    padding: 14,
-    borderRadius: 12,
+    borderRadius: 10,
+    paddingVertical: 16,
     alignItems: 'center',
     marginTop: 12,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  signupLink: {
+    marginTop: 24,
+    alignSelf: 'center',
+  },
+  signupText: {
+    fontSize: 15,
+    color: '#333',
+  },
+  errorText: {
+    color: '#ff4d4d',
+    fontSize: 12,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+  errorInput: {
+    borderColor: '#ff4d4d',
   },
 });
