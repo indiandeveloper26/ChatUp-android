@@ -207,7 +207,7 @@ let clearlog =async()=>{
       
       }
       else{
-        navigation.navigate('chatlist')
+        navigation.navigate('ChatList')
       
       }
     }

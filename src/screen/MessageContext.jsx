@@ -235,3 +235,137 @@
 //     </MessageContext.Provider>
 //   );
 // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { createContext, useState, useEffect, useCallback } from 'react';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import socket from '../component/socket';
+
+// // ✅ Export Context
+// export const ChatContext = createContext();
+
+// // ✅ Socket instance
+
+// // ✅ Provider
+// export const ChatProvider = ({ children }) => {
+//   const [messages, setMessages] = useState([]);
+//   const [chatList, setChatList] = useState([]);
+//   const [myUsername, setMyUsername] = useState('');
+
+//   // ✅ Initialize
+//   useEffect(() => {
+//     const init = async () => {
+//       if (!socket.connected) socket.connect();
+//       const savedName = await AsyncStorage.getItem('username');
+//       if (savedName) {
+//         setMyUsername(savedName);
+//         socket.emit('setUsername', savedName);
+//         console.log('🔗 Username:', savedName);
+//       }
+//     };
+//     init();
+//   }, []);
+
+//   // ✅ Incoming handler
+//   const handleMessage = useCallback((msg) => {
+//     console.log('📥 Received:', msg);
+
+//     // 1️⃣ Add to global messages if not duplicate
+//     setMessages(prev => {
+//       const exists = prev.some(m =>
+//         m.from === msg.from &&
+//         m.to === msg.to &&
+//         m.timestamp === msg.timestamp
+//       );
+//       if (exists) return prev;
+//       return [...prev, msg];
+//     });
+
+//     // 2️⃣ Update chat list
+//     const { from, to, message } = msg;
+//     const otherUser = from === myUsername ? to : from;
+
+//     setChatList(prev => {
+//       const exists = prev.some(c => c.user === otherUser);
+//       if (exists) {
+//         return prev.map(c =>
+//           c.user === otherUser
+//             ? {
+//                 ...c,
+//                 lastMessage: message,
+//                 unreadCount: from === myUsername ? 0 : c.unreadCount + 1,
+//               }
+//             : c
+//         );
+//       } else {
+//         return [{ user: otherUser, lastMessage: message, unreadCount: 1 }, ...prev];
+//       }
+//     });
+//   }, [myUsername]);
+
+//   // ✅ Attach listener
+//   useEffect(() => {
+//     if (!myUsername) return;
+//     socket.on('privateMessage', handleMessage);
+//     return () => socket.off('privateMessage', handleMessage);
+//   }, [myUsername, handleMessage]);
+
+//   // ✅ Send helper — instant local add + emit
+//   const sendMessage = (to, text) => {
+//     const newMsg = {
+//       from: myUsername,
+//       to,
+//       message: text,
+//       timestamp: new Date().toISOString(),
+//     };
+
+//     // Local add
+//     setMessages(prev => [...prev, newMsg]);
+
+//     // Chat list update
+//     const otherUser = to;
+
+//     setChatList(prev => {
+//       const exists = prev.some(c => c.user === otherUser);
+//       if (exists) {
+//         return prev.map(c =>
+//           c.user === otherUser
+//             ? {
+//                 ...c,
+//                 lastMessage: text,
+//                 unreadCount: 0,
+//               }
+//             : c
+//         );
+//       } else {
+//         return [{ user: otherUser, lastMessage: text, unreadCount: 0 }, ...prev];
+//       }
+//     });
+
+//     // Server emit
+//     socket.emit('sendMessage', newMsg);
+//   };
+
+//   return (
+//     <ChatContext.Provider value={{
+//       socket,
+//       myUsername,
+//       messages,
+//       chatList,
+//       sendMessage,
+//     }}>
+//       {children}
+//     </ChatContext.Provider>
+//   );
+// };

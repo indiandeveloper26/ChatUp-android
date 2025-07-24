@@ -320,7 +320,7 @@ const Sing = () => {
       // }
 
       const api = await (
-  await axios.post('http://10.77.54.92:4000/singup', {
+  await axios.post('http://10.68.142.92:4000/singup', {
     username: usernmaee,
     password: password,
   })
@@ -336,7 +336,7 @@ if (api.user?.username) {
 Alert.alert('Signup successful');
 
 if (api.token) {
-  navigation.navigate('chatlist');
+  navigation.navigate('ChatList');
 }
 
     }
@@ -404,6 +404,9 @@ if (api.token) {
         {/* Button */}
         <TouchableOpacity style={styles.button} onPress={handleSignup}>
           <Text style={styles.buttonText}>Sign Up</Text>
+        </TouchableOpacity>
+             <TouchableOpacity style={styles.button} onPress={()=>navigation.navigate("call")}>
+          <Text style={styles.buttonText}>call</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -1,294 +1,2544 @@
+// // import React, { useEffect, useState, useContext } from 'react';
+// // import {
+// //   View,
+// //   Text,
+// //   FlatList,
+// //   Image,
+// //   TouchableOpacity,
+// //   ActivityIndicator,
+// //   StyleSheet,
+// //   Alert,
+// // } from 'react-native';
+// // import axios from 'axios';
+// // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // import { useNavigation, useRoute } from '@react-navigation/native';
+// // import Icon from 'react-native-vector-icons/AntDesign';
+// // import { ChatContext } from '../component/chatscreen';
+
+// // const chatlistnew = () => {
+// //   const [users, setUsers] = useState([]);
+// //   const [loading, setLoading] = useState(true);
+// //   const [username, setUsername] = useState('');
+
+// //   const navigation = useNavigation();
+// //   const route = useRoute();
+// //   const { socket, messagess, chatlistUpdated } = useContext(ChatContext); // ✅ नया flag भी लिया
+
+// //   const logout = async () => {
+// //     await AsyncStorage.clear();
+// //     navigation.navigate('loging');
+// //   };
+
+// //   useEffect(() => {
+// //     const init = async () => {
+// //       try {
+// //         const storedUsername = await AsyncStorage.getItem('username');
+// //         if (!storedUsername) {
+// //           Alert.alert('Error', 'Username not found');
+// //           return;
+// //         }
+// //         const lower = storedUsername.toLowerCase();
+// //         setUsername(lower);
+
+// //         socket.emit('join', lower);
+
+// //         // ✅ Local से उठा
+// //         const saved = await AsyncStorage.getItem(`chatlist_${lower}`);
+// //         if (saved) setUsers(JSON.parse(saved));
+
+// //         // ✅ Fresh list
+// //         const res = await axios.post('http://10.68.142.92:4000/alluser', {
+// //           username: lower,
+// //         });
+
+// //         const list = res.data?.datatt?.addusername || [];
+// //         const initial = list.map(u => ({
+// //           adduser: u.adduser,
+// //           avatar: u.avatar || '',
+// //           lastMessage: '',
+// //           unreadCount: 0,
+// //         }));
+
+// //         setUsers(initial);
+// //         await AsyncStorage.setItem(`chatlist_${lower}`, JSON.stringify(initial));
+
+// //       } catch (e) {
+// //         console.log(e);
+// //       } finally {
+// //         setLoading(false);
+// //       }
+// //     };
+// //     init();
+// //   }, []);
+
+// //   // ✅ Socket से नया msg आए → storage से उठा ले
+// //   useEffect(() => {
+// //     if (!username) return;
+
+// //     const updateFromStorage = async () => {
+// //       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+// //       if (saved) setUsers(JSON.parse(saved));
+// //     };
+// //     updateFromStorage();
+// //   }, [chatlistUpdated]);
+
+// //   // ✅ Msg आया → storage भी सही कर
+// //   useEffect(() => {
+// //     if (!username || messagess.length === 0) return;
+
+// //     const latest = messagess[messagess.length - 1];
+// //     const { from, to, message } = latest;
+
+// //     const isSelf = from === username;
+// //     const otherUser = isSelf ? to : from;
+
+// //     // अगर वही chat खुला है → unread count 0 ही रहे
+// //     if (route?.params?.otherUser === otherUser) return;
+
+// //     setUsers(prev => {
+// //       const exists = prev.find(u => u.adduser === otherUser);
+
+// //       if (exists) {
+// //         const updated = prev.map(u =>
+// //           u.adduser === otherUser
+// //             ? {
+// //                 ...u,
+// //                 lastMessage: message,
+// //                 unreadCount: isSelf ? 0 : (u.unreadCount || 0) + 1,
+// //               }
+// //             : u
+// //         );
+
+// //         // Top पर लाओ
+// //         const moved = [
+// //           updated.find(u => u.adduser === otherUser),
+// //           ...updated.filter(u => u.adduser !== otherUser),
+// //         ];
+
+// //         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(moved));
+// //         return moved;
+// //       } else {
+// //         const newUser = {
+// //           adduser: otherUser,
+// //           avatar: `https://ui-avatars.com/api/?name=${otherUser}&background=075E54&color=fff`,
+// //           lastMessage: message,
+// //           unreadCount: isSelf ? 0 : 1,
+// //         };
+// //         const list = [newUser, ...prev];
+// //         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(list));
+// //         return list;
+// //       }
+// //     });
+// //   }, [messagess]);
+
+// //   // ✅ Back from ChatRoom → clear unread
+// //   useEffect(() => {
+// //     if (route?.params?.item && route?.params?.lastMessage) {
+// //       const { item, lastMessage } = route.params;
+
+// //       setUsers(prev => {
+// //         const updated = prev.map(u =>
+// //           u.adduser === item
+// //             ? { ...u, lastMessage, unreadCount: 0 }
+// //             : u
+// //         );
+// //         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+// //         return updated;
+// //       });
+// //     }
+// //   }, [route?.params?.item, route?.params?.lastMessage]);
+
+// //   const openUser = async (item) => {
+// //     // Alert.alert(JSON.stringify(username))
+// //     // unread count reset
+// //     setUsers(prev =>
+// //       prev.map(u =>
+// //         u.adduser === item.adduser
+// //           ? { ...u, unreadCount: 0 }
+// //           : u
+// //       )
+// //     );
+
+// //     navigation.navigate('chatroom', {
+// //       otherUser: item.adduser,
+// //       lastMessage: item.lastMessage,
+
+// //      username:username
+// //     });
+
+// //     await axios.post('http://10.77.54.92:4000/adduser', {
+// //       username,
+// //       adduser: item.adduser,
+// //     });
+// //   };
+
+// //   const deleteUser = async (user) => {
+// //     const { adduser } = user;
+
+// //     const updated = users.filter(u => u.adduser !== adduser);
+// //     setUsers(updated);
+// //     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+// //     await AsyncStorage.removeItem(`messages_${adduser}`);
+// //   };
+
+// //   const renderItem = ({ item }) => (
+// //     <View style={styles.chatItem}>
+// //       <TouchableOpacity
+// //         style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
+// //         onPress={() => openUser(item)}
+// //       >
+// //         <Image
+// //           source={{
+// //             uri: item.avatar ||
+// //               `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+// //           }}
+// //           style={styles.avatar}
+// //         />
+// //         <View style={styles.chatInfo}>
+// //           <Text style={styles.name}>{item.adduser}</Text>
+// //           {item.lastMessage ? (
+// //             <Text style={styles.lastMessage} numberOfLines={1}>
+// //               {item.lastMessage}
+// //             </Text>
+// //           ) : null}
+// //         </View>
+// //         {item.unreadCount > 0 && (
+// //           <View style={styles.badge}>
+// //             <Text style={styles.badgeText}>{item.unreadCount}</Text>
+// //           </View>
+// //         )}
+// //       </TouchableOpacity>
+
+// //       <TouchableOpacity onPress={() => deleteUser(item)}>
+// //         <Icon name="delete" size={22} color="#ff3b30" />
+// //       </TouchableOpacity>
+
+// //       <Icon name="right" size={20} color="#888" style={{ marginLeft: 6 }} />
+// //     </View>
+// //   );
+
+// //   if (loading) {
+// //     return (
+// //       <View style={styles.loader}>
+// //         <ActivityIndicator size="large" color="#075E54" />
+// //       </View>
+// //     );
+// //   }
+
+// //   return (
+// //     <View style={styles.container}>
+// //       <TouchableOpacity
+// //         style={styles.addUserBtn}
+// //         onPress={() => navigation.navigate('search')}
+// //       >
+// //         <Text style={styles.addUserText}>Add User</Text>
+// //         <Text style={{ color: 'white' }}>{username}</Text>
+// //         <TouchableOpacity onPress={logout}>
+// //           <Text style={{ color: 'white', marginLeft: 12 }}>Logout</Text>
+// //         </TouchableOpacity>
+// //         <Icon name="adduser" size={22} color="white" />
+// //       </TouchableOpacity>
+
+// //       <FlatList
+// //         data={users}
+// //         keyExtractor={(item, i) => i.toString()}
+// //         renderItem={renderItem}
+// //         ListEmptyComponent={
+// //           <Text style={styles.emptyText}>No users found</Text>
+// //         }
+// //         contentContainerStyle={{ paddingBottom: 16 }}
+// //       />
+// //     </View>
+// //   );
+// // };
+
+// // export default chatlistnew;
+
+// // const styles = StyleSheet.create({
+// //   container: { flex: 1, backgroundColor: '#f9fafd', paddingTop: 12 },
+// //   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+// //   chatItem: {
+// //     flexDirection: 'row',
+// //     alignItems: 'center',
+// //     backgroundColor: '#fff',
+// //     padding: 12,
+// //     marginVertical: 6,
+// //     marginHorizontal: 16,
+// //     borderRadius: 10,
+// //     elevation: 2,
+// //   },
+// //   avatar: {
+// //     width: 50,
+// //     height: 50,
+// //     borderRadius: 25,
+// //     backgroundColor: '#ddd',
+// //     marginRight: 12,
+// //     borderWidth: 1.2,
+// //     borderColor: '#075E54',
+// //   },
+// //   chatInfo: { flex: 1 },
+// //   name: { fontSize: 16, fontWeight: '600', color: '#333' },
+// //   lastMessage: { fontSize: 13, color: '#666', marginTop: 2 },
+// //   badge: {
+// //     backgroundColor: '#075E54',
+// //     borderRadius: 12,
+// //     minWidth: 24,
+// //     paddingHorizontal: 6,
+// //     paddingVertical: 2,
+// //     justifyContent: 'center',
+// //     alignItems: 'center',
+// //     marginRight: 8,
+// //   },
+// //   badgeText: {
+// //     color: 'white',
+// //     fontSize: 12,
+// //     fontWeight: 'bold',
+// //   },
+// //   emptyText: {
+// //     textAlign: 'center',
+// //     marginTop: 40,
+// //     fontSize: 16,
+// //     color: '#888',
+// //   },
+// //   addUserBtn: {
+// //     flexDirection: 'row',
+// //     alignItems: 'center',
+// //     alignSelf: 'center',
+// //     backgroundColor: '#28a745',
+// //     paddingVertical: 10,
+// //     paddingHorizontal: 18,
+// //     borderRadius: 10,
+// //     marginBottom: 16,
+// //     elevation: 3,
+// //     gap: 10,
+// //   },
+// //   addUserText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+// // });
 
 
 
 
-import React, { useEffect, useState } from 'react';
+
+
+
+
+
+
+// // import React, { useEffect, useState, useContext } from 'react';
+// // import {
+// //   View,
+// //   Text,
+// //   FlatList,
+// //   Image,
+// //   TouchableOpacity,
+// //   ActivityIndicator,
+// //   StyleSheet,
+// //   Alert,
+// // } from 'react-native';
+// // import axios from 'axios';
+// // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // import { useNavigation, useRoute } from '@react-navigation/native';
+// // import Icon from 'react-native-vector-icons/AntDesign';
+// // import { ChatContext } from '../component/chatscreen';
+
+// // const ChatListNew = () => {
+// //   const [users, setUsers] = useState([]);
+// //   const [loading, setLoading] = useState(true);
+// //   const [username, setUsername] = useState('');
+
+// //   const navigation = useNavigation();
+// //   const route = useRoute();
+
+// //   const { socket, messages } = useContext(ChatContext);
+
+// //   const logout = async () => {
+// //     await AsyncStorage.clear();
+// //     navigation.navigate('Login');
+// //   };
+
+// //   useEffect(() => {
+
+// //     console.log('this is cahtlist',messages)
+// //     const init = async () => {
+// //       try {
+// //         const storedUsername = await AsyncStorage.getItem('username');
+// //         if (!storedUsername) {
+// //           Alert.alert('Error', 'Username not found');
+// //           return;
+// //         }
+// //         const lower = storedUsername.toLowerCase();
+// //         setUsername(lower);
+
+// //         socket.emit('join', lower);
+
+// //         // Local list
+// //         const saved = await AsyncStorage.getItem(`chatlist_${lower}`);
+// //         if (saved) setUsers(JSON.parse(saved));
+
+// //         // Fresh list from server
+// //         const res = await axios.post('http://10.68.142.92:4000/alluser', {
+// //           username: lower,
+// //         });
+
+// //         const list = res.data?.datatt?.addusername || [];
+// //         const initial = list.map(u => ({
+// //           adduser: u.adduser,
+// //           avatar: u.avatar || '',
+// //           lastMessage: '',
+// //           unreadCount: 0,
+// //         }));
+
+// //         setUsers(initial);
+// //         await AsyncStorage.setItem(`chatlist_${lower}`, JSON.stringify(initial));
+// //       } catch (e) {
+// //         console.log(e);
+// //       } finally {
+// //         setLoading(false);
+// //       }
+// //     };
+// //     init();
+// //   }, []);
+
+// //   // 👉 Whenever new message arrives — update chat list
+// //   useEffect(() => {
+// //     if (!username || messages.length === 0) return;
+
+// //     const latest = messages[messages.length - 1];
+// //     const { from, to, message } = latest;
+
+// //     const isSelf = from === username;
+// //     const otherUser = isSelf ? to : from;
+
+// //     // Same chat room open => skip unread
+// //     if (route?.params?.otherUser === otherUser) return;
+
+// //     setUsers(prev => {
+// //       const exists = prev.find(u => u.adduser === otherUser);
+
+// //       if (exists) {
+// //         const updated = prev.map(u =>
+// //           u.adduser === otherUser
+// //             ? {
+// //                 ...u,
+// //                 lastMessage: message,
+// //                 unreadCount: isSelf ? 0 : (u.unreadCount || 0) + 1,
+// //               }
+// //             : u
+// //         );
+// //         const moved = [
+// //           updated.find(u => u.adduser === otherUser),
+// //           ...updated.filter(u => u.adduser !== otherUser),
+// //         ];
+// //         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(moved));
+// //         return moved;
+// //       } else {
+// //         const newUser = {
+// //           adduser: otherUser,
+// //           avatar: `https://ui-avatars.com/api/?name=${otherUser}&background=075E54&color=fff`,
+// //           lastMessage: message,
+// //           unreadCount: isSelf ? 0 : 1,
+// //         };
+// //         const list = [newUser, ...prev];
+// //         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(list));
+// //         return list;
+// //       }
+// //     });
+// //   }, [messages]);
+
+// //   const openUser = async (item) => {
+// //     setUsers(prev =>
+// //       prev.map(u =>
+// //         u.adduser === item.adduser
+// //           ? { ...u, unreadCount: 0 }
+// //           : u
+// //       )
+// //     );
+
+// //     navigation.navigate('chatroom', {
+// //       otherUser: item.adduser,
+// //       username: username,
+// //     });
+
+// //     await axios.post('http://10.68.142.92:4000/adduser', {
+// //       username,
+// //       adduser: item.adduser,
+// //     });
+// //   };
+
+// //   const deleteUser = async (user) => {
+// //     const { adduser } = user;
+
+// //     const updated = users.filter(u => u.adduser !== adduser);
+// //     setUsers(updated);
+// //     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+// //     await AsyncStorage.removeItem(`messages_${adduser}`);
+// //   };
+
+// //   const renderItem = ({ item }) => (
+// //     <View style={styles.chatItem}>
+// //       <TouchableOpacity
+// //         style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
+// //         onPress={() => openUser(item)}
+// //       >
+// //         <Image
+// //           source={{
+// //             uri: item.avatar ||
+// //               `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+// //           }}
+// //           style={styles.avatar}
+// //         />
+// //         <View style={styles.chatInfo}>
+// //           <Text style={styles.name}>{item.adduser}</Text>
+// //           {item.lastMessage ? (
+// //             <Text style={styles.lastMessage} numberOfLines={1}>
+// //               {item.lastMessage}
+// //             </Text>
+// //           ) : null}
+// //         </View>
+// //         {item.unreadCount > 0 && (
+// //           <View style={styles.badge}>
+// //             <Text style={styles.badgeText}>{item.unreadCount}</Text>
+// //           </View>
+// //         )}
+// //       </TouchableOpacity>
+
+// //       <TouchableOpacity onPress={() => deleteUser(item)}>
+// //         <Icon name="delete" size={22} color="#ff3b30" />
+// //       </TouchableOpacity>
+
+// //       <Icon name="right" size={20} color="#888" style={{ marginLeft: 6 }} />
+// //     </View>
+// //   );
+
+// //   if (loading) {
+// //     return (
+// //       <View style={styles.loader}>
+// //         <ActivityIndicator size="large" color="#075E54" />
+// //       </View>
+// //     );
+// //   }
+
+// //   return (
+// //     <View style={styles.container}>
+// //       <TouchableOpacity
+// //         style={styles.addUserBtn}
+// //         onPress={() => navigation.navigate('search')}
+// //       >
+// //         <Text style={styles.addUserText}>Add User</Text>
+// //         <Text style={{ color: 'white' }}>{username}</Text>
+// //         <TouchableOpacity onPress={logout}>
+// //           <Text style={{ color: 'white', marginLeft: 12 }}>Logout</Text>
+// //         </TouchableOpacity>
+// //         <Icon name="adduser" size={22} color="white" />
+// //       </TouchableOpacity>
+
+// //       <FlatList
+// //         data={users}
+// //         keyExtractor={(item, i) => i.toString()}
+// //         renderItem={renderItem}
+// //         ListEmptyComponent={
+// //           <Text style={styles.emptyText}>No users found</Text>
+// //         }
+// //         contentContainerStyle={{ paddingBottom: 16 }}
+// //       />
+// //     </View>
+// //   );
+// // };
+
+// // export default ChatListNew;
+
+// // const styles = StyleSheet.create({
+// //   container: { flex: 1, backgroundColor: '#f9fafd', paddingTop: 12 },
+// //   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+// //   chatItem: {
+// //     flexDirection: 'row',
+// //     alignItems: 'center',
+// //     backgroundColor: '#fff',
+// //     padding: 12,
+// //     marginVertical: 6,
+// //     marginHorizontal: 16,
+// //     borderRadius: 10,
+// //     elevation: 2,
+// //   },
+// //   avatar: {
+// //     width: 50,
+// //     height: 50,
+// //     borderRadius: 25,
+// //     backgroundColor: '#ddd',
+// //     marginRight: 12,
+// //     borderWidth: 1.2,
+// //     borderColor: '#075E54',
+// //   },
+// //   chatInfo: { flex: 1 },
+// //   name: { fontSize: 16, fontWeight: '600', color: '#333' },
+// //   lastMessage: { fontSize: 13, color: '#666', marginTop: 2 },
+// //   badge: {
+// //     backgroundColor: '#075E54',
+// //     borderRadius: 12,
+// //     minWidth: 24,
+// //     paddingHorizontal: 6,
+// //     paddingVertical: 2,
+// //     justifyContent: 'center',
+// //     alignItems: 'center',
+// //     marginRight: 8,
+// //   },
+// //   badgeText: {
+// //     color: 'white',
+// //     fontSize: 12,
+// //     fontWeight: 'bold',
+// //   },
+// //   emptyText: {
+// //     textAlign: 'center',
+// //     marginTop: 40,
+// //     fontSize: 16,
+// //     color: '#888',
+// //   },
+// //   addUserBtn: {
+// //     flexDirection: 'row',
+// //     alignItems: 'center',
+// //     alignSelf: 'center',
+// //     backgroundColor: '#28a745',
+// //     paddingVertical: 10,
+// //     paddingHorizontal: 18,
+// //     borderRadius: 10,
+// //     marginBottom: 16,
+// //     elevation: 3,
+// //     gap: 10,
+// //   },
+// //   addUserText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+// // });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   ActivityIndicator,
+//   StyleSheet,
+//   Alert,
+// } from 'react-native';
+// import axios from 'axios';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+
+//   const navigation = useNavigation();
+//   const route = useRoute();
+//   const isFocused = useIsFocused(); // ✅ hook le
+
+//   const { socket, messages } = useContext(ChatContext);
+
+//   const logout = async () => {
+//     await AsyncStorage.clear();
+//     navigation.navigate('Login');
+//   };
+// useEffect(() => {
+//   const loadChatList = async () => {
+//     const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//     if (saved) setUsers(JSON.parse(saved));
+//     setChatlistUpdated(false);
+//   };
+
+//   if (isFocused && chatlistUpdated) {
+//     loadChatList();
+//   }
+// }, [isFocused, chatlistUpdated]);
+//   // ✅ Init on mount
+//   useEffect(() => {
+//     const init = async () => {
+//       try {
+//         const storedUsername = await AsyncStorage.getItem('username');
+//         if (!storedUsername) {
+//           Alert.alert('Error', 'Username not found');
+//           return;
+//         }
+//         const lower = storedUsername.toLowerCase();
+//         setUsername(lower);
+
+//         socket.emit('join', lower);
+
+//         const saved = await AsyncStorage.getItem(`chatlist_${lower}`);
+//         if (saved) setUsers(JSON.parse(saved));
+
+//         const res = await axios.post('http://10.68.142.92:4000/alluser', {
+//           username: lower,
+//         });
+
+//         const list = res.data?.datatt?.addusername || [];
+//         const initial = list.map(u => ({
+//           adduser: u.adduser,
+//           avatar: u.avatar || '',
+//           lastMessage: '',
+//           unreadCount: 0,
+//         }));
+
+//         setUsers(initial);
+//         await AsyncStorage.setItem(`chatlist_${lower}`, JSON.stringify(initial));
+//       } catch (e) {
+//         console.log(e);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+//     init();
+//   }, []);
+
+//   // ✅ Jab bhi screen focused ho — local chatlist reload karo
+//   // useEffect(() => {
+//   //   const refresh = async () => {
+//   //     if (!username) return;
+//   //     const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//   //     if (saved) setUsers(JSON.parse(saved));
+//   //   };
+//   //   if (isFocused) {
+//   //     refresh();
+//   //   }
+//   // }, [isFocused, username]);
+//  useEffect(() => {
+//     const refresh = async () => {
+//       if (!username) return;
+
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false); // ✅ reset
+//     };
+
+//     if (isFocused && chatlistUpdated) {
+//       refresh();
+//     }
+//   }, [isFocused, chatlistUpdated, username]);
+//   // ✅ Socket se live update
+//   useEffect(() => {
+//     if (!username || messages.length === 0) return;
+
+//     const latest = messages[messages.length - 1];
+//     const { from, to, message } = latest;
+
+//     const isSelf = from === username;
+//     const otherUser = isSelf ? to : from;
+
+//     if (route?.params?.otherUser === otherUser) return;
+
+//     setUsers(prev => {
+//       const exists = prev.find(u => u.adduser === otherUser);
+
+//       if (exists) {
+//         const updated = prev.map(u =>
+//           u.adduser === otherUser
+//             ? {
+//                 ...u,
+//                 lastMessage: message,
+//                 unreadCount: isSelf ? 0 : (u.unreadCount || 0) + 1,
+//               }
+//             : u
+//         );
+//         const moved = [
+//           updated.find(u => u.adduser === otherUser),
+//           ...updated.filter(u => u.adduser !== otherUser),
+//         ];
+//         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(moved));
+//         return moved;
+//       } else {
+//         const newUser = {
+//           adduser: otherUser,
+//           avatar: `https://ui-avatars.com/api/?name=${otherUser}&background=075E54&color=fff`,
+//           lastMessage: message,
+//           unreadCount: isSelf ? 0 : 1,
+//         };
+//         const list = [newUser, ...prev];
+//         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(list));
+//         return list;
+//       }
+//     });
+//   }, [messages]);
+
+//   const openUser = async (item) => {
+//     setUsers(prev =>
+//       prev.map(u =>
+//         u.adduser === item.adduser
+//           ? { ...u, unreadCount: 0 }
+//           : u
+//       )
+//     );
+
+//     navigation.navigate('chatroom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+
+//     await axios.post('http://10.68.142.92:4000/adduser', {
+//       username,
+//       adduser: item.adduser,
+//     });
+//   };
+
+//   const deleteUser = async (user) => {
+//     const { adduser } = user;
+
+//     const updated = users.filter(u => u.adduser !== adduser);
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+//     await AsyncStorage.removeItem(`messages_${adduser}`);
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <View style={styles.chatItem}>
+//       <TouchableOpacity
+//         style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
+//         onPress={() => openUser(item)}
+//       >
+//         <Image
+//           source={{
+//             uri: item.avatar ||
+//               `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+//           }}
+//           style={styles.avatar}
+//         />
+//         <View style={styles.chatInfo}>
+//           <Text style={styles.name}>{item.adduser}</Text>
+//           {item.lastMessage ? (
+//             <Text style={styles.lastMessage} numberOfLines={1}>
+//               {item.lastMessage}
+//             </Text>
+//           ) : null}
+//         </View>
+//         {item.unreadCount > 0 && (
+//           <View style={styles.badge}>
+//             <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//           </View>
+//         )}
+//       </TouchableOpacity>
+
+//       <TouchableOpacity onPress={() => deleteUser(item)}>
+//         <Icon name="delete" size={22} color="#ff3b30" />
+//       </TouchableOpacity>
+
+//       <Icon name="right" size={20} color="#888" style={{ marginLeft: 6 }} />
+//     </View>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <TouchableOpacity
+//         style={styles.addUserBtn}
+//         onPress={() => navigation.navigate('search')}
+//       >
+//         <Text style={styles.addUserText}>Add User</Text>
+//         <Text style={{ color: 'white' }}>{username}</Text>
+//         <TouchableOpacity onPress={logout}>
+//           <Text style={{ color: 'white', marginLeft: 12 }}>Logout</Text>
+//         </TouchableOpacity>
+//         <Icon name="adduser" size={22} color="white" />
+//       </TouchableOpacity>
+
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//         ListEmptyComponent={
+//           <Text style={styles.emptyText}>No users found</Text>
+//         }
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// // 🔥 B
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   ActivityIndicator,
+//   StyleSheet,
+//   Alert,
+// } from 'react-native';
+// import axios from 'axios';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+
+//   const navigation = useNavigation();
+//   const route = useRoute();
+//   const isFocused = useIsFocused();
+
+//   const {
+//     socket,
+//     messages,
+//     chatlistUpdated,
+//     setChatlistUpdated
+//   } = useContext(ChatContext);
+
+//   const logout = async () => {
+//     await AsyncStorage.clear();
+//     navigation.navigate('Login');
+//   };
+
+//   // ✅ Screen focus hone par chatlist refresh
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+
+//     if (isFocused && chatlistUpdated) {
+//       loadChatList();
+//     }
+//   }, [isFocused, chatlistUpdated, username]);
+
+//   // ✅ Init on mount
+//   useEffect(() => {
+//     const init = async () => {
+//       try {
+//         const storedUsername = await AsyncStorage.getItem('username');
+//         if (!storedUsername) {
+//           Alert.alert('Error', 'Username not found');
+//           return;
+//         }
+//         const lower = storedUsername.toLowerCase();
+//         setUsername(lower);
+
+//         socket.emit('join', lower);
+
+//         const saved = await AsyncStorage.getItem(`chatlist_${lower}`);
+//         if (saved) setUsers(JSON.parse(saved));
+
+//         const res = await axios.post('http://10.68.142.92:4000/alluser', {
+//           username: lower,
+//         });
+
+//         const list = res.data?.datatt?.addusername || [];
+//         const initial = list.map(u => ({
+//           adduser: u.adduser,
+//           avatar: u.avatar || '',
+//           lastMessage: '',
+//           unreadCount: 0,
+//         }));
+
+//         setUsers(initial);
+//         await AsyncStorage.setItem(`chatlist_${lower}`, JSON.stringify(initial));
+//       } catch (e) {
+//         console.log(e);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+//     init();
+//   }, []);
+
+//   // ✅ Socket se live update
+//   useEffect(() => {
+//     if (!username || messages.length === 0) return;
+
+//     const latest = messages[messages.length - 1];
+//     const { from, to, message } = latest;
+
+//     const isSelf = from === username;
+//     const otherUser = isSelf ? to : from;
+
+//     if (route?.params?.otherUser === otherUser) return;
+
+//     setUsers(prev => {
+//       const exists = prev.find(u => u.adduser === otherUser);
+
+//       if (exists) {
+//         const updated = prev.map(u =>
+//           u.adduser === otherUser
+//             ? {
+//                 ...u,
+//                 lastMessage: message,
+//                 unreadCount: isSelf ? 0 : (u.unreadCount || 0) + 1,
+//               }
+//             : u
+//         );
+//         const moved = [
+//           updated.find(u => u.adduser === otherUser),
+//           ...updated.filter(u => u.adduser !== otherUser),
+//         ];
+//         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(moved));
+//         setChatlistUpdated(true);
+//         return moved;
+//       } else {
+//         const newUser = {
+//           adduser: otherUser,
+//           avatar: `https://ui-avatars.com/api/?name=${otherUser}&background=075E54&color=fff`,
+//           lastMessage: message,
+//           unreadCount: isSelf ? 0 : 1,
+//         };
+//         const list = [newUser, ...prev];
+//         AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(list));
+//         setChatlistUpdated(true);
+//         return list;
+//       }
+//     });
+//   }, [messages]);
+
+//   const openUser = async (item) => {
+//     const updated = users.map(u =>
+//       u.adduser === item.adduser
+//         ? { ...u, unreadCount: 0 }
+//         : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+//     navigation.navigate('chatroom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+
+//     await axios.post('http://10.68.142.92:4000/adduser', {
+//       username,
+//       adduser: item.adduser,
+//     });
+//   };
+
+//   const deleteUser = async (user) => {
+//     const { adduser } = user;
+
+//     const updated = users.filter(u => u.adduser !== adduser);
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+//     await AsyncStorage.removeItem(`messages_${adduser}`);
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <View style={styles.chatItem}>
+//       <TouchableOpacity
+//         style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
+//         onPress={() => openUser(item)}
+//       >
+//         <Image
+//           source={{
+//             uri: item.avatar ||
+//               `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+//           }}
+//           style={styles.avatar}
+//         />
+//         <View style={styles.chatInfo}>
+//           <Text style={styles.name}>{item.adduser}</Text>
+//           {item.lastMessage ? (
+//             <Text style={styles.lastMessage} numberOfLines={1}>
+//               {item.lastMessage}
+//             </Text>
+//           ) : null}
+//         </View>
+//         {item.unreadCount > 0 && (
+//           <View style={styles.badge}>
+//             <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//           </View>
+//         )}
+//       </TouchableOpacity>
+
+//       <TouchableOpacity onPress={() => deleteUser(item)}>
+//         <Icon name="delete" size={22} color="#ff3b30" />
+//       </TouchableOpacity>
+
+//       <Icon name="right" size={20} color="#888" style={{ marginLeft: 6 }} />
+//     </View>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <TouchableOpacity
+//         style={styles.addUserBtn}
+//         onPress={() => navigation.navigate('search')}
+//       >
+//         <Text style={styles.addUserText}>Add User</Text>
+//         <Text style={{ color: 'white' }}>{username}</Text>
+//         <TouchableOpacity onPress={logout}>
+//           <Text style={{ color: 'white', marginLeft: 12 }}>Logout</Text>
+//         </TouchableOpacity>
+//         <Icon name="adduser" size={22} color="white" />
+//       </TouchableOpacity>
+
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//         ListEmptyComponent={
+//           <Text style={styles.emptyText}>No users found</Text>
+//         }
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// // styles same as tere wale
+
+
+
+
+
+
+
+
+
+
+
+
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1, backgroundColor: '#f9fafd', paddingTop: 12 },
+//   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+//   chatItem: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     padding: 12,
+//     marginVertical: 6,
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     elevation: 2,
+//   },
+//   avatar: {
+//     width: 50,
+//     height: 50,
+//     borderRadius: 25,
+//     backgroundColor: '#ddd',
+//     marginRight: 12,
+//     borderWidth: 1.2,
+//     borderColor: '#075E54',
+//   },
+//   chatInfo: { flex: 1 },
+//   name: { fontSize: 16, fontWeight: '600', color: '#333' },
+//   lastMessage: { fontSize: 13, color: '#666', marginTop: 2 },
+//   badge: {
+//     backgroundColor: '#075E54',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginRight: 8,
+//   },
+//   badgeText: {
+//     color: 'white',
+//     fontSize: 12,
+//     fontWeight: 'bold',
+//   },
+//   emptyText: {
+//     textAlign: 'center',
+//     marginTop: 40,
+//     fontSize: 16,
+//     color: '#888',
+//   },
+//   addUserBtn: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     alignSelf: 'center',
+//     backgroundColor: '#28a745',
+//     paddingVertical: 10,
+//     paddingHorizontal: 18,
+//     borderRadius: 10,
+//     marginBottom: 16,
+//     elevation: 3,
+//     gap: 10,
+//   },
+//   addUserText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View, Text, FlatList, Image, TouchableOpacity, ActivityIndicator, StyleSheet, Alert
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+//   const { messages, chatlistUpdated, setChatlistUpdated } = useContext(ChatContext);
+
+//   const logout = async () => {
+//     await AsyncStorage.clear();
+//     navigation.navigate('Loging');
+//   };
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+//     if (isFocused) loadChatList();
+//   }, [isFocused, username]);
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//     };
+//     if (messages.length > 0) loadChatList();
+//   }, [messages, username]);
+
+//   useEffect(() => {
+//     const init = async () => {
+//       const storedUsername = await AsyncStorage.getItem('username');
+//       if (!storedUsername) {
+//         Alert.alert('Error', 'Username not found');
+//         return;
+//       }
+//       setUsername(storedUsername.toLowerCase());
+//       const saved = await AsyncStorage.getItem(`chatlist_${storedUsername}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setLoading(false);
+//     };
+//     init();
+//   }, []);
+
+//   const openUser = async (item) => {
+//     const updated = users.map(u =>
+//       u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+//     navigation.navigate('chatroom', {
+
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+
+//     // item.unreadCount=null
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity onPress={() => openUser(item)} style={styles.chatItem}>
+//       <Image
+//         source={{ uri: item.avatar || `https://ui-avatars.com/api/?name=${item.adduser}` }}
+//         style={styles.avatar}
+//       />
+//       <View style={styles.chatInfo}>
+//         <Text style={styles.name}>{item.adduser}</Text>
+//         {item.lastMessage && <Text numberOfLines={1}>{item.lastMessage}</Text>}
+//       </View>
+//       {item.unreadCount > 0 && (
+//         <View style={styles.badge}>
+//           <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//         </View>
+//       )}
+//     </TouchableOpacity>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+
+// <TouchableOpacity onPress={()=>navigation.navigate('search')}>
+
+//         <Text>serach</Text>
+// </TouchableOpacity>
+//       <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+//         <Text style={{ color: 'white' }}>Logout</Text>
+//       </TouchableOpacity>
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1, padding: 20 },
+//   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+//   chatItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+//   avatar: { width: 50, height: 50, borderRadius: 25, marginRight: 10 },
+//   chatInfo: { flex: 1 },
+//   name: { fontWeight: 'bold' },
+//   badge: { backgroundColor: 'red', borderRadius: 10, padding: 5 },
+//   badgeText: { color: 'white' },
+//   logoutBtn: { backgroundColor: 'black', padding: 10, alignItems: 'center' },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   ActivityIndicator,
+//   StyleSheet,
+//   Alert,
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+//   const { messages, chatlistUpdated, setChatlistUpdated } =
+//     useContext(ChatContext);
+
+//   const logout = async () => {
+//     await AsyncStorage.clear();
+//     navigation.navigate('Loging');
+//   };
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+//     if (isFocused) loadChatList();
+//   }, [isFocused, username]);
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//     };
+//     if (messages.length > 0) loadChatList();
+//   }, [messages, username]);
+
+//   useEffect(() => {
+//     const init = async () => {
+//       const storedUsername = await AsyncStorage.getItem('username');
+//       if (!storedUsername) {
+//         Alert.alert('Error', 'Username not found');
+//         return;
+//       }
+//       setUsername(storedUsername.toLowerCase());
+//       const saved = await AsyncStorage.getItem(`chatlist_${storedUsername}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setLoading(false);
+//     };
+//     init();
+//   }, []);
+
+//   const openUser = async (item) => {
+//     const updated = users.map((u) =>
+//       u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+//     navigation.navigate('chatroom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity onPress={() => openUser(item)} style={styles.chatItem}>
+//       <Image
+//         source={{
+//           uri:
+//             item.avatar ||
+//             `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+//         }}
+//         style={styles.avatar}
+//       />
+//       <View style={styles.chatInfo}>
+//         <Text style={styles.name}>{item.adduser}</Text>
+//         {item.lastMessage && (
+//           <Text style={styles.lastMessage} numberOfLines={1}>
+//             {item.lastMessage}
+//           </Text>
+//         )}
+//       </View>
+//       {item.unreadCount > 0 && (
+//         <View style={styles.badge}>
+//           <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//         </View>
+//       )}
+//     </TouchableOpacity>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+//         <Text style={{ color: 'white', fontWeight: 'bold' }}>Logout</Text>
+//       </TouchableOpacity>
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f9fafd',
+//     paddingTop: 12,
+//   },
+//   loader: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   chatItem: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     padding: 12,
+//     marginVertical: 6,
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     elevation: 2,
+//   },
+//   avatar: {
+//     width: 50,
+//     height: 50,
+//     borderRadius: 25,
+//     backgroundColor: '#ddd',
+//     marginRight: 12,
+//     borderWidth: 1.2,
+//     borderColor: '#075E54',
+//   },
+//   chatInfo: {
+//     flex: 1,
+//   },
+//   name: {
+//     fontSize: 16,
+//     fontWeight: '600',
+//     color: '#333',
+//   },
+//   lastMessage: {
+//     fontSize: 13,
+//     color: '#666',
+//     marginTop: 2,
+//   },
+//   badge: {
+//     backgroundColor: '#075E54',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginLeft: 8,
+//   },
+//   badgeText: {
+//     color: 'white',
+//     fontSize: 12,
+//     fontWeight: 'bold',
+//   },
+//   logoutBtn: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     alignItems: 'center',
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     marginBottom: 10,
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   ActivityIndicator,
+//   StyleSheet,
+//   Alert,
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+//   const [namea, setnamea] = useState('')
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+//   const { messages, chatlistUpdated, setChatlistUpdated } =
+//     useContext();
+
+// const logout = async () => {
+//   try {
+//     await AsyncStorage.clear();
+//     setUsername(''); // username भी खाली कर दो
+//     setUsers([]);    // users list भी empty कर दो
+//     navigation.reset({
+//       index: 0,
+//       routes: [{ name: 'Loging' }], // navigate & reset stack
+//     });
+//   } catch (error) {
+//     console.log('Logout Error:', error);
+//   }
+// };
+
+
+//   const goToSearch = () => {
+//     // यहां अपनी search screen navigate करो
+// navigation.navigate("search")
+//   };
+
+//   useEffect(() => {
+
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+//     if (isFocused) loadChatList();
+//   }, [isFocused, username]);
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//           let userna= await AsyncStorage.getItem("username")
+//           setnamea(userna)  
+//     if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//     };
+//     if (messages.length > 0) loadChatList();
+//   }, [messages, username]);
+
+//   useEffect(() => {
+//     const init = async () => {
+//       const storedUsername = await AsyncStorage.getItem('username');
+//       if (!storedUsername) {
+//         Alert.alert('Error', 'Username not found');
+//         return;
+//       }
+//       setUsername(storedUsername.toLowerCase());
+//       const saved = await AsyncStorage.getItem(`chatlist_${storedUsername}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setLoading(false);
+//     };
+//     init();
+//   }, []);
+
+//   const openUser = async (item) => {
+//     const updated = users.map((u) =>
+//       u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+//     navigation.navigate('chatroom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity onPress={() => openUser(item)} style={styles.chatItem}>
+//       <Image
+//         source={{
+//           uri:
+//             item.avatar ||
+//             `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+//         }}
+//         style={styles.avatar}
+//       />
+//       <View style={styles.chatInfo}>
+//         <Text style={styles.name}>{item.adduser}</Text>
+//         {item.lastMessage && (
+//           <Text style={styles.lastMessage} numberOfLines={1}>
+//             {item.lastMessage}
+//           </Text>
+//         )}
+//       </View>
+//       {item.unreadCount > 0 && (
+//         <View style={styles.badge}>
+//           <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//         </View>
+//       )}
+//     </TouchableOpacity>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <View style={styles.header}>
+//         <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+//           <Text style={{ color: 'white', fontWeight: 'bold' }}>Logout</Text>
+//         </TouchableOpacity>
+//         <Text>{namea}</Text>
+//         <TouchableOpacity style={styles.searchIcon} onPress={goToSearch}>
+//           <Icon name="search1" size={22} color="white" />
+//         </TouchableOpacity>
+//       </View>
+
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f9fafd',
+//     paddingTop: 12,
+//   },
+//   header: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     marginHorizontal: 16,
+//     marginBottom: 10,
+//   },
+//   loader: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   chatItem: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     padding: 12,
+//     marginVertical: 6,
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     elevation: 2,
+//   },
+//   avatar: {
+//     width: 50,
+//     height: 50,
+//     borderRadius: 25,
+//     backgroundColor: '#ddd',
+//     marginRight: 12,
+//     borderWidth: 1.2,
+//     borderColor: '#075E54',
+//   },
+//   chatInfo: {
+//     flex: 1,
+//   },
+//   name: {
+//     fontSize: 16,
+//     fontWeight: '600',
+//     color: '#333',
+//   },
+//   lastMessage: {
+//     fontSize: 13,
+//     color: '#666',
+//     marginTop: 2,
+//   },
+//   badge: {
+//     backgroundColor: '#075E54',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginLeft: 8,
+//   },
+//   badgeText: {
+//     color: 'white',
+//     fontSize: 12,
+//     fontWeight: 'bold',
+//   },
+//   logoutBtn: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     alignItems: 'center',
+//     flex: 1,
+//     marginRight: 8,
+//   },
+//   searchIcon: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // ChatListNew.js
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View, Text, FlatList, Image, TouchableOpacity,
+//   ActivityIndicator, StyleSheet, Alert,
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from './ChatContext';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+//   const { messages, chatlistUpdated, setChatlistUpdated } = useContext(ChatContext);
+
+//   const logout = async () => {
+//     await AsyncStorage.clear();
+//     setUsers([]);
+//     setUsername('');
+//     navigation.reset({
+//       index: 0,
+//       routes: [{ name: 'Login' }],
+//     });
+//   };
+
+//   const goToSearch = () => {
+//     navigation.navigate('Search');
+//   };
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+//     if (isFocused) loadChatList();
+//   }, [isFocused, username]);
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//     };
+//     if (messages.length > 0) loadChatList();
+//   }, [messages, username]);
+
+//   useEffect(() => {
+//     const init = async () => {
+//       const storedUsername = await AsyncStorage.getItem('username');
+//       if (!storedUsername) {
+//         Alert.alert('Error', 'Username not found');
+//         return;
+//       }
+//       setUsername(storedUsername.toLowerCase());
+//       const saved = await AsyncStorage.getItem(`chatlist_${storedUsername}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setLoading(false);
+//     };
+//     init();
+//   }, []);
+
+//   const openUser = async (item) => {
+//     const updated = users.map(u =>
+//       u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+//     navigation.navigate('ChatRoom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity onPress={() => openUser(item)} style={styles.chatItem}>
+//       <Image
+//         source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }}
+//         style={styles.avatar}
+//       />
+//       <View style={styles.chatInfo}>
+//         <Text style={styles.name}>{item.adduser}</Text>
+//         {item.lastMessage && (
+//           <Text style={styles.lastMessage} numberOfLines={1}>
+//             {item.lastMessage}
+//           </Text>
+//         )}
+//       </View>
+//       {item.unreadCount > 0 && (
+//         <View style={styles.badge}>
+//           <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//         </View>
+//       )}
+//     </TouchableOpacity>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <View style={styles.header}>
+//         <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+//           <Text style={{ color: 'white', fontWeight: 'bold' }}>Logout</Text>
+//         </TouchableOpacity>
+//         <TouchableOpacity style={styles.searchIcon} onPress={goToSearch}>
+//           <Icon name="search1" size={22} color="white" />
+//         </TouchableOpacity>
+//       </View>
+
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f9fafd',
+//     paddingTop: 12,
+//   },
+//   header: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     marginHorizontal: 16,
+//     marginBottom: 10,
+//   },
+//   loader: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   chatItem: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     padding: 12,
+//     marginVertical: 6,
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     elevation: 2,
+//   },
+//   avatar: {
+//     width: 50,
+//     height: 50,
+//     borderRadius: 25,
+//     marginRight: 12,
+//   },
+//   chatInfo: {
+//     flex: 1,
+//   },
+//   name: {
+//     fontSize: 16,
+//     fontWeight: '600',
+//     color: '#333',
+//   },
+//   lastMessage: {
+//     fontSize: 13,
+//     color: '#666',
+//     marginTop: 2,
+//   },
+//   badge: {
+//     backgroundColor: '#075E54',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginLeft: 8,
+//   },
+//   badgeText: {
+//     color: 'white',
+//     fontSize: 12,
+//     fontWeight: 'bold',
+//   },
+//   logoutBtn: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     flex: 1,
+//     marginRight: 8,
+//     alignItems: 'center',
+//   },
+//   searchIcon: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   ActivityIndicator,
+//   StyleSheet,
+//   Alert,
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+//   const [namea, setnamea] = useState('');
+
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+// const { messages, chatlistUpdated, setChatlistUpdated, clearAll } = useContext(ChatContext);
+
+// const logout = async () => {
+//   try {
+//     await AsyncStorage.clear();
+//     clearAll(); // ✅ context memory bhi clean
+//     setUsername('');
+//     setUsers([]);
+//     navigation.reset({
+//       index: 0,
+//       routes: [{ name: 'Loging' }],
+//     });
+//   } catch (error) {
+//     console.log('Logout Error:', error);
+//   }
+// };
+
+//   // const logout = async () => {
+//   //   try {
+//   //     await AsyncStorage.clear();
+//   //     setUsername('');
+//   //     setUsers([]);
+//   //     navigation.reset({
+//   //       index: 0,
+//   //       routes: [{ name: 'Loging' }],
+//   //     });
+//   //   } catch (error) {
+//   //     console.log('Logout Error:', error);
+//   //   }
+//   // };
+
+//   const goToSearch = () => {
+//     navigation.navigate("search");
+//   };
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setChatlistUpdated(false);
+//     };
+//     if (isFocused) loadChatList();
+//   }, [isFocused, username]);
+
+//   useEffect(() => {
+//     const loadChatList = async () => {
+//       let userna = await AsyncStorage.getItem("username");
+//       setnamea(userna);
+//       if (!username) return;
+//       const saved = await AsyncStorage.getItem(`chatlist_${username}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//     };
+//     if (messages.length > 0) loadChatList();
+//   }, [messages, username]);
+
+//   useEffect(() => {
+//     const init = async () => {
+//       const storedUsername = await AsyncStorage.getItem('username');
+//       if (!storedUsername) {
+//         Alert.alert('Error', 'Username not found');
+//         return;
+//       }
+//       setUsername(storedUsername.toLowerCase());
+//       const saved = await AsyncStorage.getItem(`chatlist_${storedUsername}`);
+//       if (saved) setUsers(JSON.parse(saved));
+//       setLoading(false);
+//     };
+//     init();
+//   }, []);
+
+//   const openUser = async (item) => {
+//     const updated = users.map((u) =>
+//       u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//     );
+//     setUsers(updated);
+//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+//     navigation.navigate('chatroom', {
+//       otherUser: item.adduser,
+//       username: username,
+//     });
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity onPress={() => openUser(item)} style={styles.chatItem}>
+//       <Image
+//         source={{
+//           uri:
+//             item.avatar ||
+//             `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
+//         }}
+//         style={styles.avatar}
+//       />
+//       <View style={styles.chatInfo}>
+//         <Text style={styles.name}>{item.adduser}</Text>
+//         {item.lastMessage && (
+//           <Text style={styles.lastMessage} numberOfLines={1}>
+//             {item.lastMessage}
+//           </Text>
+//         )}
+//       </View>
+//       {item.unreadCount > 0 && (
+//         <View style={styles.badge}>
+//           <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//         </View>
+//       )}
+//     </TouchableOpacity>
+//   );
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <View style={styles.header}>
+//         <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+//           <Text style={{ color: 'white', fontWeight: 'bold' }}>Logout</Text>
+//         </TouchableOpacity>
+//         <Text>{namea}</Text>
+//         <TouchableOpacity style={styles.searchIcon} onPress={goToSearch}>
+//           <Icon name="search1" size={22} color="white" />
+//         </TouchableOpacity>
+//       </View>
+
+//       <FlatList
+//         data={users}
+//         keyExtractor={(item, i) => i.toString()}
+//         renderItem={renderItem}
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#f9fafd',
+//     paddingTop: 12,
+//   },
+//   header: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//     marginHorizontal: 16,
+//     marginBottom: 10,
+//   },
+//   loader: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   chatItem: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: '#fff',
+//     padding: 12,
+//     marginVertical: 6,
+//     marginHorizontal: 16,
+//     borderRadius: 10,
+//     elevation: 2,
+//   },
+//   avatar: {
+//     width: 50,
+//     height: 50,
+//     borderRadius: 25,
+//     backgroundColor: '#ddd',
+//     marginRight: 12,
+//     borderWidth: 1.2,
+//     borderColor: '#075E54',
+//   },
+//   chatInfo: {
+//     flex: 1,
+//   },
+//   name: {
+//     fontSize: 16,
+//     fontWeight: '600',
+//     color: '#333',
+//   },
+//   lastMessage: {
+//     fontSize: 13,
+//     color: '#666',
+//     marginTop: 2,
+//   },
+//   badge: {
+//     backgroundColor: '#075E54',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginLeft: 8,
+//   },
+//   badgeText: {
+//     color: 'white',
+//     fontSize: 12,
+//     fontWeight: 'bold',
+//   },
+//   logoutBtn: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     alignItems: 'center',
+//     flex: 1,
+//     marginRight: 8,
+//   },
+//   searchIcon: {
+//     backgroundColor: '#075E54',
+//     padding: 10,
+//     borderRadius: 10,
+//     justifyContent: 'center',
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import React, { useEffect, useState, useContext } from 'react';
 import {
   View,
   Text,
   FlatList,
   Image,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
-  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/AntDesign';
-import socket from '../component/socket';
+import { ChatContext } from '../component/chatscreen';
 
-const Chatlistnew = () => {
+const ChatListNew = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
-  const navigation = useNavigation();
-  const route = useRoute();
 
-  // ✅ Logout
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
+
+  const { chatList, clearAll } = useContext(ChatContext);
+
   const logout = async () => {
-    await AsyncStorage.removeItem('tokenn');
-    navigation.navigate('loging');
+    await AsyncStorage.clear();
+    clearAll();
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Loging' }],
+    });
   };
 
-  // ✅ Fetch user list + connect socket + get pending messages
   useEffect(() => {
-    const init = async () => {
-      try {
-        const storedUsername = await AsyncStorage.getItem('username');
-        if (!storedUsername) {
-          Alert.alert('Error', 'Username not found');
-          return;
-        }
-        const lower = storedUsername.toLowerCase();
-        setUsername(lower);
-
-        if (!socket.connected) socket.connect();
-
-        socket.emit('setUsername', lower);
-
-        const res = await axios.post('http://10.77.54.92:4000/alluser', {
-          username: lower,
-        });
-
-        const list = res?.data?.datatt?.addusername || [];
-        const initList = list.map((u) => ({
-          ...u,
-          lastMessage: '',
-          unreadCount: 0,
-        }));
-        setUsers(initList);
-      } catch (e) {
-        console.error(e);
-        Alert.alert('Error', 'Unable to fetch users');
-      } finally {
-        setLoading(false);
+    const load = async () => {
+      const savedName = await AsyncStorage.getItem('username');
+      if (savedName) {
+        setUsername(savedName);
+        const saved = await AsyncStorage.getItem(`chatlist_${savedName}`);
+        if (saved) setUsers(JSON.parse(saved));
       }
+      setLoading(false);
     };
-    init();
+    load();
   }, []);
 
-  // ✅ Incoming message handler
   useEffect(() => {
-    if (!username) return;
-
-    const handler = (msg) => {
-      const { from, to, message } = msg;
-
-      const isSelf = from === username;
-
-      const otherUser = isSelf ? to : from;
-
-      setUsers((prev) => {
-        const exists = prev.some((u) => u.adduser === otherUser);
-        if (exists) {
-          const updated = prev.map((u) =>
-            u.adduser === otherUser
-              ? {
-                  ...u,
-                  lastMessage: message,
-                  unreadCount: isSelf ? 0 : (u.unreadCount || 0) + 1,
-                }
-              : u
-          );
-          const movedToTop = [
-            updated.find((u) => u.adduser === otherUser),
-            ...updated.filter((u) => u.adduser !== otherUser),
-          ];
-          return movedToTop;
-        } else {
-          const newUser = {
-            adduser: otherUser,
-            avatar: `https://ui-avatars.com/api/?name=${otherUser}&background=075E54&color=fff`,
-            lastMessage: message,
-            unreadCount: isSelf ? 0 : 1,
-          };
-          return [newUser, ...prev];
-        }
-      });
-    };
-
-    socket.on('privateMessage', handler);
-    return () => socket.off('privateMessage', handler);
-  }, [username]);
-
-  // ✅ Coming back from ChatRoom => reset unread
-  useEffect(() => {
-    if (route.params?.lastMessage && route.params?.item) {
-      const { item, lastMessage } = route.params;
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.adduser === item
-            ? { ...u, lastMessage, unreadCount: 0 }
-            : u
-        )
-      );
+    if (isFocused) {
+      setUsers(chatList);
     }
-  }, [route.params?.lastMessage]);
+  }, [chatList, isFocused]);
 
-  // ✅ Open chat
-  const openUser = async (item) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
-      )
-    );
-
-    navigation.navigate('chatroom', {
-      item: item.adduser,
-      lastMessage: item.lastMessage,
-    });
-
-    await axios.post('http://10.77.54.92:4000/adduser', {
-      username,
-      adduser: item.adduser,
-    });
-
+  const openChat = (item) => {
+    navigation.navigate('chatroom', { otherUser: item.adduser });
   };
 
-  // ✅ Delete user
-  const deleteUser = async (user) => {
-    const { _id, adduser } = user;
-
-    setUsers((prev) => prev.filter((u) => u.adduser !== adduser));
-
-    await AsyncStorage.removeItem(`messages_${adduser}`);
-
-    await axios.delete(`http://10.77.54.92:4000/delete/${_id}`);
-  };
-
-  // ✅ Render item
   const renderItem = ({ item }) => (
-    <View style={styles.chatItem}>
-      <TouchableOpacity
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
-        onPress={() => openUser(item)}
-      >
-        <Image
-          source={{
-            uri: item.avatar
-              ? item.avatar
-              : `https://ui-avatars.com/api/?name=${item.adduser}&background=075E54&color=fff`,
-          }}
-          style={styles.avatar}
-        />
-        <View style={styles.chatInfo}>
-          <Text style={styles.name}>{item.adduser}</Text>
-          {item.lastMessage ? (
-            <Text style={styles.lastMessage} numberOfLines={1}>
-              {item.lastMessage}
-            </Text>
-          ) : null}
+    <TouchableOpacity onPress={() => openChat(item)} style={styles.item}>
+      <Image
+        source={{
+          uri: `https://ui-avatars.com/api/?name=${item.adduser}`,
+        }}
+        style={styles.avatar}
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.name}>{item.adduser}</Text>
+        <Text style={styles.lastMessage} numberOfLines={1}>{item.lastMessage}</Text>
+      </View>
+      {item.unreadCount > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{item.unreadCount}</Text>
         </View>
-        {item.unreadCount > 0 && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{item.unreadCount}</Text>
-          </View>
-        )}
-      </TouchableOpacity>
+      )}
+    </TouchableOpacity>
+  );
 
-      <TouchableOpacity onPress={() => deleteUser(item)}>
-        <Icon name="delete" size={22} color="#ff3b30" />
-      </TouchableOpacity>
-
-      <Icon name="right" size={20} color="#888" style={{ marginLeft: 6 }} />
+  if (loading) return (
+    <View style={styles.loader}>
+      <ActivityIndicator size="large" color="#075E54" />
     </View>
   );
 
-  if (loading)
-    return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#075E54" />
-      </View>
-    );
-
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.addUserBtn}
-        onPress={() =>navigation.navigate("search")}
-      >
-        <Text style={styles.addUserText}>Add User</Text>
-        <Text style={{ color: 'white' }}>{username}</Text>
-        <TouchableOpacity onPress={logout}>
-          <Text style={{ color: 'white', marginLeft: 12 }}>Logout</Text>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={logout} style={styles.iconBtn}>
+          <Icon name="logout" size={22} color="white" />
         </TouchableOpacity>
-        <Icon name="adduser" size={22} color="white" />
-      </TouchableOpacity>
+
+        <Text style={styles.title}>My Chats</Text>
+
+        <TouchableOpacity onPress={() => navigation.navigate("search")} style={styles.iconBtn}>
+          <Icon name="search1" size={22} color="white" />
+        </TouchableOpacity>
+      </View>
 
       <FlatList
         data={users}
-        keyExtractor={(item, i) => i.toString()}
         renderItem={renderItem}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No users found</Text>
-        }
+        keyExtractor={(item, idx) => idx.toString()}
         contentContainerStyle={{ paddingBottom: 16 }}
+        ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: '#eee', marginHorizontal: 70 }} />}
       />
     </View>
   );
 };
 
-export default Chatlistnew;
+export default ChatListNew;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafd', paddingTop: 12 },
+  container: { flex: 1, backgroundColor: '#f0f0f0' },
   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  chatItem: {
+
+  header: {
+    backgroundColor: '#075E54',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    justifyContent: 'space-between',
+  },
+  title: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  iconBtn: {
+    padding: 8,
+    backgroundColor: '#128C7E',
+    borderRadius: 20,
+  },
+
+  item: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#fff',
-    padding: 12,
+    marginHorizontal: 12,
     marginVertical: 6,
-    marginHorizontal: 16,
     borderRadius: 10,
+    padding: 12,
     elevation: 2,
   },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#ddd',
-    marginRight: 12,
-    borderWidth: 1.2,
-    borderColor: '#075E54',
-  },
-  chatInfo: { flex: 1 },
+  avatar: { width: 50, height: 50, borderRadius: 25, marginRight: 12 },
   name: { fontSize: 16, fontWeight: '600', color: '#333' },
-  lastMessage: { fontSize: 13, color: '#666', marginTop: 2 },
+  lastMessage: { fontSize: 13, color: '#666', marginTop: 4 },
+
   badge: {
-    backgroundColor: '#075E54',
+    backgroundColor: '#25D366',
     borderRadius: 12,
     minWidth: 24,
     paddingHorizontal: 6,
     paddingVertical: 2,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 8,
+    marginLeft: 8,
   },
-  badgeText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  emptyText: {
-    textAlign: 'center',
-    marginTop: 40,
-    fontSize: 16,
-    color: '#888',
-  },
-  addUserBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: '#28a745',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 10,
-    marginBottom: 16,
-    elevation: 3,
-    gap: 10,
-  },
-  addUserText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+  badgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 });

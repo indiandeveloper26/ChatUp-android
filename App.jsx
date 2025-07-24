@@ -29,7 +29,7 @@
 // function RootStack() {
 //   return (
 //     <Stack.Navigator>
-            
+
 //           <Stack.Screen name="call" component={newcal} />
 //            <Stack.Screen name="serach" component={SearchableChatList} />
 //       <Stack.Screen name="loging" component={LoginScreen} />
@@ -53,7 +53,7 @@
 
 
 
- 
+
 //   );
 // }
 
@@ -72,41 +72,259 @@
 
 
 
-import * as React from 'react';
+// import * as React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+// import newcal from './src/component/newcal.jsx';
+// import SearchableChatList from './src/component/searchbar.jsx';
+// import LoginScreen from './src/screen/loging';
+// import Sing from './src/screen/singup';
+// import Imgroom from './src/screen/testimgroom.jsx';
+// import Login from './src/screen/loging';
+// import chatlistnew from './src/screen/newcahtlist';
+// import ChatRoom from './src/screen/testimgroom.jsx';
+// import ChatListNew from './src/screen/newcahtlist';
+// import { ChatProvider } from './src/component/chatscreen.jsx';
+// // ✅ Check file name & extension
+
+// const Stack = createNativeStackNavigator();
+
+// function RootStack() {
+//   return (
+//     <Stack.Navigator>
+//       <Stack.Screen name="call" component={newcal} />
+//       <Stack.Screen name="search" component={SearchableChatList} />
+//       <Stack.Screen name="Loging" component={Login} />
+//       <Stack.Screen name="ChatList" component={ChatListNew} />
+//       {/* <Stack.Screen name="chatroom" component={ChatRoom} /> */}
+//       <Stack.Screen name="chatroom" component={ChatRoom} />
+
+//       <Stack.Screen name="singup" component={Sing} />
+//     </Stack.Navigator>
+//   );
+// }
+
+// export default function App() {
+//   return (
+
+//  <ChatProvider>
+
+
+//  </ChatProvider>
+
+
+
+
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+// import * as React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+// // Screens
+// import newcal from './src/component/newcal.jsx';
+// import SearchableChatList from './src/component/searchbar.jsx';
+// import LoginScreen from './src/screen/loging';
+// import Sing from './src/screen/singup';
+// import Chatlistnew from './src/screen/newcahtlist.jsx';
+// import Imgroom from './src/screen/testimgroom.jsx';
+// import Login from './src/screen/loging';
+// import ChatList from './src/screen/newcahtlist.jsx';
+// import { ChatProvider, SocketProvider } from './src/component/chatscreen.jsx';
+
+// // ✅ SocketContext import
+
+
+// const Stack = createNativeStackNavigator();
+
+// function RootStack() {
+//   return (
+//     <Stack.Navigator>
+//       <Stack.Screen name="call" component={newcal} />
+//       <Stack.Screen name="search" component={SearchableChatList} />
+//       <Stack.Screen name="loging" component={Login} />
+//       <Stack.Screen name="chatlist" component={ChatList} />
+//       <Stack.Screen name="chatroom" component={Imgroom} />
+//       <Stack.Screen name="singup" component={Sing} />
+//     </Stack.Navigator>
+//   );
+// }
+
+// export default function App() {
+//   return (
+
+
+
+//     <ChatProvider>
+
+
+
+//       <NavigationContainer>
+//         <RootStack />
+//       </NavigationContainer>
+//     </ChatProvider>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import * as React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+// // ✅ Screens
+// import NewCall from './src/component/newcal.jsx';
+// import SearchableChatList from './src/component/searchbar.jsx';
+// import LoginScreen from './src/screen/loging';
+// import SignupScreen from './src/screen/singup';
+// import ChatList from './src/screen/newcahtlist.jsx';
+// import ChatRoom from './src/screen/testimgroom.jsx';
+// import { ChatProvider } from './src/component/chatscreen.jsx';
+// // ✅ Context
+
+// const Stack = createNativeStackNavigator();
+
+// function RootStack() {
+//   return (
+//     <Stack.Navigator screenOptions={{ headerShown: false }}>
+//       <Stack.Screen name="Call" component={NewCall} />
+//       <Stack.Screen name="Search" component={SearchableChatList} />
+//       <Stack.Screen name="Login" component={LoginScreen} />
+//       <Stack.Screen name="Signup" component={SignupScreen} />
+//       <Stack.Screen name="ChatList" component={ChatList} />
+//       <Stack.Screen name="ChatRoom" component={ChatRoom} />
+//     </Stack.Navigator>
+//   );
+// }
+
+// export default function App() {
+//   return (
+//  <ChatProvider>
+//   <NavigationContainer>
+//         <RootStack />
+//       </NavigationContainer>
+//  </ChatProvider>
+    
+  
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+// import NewCall from './src/component/newcal.jsx';
+// import SearchableChatList from './src/component/searchbar.jsx';
+// import LoginScreen from './src/screen/loging';
+// import SignupScreen from './src/screen/singup';
+// import ChatList from './src/screen/newcahtlist.jsx';
+// import ChatRoom from './src/screen/testimgroom.jsx';
+// // ✅ Screens
+
+
+// const Stack = createNativeStackNavigator();
+
+// export default function App() {
+//   return (
+
+
+
+//       <NavigationContainer>
+     
+//         <Stack.Screen name="Call" component={NewCall} />
+// //       <Stack.Screen name="Search" component={SearchableChatList} />
+// //       <Stack.Screen name="Login" component={LoginScreen} />
+// //       <Stack.Screen name="Signup" component={SignupScreen} />
+// //       <Stack.Screen name="ChatList" component={ChatList} />
+// //       <Stack.Screen name="ChatRoom" component={ChatRoom} />
+
+//       </NavigationContainer>
+   
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Login from './src/screen/loging.jsx';
+import ChatListNew from './src/screen/newcahtlist';
+import ChatRoom from './src/screen/testimgroom';
+import SearchBar from './src/sub-componet/searchbar.jsx';
+import Sing from './src/screen/singup.jsx';
+import CalculatorScreen from './src/component/newcal.jsx';
+import { ChatProvider } from './src/component/chatscreen.jsx';
 
-import newcal from './src/component/newcal.jsx';
-import SearchableChatList from './src/component/searchbar.jsx';
-import LoginScreen from './src/screen/loging';
-import Sing from './src/screen/singup';
-import Chatlistnew from './src/screen/newcahtlist.jsx';
-import ChatRoom from './src/screen/room.jsx';
-// ✅ Check file name & extension
+
 
 const Stack = createNativeStackNavigator();
 
-function RootStack() {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="call" component={newcal} />
-      <Stack.Screen name="search" component={SearchableChatList} />
-      <Stack.Screen name="loging" component={LoginScreen} />
-      <Stack.Screen name="chatlist" component={Chatlistnew} />
-      <Stack.Screen name="chatroom" component={ChatRoom} />
-      <Stack.Screen name="singup" component={Sing} />
-    </Stack.Navigator>
-  );
-}
-
 export default function App() {
   return (
- 
+    <ChatProvider>
       <NavigationContainer>
-        <RootStack />
+        <Stack.Navigator>
+          <Stack.Screen name="call" component={CalculatorScreen} />
+          <Stack.Screen name="Loging" component={Login} />
+          <Stack.Screen name="ChatList" component={ChatListNew} />
+          <Stack.Screen name="search" component={SearchBar} />
+          <Stack.Screen name="chatroom" component={ChatRoom} />
+              <Stack.Screen name="singup" component={Sing} />
+        </Stack.Navigator>
       </NavigationContainer>
-
-
-
+    </ChatProvider>
   );
 }

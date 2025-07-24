@@ -169,7 +169,263 @@
 
 
 
-import React, { useEffect, useState } from 'react';
+// import React, { useEffect, useState } from 'react';
+// import {
+//   View,
+//   TextInput,
+//   StyleSheet,
+//   Text,
+//   ActivityIndicator,
+//   FlatList,
+//   TouchableOpacity,
+//   Alert,
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/FontAwesome5';
+// import api from '../component/basaxiosapi';
+// import { useNavigation } from '@react-navigation/native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import axios from 'axios';
+
+// const SearchBar = () => {
+//   const [searchTerm, setSearchTerm] = useState('');
+//   const [data, setData] = useState([]);
+//   const [loading, setLoading] = useState(false);
+//   const [username, setusername] = useState()
+//   const [localuser, setlocaluser] = useState()
+//   let navigation = useNavigation();
+
+
+//   useEffect(() => {
+//    let getuser= async()=>{
+//     let username= await AsyncStorage.getItem("username")
+//     // Alert.alert("usernmae",username)
+
+//     let usernma= username.toLocaleLowerCase()
+//     setusername(usernma)
+//    }
+
+//    getuser()
+//   }, [])
+  
+
+//   const searchBar = async (text) => {
+
+//     console.log('seraching')
+//     setSearchTerm(text);
+
+//     if (!text.trim()) {
+//       setData([]); // Clear data when search bar is empty
+//       return;
+//     }
+
+//     setLoading(true);
+//     try {
+//       const response = await api.post("http://10.68.142.92:4000/search", { username: text });
+//       console.log('API response:', response.data);
+
+//       setlocaluser(response.data.username)
+
+//       // Update data to add new results while preserving old ones
+//       setData((prevData) => {
+//         // Check if the result already exists to avoid duplicates
+//         if (!prevData.some(item => item.username === response.data.username)) {
+//           return [...prevData, response.data];
+//         }
+//         return prevData;
+//       });
+//     } catch (error) {
+//       console.log('Error:', error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   // const saveToLocalStorage = async (item) => {
+//   //   try {
+//   //     // Retrieve current chat list from AsyncStorage
+//   //     const existingData = await AsyncStorage.getItem('chatList');
+//   //     const chatList = existingData ? JSON.parse(existingData) : [];
+
+//   //     // Check if the item is already in the chat list
+//   //     if (!chatList.some((chatItem) => chatItem.username === item.username)) {
+//   //       chatList.push(item); // Add item if not already present
+//   //       await AsyncStorage.setItem('chatList', JSON.stringify(chatList));
+//   //       Alert.alert('Item saved!', `${item.username} has been added to your chat list.`);
+//   //       navigation.navigate('chatroom', { item: item.username }); // Navigate to chat room screen
+//   //     } else {
+//   //       Alert.alert('Already exists', `${item.username} is already in your chat list.`);
+//   //     }
+//   //   } catch (error) {
+//   //     console.log('Error saving to AsyncStorage:', error);
+//   //   }
+//   // };
+
+
+
+
+// // jab user kisi pe click kare (add user ya chatlist se)
+// const onUserClick = async (clickedUsername) => {
+
+//   // Alert.alert("usrenmae",JSON.stringify(username))
+//   //  Alert.alert(JSON.stringify(clickedUsername))
+//   try {
+//      // current user
+
+//     if (!username) {
+//       Alert.alert("Please login first");
+//       return;
+//     }
+
+    
+//     const res = await axios.post('http://10.68.142.92:4000/adduser', {
+//       username:username,
+//       adduser: clickedUsername.username
+//     });
+
+//     if (res.data.success) {
+   
+
+//       navigation.navigate('chatroom', { otherUser: clickedUsername.username });
+//       //  Alert.alert('User already added or error',JSON.stringify(clickedUsername));
+//     } else {
+//       Alert.alert('User already added or error');
+//     }
+
+//   } catch (error) {
+//     console.error("Error adding user:", error);
+//     Alert.alert("Failed to add user");
+//     navigation.navigate('chatroom', { otherUser: clickedUsername.username })
+//   }
+// };
+
+
+
+  
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity
+//       style={styles.resultItem}
+//       onPress={() => onUserClick(item)} // Pass the item to the save function
+//     >
+//       <Text style={styles.resultText}>{item.username}</Text> {/* Display username */}
+//     </TouchableOpacity>
+//   );
+
+//   return (
+//     <View style={{ padding: 20 }}>
+
+//       <Text>
+//        ?. {JSON.stringify(localuser)}
+//       </Text>
+//       <View style={styles.container}>
+//         <Icon name="search" size={20} color="#aaa" style={styles.icon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Search..."
+//           value={searchTerm}
+//           onChangeText={searchBar} // Update search term as user types
+//           placeholderTextColor="#888"
+//           returnKeyType="search"
+//         />
+//       </View>
+
+//       {loading ? (
+//         <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+//       ) : (
+//         data.length > 0 ? (
+//           <FlatList
+//             data={data}
+//             renderItem={renderItem}
+//             keyExtractor={(item, index) => index.toString()} // Use unique keys (you can replace this with a unique field from `item`)
+//           />
+//         ) : (
+//           <Text style={styles.emptyMessage}>No results found.</Text>
+//         )
+//       )}
+//     </View>
+//   );
+// };
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flexDirection: 'row',
+//     backgroundColor: '#f1f1f1',
+//     borderRadius: 12,
+//     paddingHorizontal: 10,
+//     paddingVertical: 8,
+//     alignItems: 'center',
+//   },
+//   icon: {
+//     marginRight: 8,
+//   },
+//   input: {
+//     flex: 1,
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   resultItem: {
+//     padding: 12,
+//     backgroundColor: '#f9f9f9',
+//     borderBottomWidth: 1,
+//     borderBottomColor: '#ddd',
+//     borderRadius: 8,
+//     marginBottom: 10,
+//     elevation: 3,
+//     shadowColor: '#000',
+//     shadowOpacity: 0.1,
+//     shadowRadius: 3,
+//     shadowOffset: { width: 0, height: 2 },
+//   },
+//   resultText: {
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   emptyMessage: {
+//     textAlign: 'center',
+//     fontSize: 16,
+//     color: '#888',
+//     marginTop: 20,
+//   },
+// });
+
+// export default SearchBar;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -190,43 +446,39 @@ const SearchBar = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [username, setusername] = useState()
-  const [localuser, setlocaluser] = useState()
-  let navigation = useNavigation();
+  const [username, setusername] = useState();
+  const [localuser, setlocaluser] = useState();
+  const navigation = useNavigation();
 
+  const debounceTimeout = useRef(null);
 
   useEffect(() => {
-   let getuser= async()=>{
-    let username= await AsyncStorage.getItem("username")
-    // Alert.alert("usernmae",username)
+    const getuser = async () => {
+      let username = await AsyncStorage.getItem('username');
+      let usernma = username?.toLocaleLowerCase();
+      setusername(usernma);
+    };
+    getuser();
+  }, []);
 
-    let usernma= username.toLocaleLowerCase()
-    setusername(usernma)
-   }
-
-   getuser()
-  }, [])
-  
-
-  const searchBar = async (text) => {
-    setSearchTerm(text);
-
+  const fetchSearchResults = async (text) => {
     if (!text.trim()) {
-      setData([]); // Clear data when search bar is empty
+      setData([]);
       return;
     }
 
     setLoading(true);
     try {
-      const response = await api.post("http://10.77.54.92:4000/search", { username: text });
+      const response = await api.post('http://10.68.142.92:4000/search', {
+        username: text,
+      });
+
       console.log('API response:', response.data);
 
-      setlocaluser(response.data.username)
+      setlocaluser(response.data.username);
 
-      // Update data to add new results while preserving old ones
       setData((prevData) => {
-        // Check if the result already exists to avoid duplicates
-        if (!prevData.some(item => item.username === response.data.username)) {
+        if (!prevData.some((item) => item.username === response.data.username)) {
           return [...prevData, response.data];
         }
         return prevData;
@@ -238,87 +490,62 @@ const SearchBar = () => {
     }
   };
 
-  // const saveToLocalStorage = async (item) => {
-  //   try {
-  //     // Retrieve current chat list from AsyncStorage
-  //     const existingData = await AsyncStorage.getItem('chatList');
-  //     const chatList = existingData ? JSON.parse(existingData) : [];
+  const handleSearchInput = (text) => {
+    setSearchTerm(text);
 
-  //     // Check if the item is already in the chat list
-  //     if (!chatList.some((chatItem) => chatItem.username === item.username)) {
-  //       chatList.push(item); // Add item if not already present
-  //       await AsyncStorage.setItem('chatList', JSON.stringify(chatList));
-  //       Alert.alert('Item saved!', `${item.username} has been added to your chat list.`);
-  //       navigation.navigate('chatroom', { item: item.username }); // Navigate to chat room screen
-  //     } else {
-  //       Alert.alert('Already exists', `${item.username} is already in your chat list.`);
-  //     }
-  //   } catch (error) {
-  //     console.log('Error saving to AsyncStorage:', error);
-  //   }
-  // };
-
-
-
-
-// jab user kisi pe click kare (add user ya chatlist se)
-const onUserClick = async (clickedUsername) => {
-
-  // Alert.alert("usrenmae",JSON.stringify(username))
-
-  try {
-     // current user
-
-    if (!username) {
-      Alert.alert("Please login first");
-      return;
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
     }
 
-    
-    const res = await axios.post('http://10.77.54.92:4000/adduser', {
-      username:username,
-      adduser: clickedUsername.username
-    });
+    debounceTimeout.current = setTimeout(() => {
+      fetchSearchResults(text);
+    }, 500); // ⏳ debounce delay 500ms
+  };
 
-    if (res.data.success) {
-      // User added successfully, navigate to chat or profile
-      navigation.navigate('chatroom', { item: clickedUsername.username });
-      //  Alert.alert('User already added or error',JSON.stringify(clickedUsername));
-    } else {
-      Alert.alert('User already added or error');
+  const onUserClick = async (clickedUsername) => {
+    try {
+      if (!username) {
+        Alert.alert('Please login first');
+        return;
+      }
+
+      const res = await axios.post('http://10.68.142.92:4000/adduser', {
+        username: username,
+        adduser: clickedUsername.username,
+      });
+
+      if (res.data.success) {
+        navigation.navigate('chatroom', { otherUser: clickedUsername.username });
+      } else {
+        Alert.alert('User already added or error');
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
+      Alert.alert('Failed to add user');
+      navigation.navigate('chatroom', { otherUser: clickedUsername.username });
     }
+  };
 
-  } catch (error) {
-    console.error("Error adding user:", error);
-    Alert.alert("Failed to add user");
-  }
-};
-
-
-
-  
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={styles.resultItem}
-      onPress={() => onUserClick(item)} // Pass the item to the save function
+      onPress={() => onUserClick(item)}
     >
-      <Text style={styles.resultText}>{item.username}</Text> {/* Display username */}
+      <Text style={styles.resultText}>{item.username}</Text>
     </TouchableOpacity>
   );
 
   return (
     <View style={{ padding: 20 }}>
+      <Text>?. {JSON.stringify(localuser)}</Text>
 
-      <Text>
-       ?. {JSON.stringify(localuser)}
-      </Text>
       <View style={styles.container}>
         <Icon name="search" size={20} color="#aaa" style={styles.icon} />
         <TextInput
           style={styles.input}
           placeholder="Search..."
           value={searchTerm}
-          onChangeText={searchBar} // Update search term as user types
+          onChangeText={handleSearchInput}
           placeholderTextColor="#888"
           returnKeyType="search"
         />
@@ -326,16 +553,14 @@ const onUserClick = async (clickedUsername) => {
 
       {loading ? (
         <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+      ) : data.length > 0 ? (
+        <FlatList
+          data={data}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => index.toString()}
+        />
       ) : (
-        data.length > 0 ? (
-          <FlatList
-            data={data}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => index.toString()} // Use unique keys (you can replace this with a unique field from `item`)
-          />
-        ) : (
-          <Text style={styles.emptyMessage}>No results found.</Text>
-        )
+        <Text style={styles.emptyMessage}>No results found.</Text>
       )}
     </View>
   );
@@ -384,29 +609,3 @@ const styles = StyleSheet.create({
 });
 
 export default SearchBar;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
