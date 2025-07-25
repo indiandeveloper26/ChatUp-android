@@ -3087,6 +3087,18 @@ export const ChatProvider = ({ children }) => {
     return v.toString(16);
   });
 };
+// ChatProvider ke andar:
+const markChatAsRead = async (otherUser) => {
+  setChatList((prev) => {
+    const updated = prev.map(item =>
+      item.adduser === otherUser
+        ? { ...item, unreadCount: 0 }
+        : item
+    );
+    AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+    return updated;
+  });
+};
 
   useEffect(() => {
     const init = async () => {
@@ -3198,6 +3210,8 @@ export const ChatProvider = ({ children }) => {
       typingUser,
       onlineUsers,
       sendMessage,
+      markChatAsRead,
+      setMyUsername,
     }}>
       {children}
     </ChatContext.Provider>

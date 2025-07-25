@@ -10612,6 +10612,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/AntDesign';
 import { ChatContext } from '../component/chatscreen';
+import socket from '../component/socket';
 
 const ChatListNew = () => {
   const [users, setUsers] = useState([]);
@@ -10621,19 +10622,39 @@ const ChatListNew = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
 
-  const { chatList, clearAll, onlineUsers } = useContext(ChatContext);
+  const { chatList, clearAll,markChatAsRead , onlineUsers } = useContext(ChatContext);
 
-  const logout = async () => {
-    // Alert.alert('Logging out...');
-    // await AsyncStorage.clear();
-    // clearAll();
-    // navigation.reset({
-    //   index: 0,
-    //   routes: [{ name: 'singup' }],
-    // });
+const logout = async () => {
+  try {
+    console.log("👉 Logout function called");
+    Alert.alert("Logging out...");
 
-    navigation.navigate("call")
-  };
+    // Local storage clear
+    await AsyncStorage.clear();
+
+    // Socket disconnect (अगर socket है)
+    if (socket && socket.connected) {
+      socket.disconnect();
+      console.log("👉 Socket disconnected");
+    }
+
+    // Context clear
+    clearAll?.();
+    console.log("👉 Context cleared");
+
+    // Navigate
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'singup' }],
+    });
+    console.log("👉 Navigation reset done");
+
+  } catch (err) {
+    console.log('❌ Logout error:', err);
+    Alert.alert("Logout Error", err.message);
+  }
+};
+
 
   useEffect(() => {
     const load = async () => {
@@ -10654,9 +10675,24 @@ const ChatListNew = () => {
     }
   }, [chatList, isFocused]);
 
-  const openChat = (item) => {
-    navigation.navigate('chatroom', { otherUser: item.adduser });
-  };
+//   const openChat = (item) => {
+//     navigation.navigate('chatroom', { otherUser: item.adduser });
+//   };
+const openChat = async (item) => {
+  // ✅ context wala unreadCount bhi clear karo:
+  await markChatAsRead(item.adduser);
+
+  // ✅ Local state bhi sync karo (safety):
+  const updated = users.map(u =>
+    u.adduser === item.adduser
+      ? { ...u, unreadCount: 0 }
+      : u
+  );
+  setUsers(updated);
+
+  // ✅ Navigate:
+  navigation.navigate('chatroom', { otherUser: item.adduser });
+};
 
   const renderItem = ({ item }) => {
     const isOnline = onlineUsers.includes(item.adduser);
@@ -10704,7 +10740,7 @@ const ChatListNew = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={logout} style={styles.iconBtn}>
+        <TouchableOpacity onPress={()=>logout()} style={styles.iconBtn}>
           <Icon name="logout" size={22} color="white" />
         </TouchableOpacity>
 

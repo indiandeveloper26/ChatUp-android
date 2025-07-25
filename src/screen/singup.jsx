@@ -533,13 +533,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
   KeyboardAvoidingView, Platform, ScrollView
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import socket from '../component/socket';
+import { ChatContext } from '../component/chatscreen.jsx';
 
 const Sing = () => {
   const [username, setUsername] = useState('');
@@ -549,6 +550,8 @@ const Sing = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const navigation = useNavigation();
+    const { setMyUsername } = useContext(ChatContext);
+  
 
   const validate = () => {
     const newErrors = {};
@@ -574,10 +577,9 @@ const Sing = () => {
 
     Alert.alert('✅ Signup successful!');
 
-    socket.connect();
-    // socket.emit('setUsername', lowerUsername);
 
-    navigation.navigate('passcrate');
+
+    navigation.navigate('ChatList');
   };
 
   return (
