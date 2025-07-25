@@ -306,6 +306,8 @@ import ChatRoom from './src/screen/testimgroom';
 import SearchBar from './src/sub-componet/searchbar.jsx';
 import Sing from './src/screen/singup.jsx';
 import CalculatorScreen from './src/component/newcal.jsx';
+import PasswordScreen from './src/screen/passwordscrren.jsx';
+import passcrate from './src/screen/passcrate.jsx';
 import { ChatProvider } from './src/component/chatscreen.jsx';
 
 
@@ -318,12 +320,17 @@ export default function App() {
       <NavigationContainer>
         <Stack.Navigator>
           <Stack.Screen name="call" component={CalculatorScreen} />
-          <Stack.Screen name="Loging" component={Login} />
+          <Stack.Screen name="loging" component={Login} />
           <Stack.Screen name="ChatList" component={ChatListNew} />
           <Stack.Screen name="search" component={SearchBar} />
           <Stack.Screen name="chatroom" component={ChatRoom} />
-              <Stack.Screen name="singup" component={Sing} />
+           <Stack.Screen name="singup" component={Sing} />
+          <Stack.Screen name="password" component={PasswordScreen} />
+          <Stack.Screen name="passcrate" component={passcrate} />
+
+
         </Stack.Navigator>
+
       </NavigationContainer>
     </ChatProvider>
   );

@@ -87,6 +87,9 @@ const Login = () => {
          <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
         </TouchableOpacity>
+           <TouchableOpacity  onPress={()=>navigation.navigate("call")}>
+          <Text >call</Text>
+        </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -235,22 +235,311 @@
 
 
 
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation } from '@react-navigation/native';
+// import axios from 'axios';
+// import React, { useState } from 'react';
+// import {
+//   View,
+//   Text,
+//   TextInput,
+//   TouchableOpacity,
+//   StyleSheet,
+//   Alert,
+//   KeyboardAvoidingView,
+//   Platform,
+//   ScrollView
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+// import socket from '../component/socket';
+
+// const Sing = () => {
+//   const [username, setUsername] = useState('');
+//   const [password, setPassword] = useState('');
+//   const [confirmPassword, setConfirmPassword] = useState('');
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+//   const [errors, setErrors] = useState({});
+
+//   const navigation = useNavigation();
+
+//   const validate = () => {
+//     const newErrors = {};
+
+//     if (!username.trim()) {
+//       newErrors.username = 'Username is required';
+//     }
+
+//     if (!password) {
+//       newErrors.password = 'Password is required';
+//     } else if (password.length < 6) {
+//       newErrors.password = 'Password must be at least 6 characters';
+//     }
+
+//     if (!confirmPassword) {
+//       newErrors.confirmPassword = 'Confirm Password is required';
+//     } else if (password !== confirmPassword) {
+//       newErrors.confirmPassword = 'Passwords do not match';
+//     }
+
+//     setErrors(newErrors);
+//     return Object.keys(newErrors).length === 0;
+//   };
+
+// //   const handleSignup = async () => {
+// //     let usernmaee= username.toLocaleLowerCase()
+
+// // //  const api = await (
+// // //           await axios.post('http://10.119.234.92:4000/singup', {
+// // //             username: 'sahilindai',
+// // //             password: '22334455',
+// // //           })
+// // //         ).data;
+
+// // //  console.log('api ',api)
+
+
+// //     if (validate()) {
+// //       // try {
+// //       //   const api = await (
+// //       //     await axios.post('http://10.119.234.92:4000/singup', {
+// //       //       username: 'sahilindai',
+// //       //       password: 22334455
+// //       //     })
+// //       //   ).data;
+
+// //       //   Alert.alert('Signup successful');
+// //       //   await AsyncStorage.setItem('tokenn', api.token);
+// //       //   await AsyncStorage.setItem('username', api.crateuser.username);
+
+// //       //   if (api.token) {
+// //       //     navigation.navigate('chatlist');
+// //       //   }
+// //       // } catch (error) {
+// //       //   console.warn('Signup error:', error);
+// //       //   Alert.alert('Signup failed', 'Please try again later.');
+// //       // }
+
+// //       const api = await (
+// //   await axios.post('http://10.68.142.92:4000/singup', {
+// //     username: usernmaee,
+// //     password: password,
+// //   })
+// // ).data;
+
+// // if (api.token) {
+// //   await AsyncStorage.setItem('tokenn', api.token);
+// // }
+// // if (api.user?.username) {
+// //   await AsyncStorage.setItem('username', api.user.username);
+// // }
+
+// // Alert.alert('Signup successful');
+
+
+
+// //   socket.emit('setUsername',username);
+
+// // if (api.token) {
+// //   navigation.navigate('passcrate');
+// // }
+
+// //     }
+// //   };
+// const handleSignup = async () => {
+//   const lowerUsername = username.toLowerCase();
+
+//   if (validate()) {
+//     const api = await (
+//       await axios.post('http://10.68.142.92:4000/singup', {
+//         username: lowerUsername,
+//         password: password,
+//       })
+//     ).data;
+
+//     if (api.token) {
+//       await AsyncStorage.setItem('tokenn', api.token);
+//     }
+//     if (api.user?.username) {
+//       await AsyncStorage.setItem('username', api.user.username);
+//     }
+
+//     Alert.alert('Signup successful');
+
+//     // ✅ सही username emit करो
+//     socket.connect();
+//     socket.emit('setUsername', username);
+
+//     if (api.token) {
+//       navigation.navigate('passcrate');
+//     }
+//   }
+// };
+
+//   return (
+//     <KeyboardAvoidingView 
+//       style={{ flex: 1 }}
+//       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+//     >
+//       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+//         <Text style={styles.title}>Create Account</Text>
+
+//         {/* Username */}
+//         <TextInput
+//           style={[styles.input, errors.username && styles.errorInput]}
+//           placeholder="Username"
+//           placeholderTextColor="#999"
+//           value={username}
+//           onChangeText={text => {
+//             setUsername(text);
+//             if (errors.username) setErrors(prev => ({ ...prev, username: null }));
+//           }}
+//         />
+//         {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
+
+//         {/* Password */}
+//         <View style={[styles.input, styles.passwordContainer, errors.password && styles.errorInput]}>
+//           <TextInput
+//             style={styles.passwordInput}
+//             placeholder="Password"
+//             placeholderTextColor="#999"
+//             secureTextEntry={!showPassword}
+//             value={password}
+//             onChangeText={text => {
+//               setPassword(text);
+//               if (errors.password) setErrors(prev => ({ ...prev, password: null }));
+//             }}
+//           />
+//           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+//             <Icon name={showPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
+//           </TouchableOpacity>
+//         </View>
+//         {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
+//         {/* Confirm Password */}
+//         <View style={[styles.input, styles.passwordContainer, errors.confirmPassword && styles.errorInput]}>
+//           <TextInput
+//             style={styles.passwordInput}
+//             placeholder="Confirm Password"
+//             placeholderTextColor="#999"
+//             secureTextEntry={!showConfirmPassword}
+//             value={confirmPassword}
+//             onChangeText={text => {
+//               setConfirmPassword(text);
+//               if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: null }));
+//             }}
+//           />
+//           <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+//             <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
+//           </TouchableOpacity>
+//         </View>
+//         {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
+
+//         {/* Button */}
+//         <TouchableOpacity style={styles.button} onPress={handleSignup}>
+//           <Text style={styles.buttonText}>Sign Up</Text>
+//         </TouchableOpacity>
+//              <TouchableOpacity style={styles.button} onPress={()=>navigation.navigate("call")}>
+//           <Text style={styles.buttonText}>call</Text>
+//         </TouchableOpacity>
+//       </ScrollView>
+//     </KeyboardAvoidingView>
+//   );
+// };
+
+// export default Sing;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flexGrow: 1,
+//     padding: 24,
+//     justifyContent: 'center',
+//     backgroundColor: '#f9f9f9',
+//   },
+//   title: {
+//     fontSize: 30,
+//     fontWeight: '600',
+//     color: '#333',
+//     marginBottom: 28,
+//     alignSelf: 'center',
+//   },
+//   input: {
+//     backgroundColor: '#fff',
+//     borderRadius: 10,
+//     paddingHorizontal: 14,
+//     paddingVertical: Platform.OS === 'ios' ? 14 : 10,
+//     marginBottom: 12,
+//     borderWidth: 1,
+//     borderColor: '#ddd',
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 1 },
+//     shadowOpacity: 0.06,
+//     shadowRadius: 2,
+//     elevation: 2,
+//   },
+//   passwordContainer: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     justifyContent: 'space-between',
+//   },
+//   passwordInput: {
+//     flex: 1,
+//     paddingRight: 10,
+//     color: '#000',
+//   },
+//   errorText: {
+//     color: 'red',
+//     fontSize: 12,
+//     marginBottom: 8,
+//     marginLeft: 4,
+//   },
+//   errorInput: {
+//     borderColor: 'red',
+//   },
+//   button: {
+//     backgroundColor: '#4CAF50',
+//     paddingVertical: 14,
+//     borderRadius: 12,
+//     alignItems: 'center',
+//     marginTop: 10,
+//     shadowColor: '#4CAF50',
+//     shadowOffset: { width: 0, height: 3 },
+//     shadowOpacity: 0.3,
+//     shadowRadius: 4,
+//     elevation: 4,
+//   },
+//   buttonText: {
+//     color: '#fff',
+//     fontSize: 16,
+//     fontWeight: '600',
+//   },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Sing.js
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView
+  View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
+  KeyboardAvoidingView, Platform, ScrollView
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import socket from '../component/socket';
 
 const Sing = () => {
   const [username, setUsername] = useState('');
@@ -259,154 +548,77 @@ const Sing = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
-
   const navigation = useNavigation();
 
   const validate = () => {
     const newErrors = {};
-
-    if (!username.trim()) {
-      newErrors.username = 'Username is required';
-    }
-
-    if (!password) {
-      newErrors.password = 'Password is required';
-    } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-    }
-
-    if (!confirmPassword) {
-      newErrors.confirmPassword = 'Confirm Password is required';
-    } else if (password !== confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
-    }
-
+    if (!username.trim()) newErrors.username = 'Username is required';
+    if (!password) newErrors.password = 'Password is required';
+    else if (password.length < 6) newErrors.password = 'Min 6 chars';
+    if (!confirmPassword) newErrors.confirmPassword = 'Confirm Password is required';
+    else if (password !== confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSignup = async () => {
-    let usernmaee= username.toLocaleLowerCase()
+    if (!validate()) return;
 
-//  const api = await (
-//           await axios.post('http://10.119.234.92:4000/singup', {
-//             username: 'sahilindai',
-//             password: '22334455',
-//           })
-//         ).data;
+    const lowerUsername = username.toLowerCase();
+    const api = await axios.post('http://10.68.142.92:4000/singup', {
+      username: lowerUsername, password,
+    }).then(res => res.data);
 
-//  console.log('api ',api)
+    if (api.token) await AsyncStorage.setItem('tokenn', api.token);
+    if (api.user?.username) await AsyncStorage.setItem('username', api.user.username);
 
+    Alert.alert('✅ Signup successful!');
 
-    if (validate()) {
-      // try {
-      //   const api = await (
-      //     await axios.post('http://10.119.234.92:4000/singup', {
-      //       username: 'sahilindai',
-      //       password: 22334455
-      //     })
-      //   ).data;
+    socket.connect();
+    // socket.emit('setUsername', lowerUsername);
 
-      //   Alert.alert('Signup successful');
-      //   await AsyncStorage.setItem('tokenn', api.token);
-      //   await AsyncStorage.setItem('username', api.crateuser.username);
-
-      //   if (api.token) {
-      //     navigation.navigate('chatlist');
-      //   }
-      // } catch (error) {
-      //   console.warn('Signup error:', error);
-      //   Alert.alert('Signup failed', 'Please try again later.');
-      // }
-
-      const api = await (
-  await axios.post('http://10.68.142.92:4000/singup', {
-    username: usernmaee,
-    password: password,
-  })
-).data;
-
-if (api.token) {
-  await AsyncStorage.setItem('tokenn', api.token);
-}
-if (api.user?.username) {
-  await AsyncStorage.setItem('username', api.user.username);
-}
-
-Alert.alert('Signup successful');
-
-if (api.token) {
-  navigation.navigate('ChatList');
-}
-
-    }
+    navigation.navigate('passcrate');
   };
 
   return (
-    <KeyboardAvoidingView 
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>Create Account</Text>
-
-        {/* Username */}
         <TextInput
           style={[styles.input, errors.username && styles.errorInput]}
           placeholder="Username"
-          placeholderTextColor="#999"
           value={username}
-          onChangeText={text => {
-            setUsername(text);
-            if (errors.username) setErrors(prev => ({ ...prev, username: null }));
-          }}
+          onChangeText={text => { setUsername(text); if (errors.username) setErrors(prev => ({ ...prev, username: null })); }}
         />
         {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
 
-        {/* Password */}
         <View style={[styles.input, styles.passwordContainer, errors.password && styles.errorInput]}>
           <TextInput
-            style={styles.passwordInput}
-            placeholder="Password"
-            placeholderTextColor="#999"
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={text => {
-              setPassword(text);
-              if (errors.password) setErrors(prev => ({ ...prev, password: null }));
-            }}
+            style={styles.passwordInput} placeholder="Password"
+            secureTextEntry={!showPassword} value={password}
+            onChangeText={text => { setPassword(text); if (errors.password) setErrors(prev => ({ ...prev, password: null })); }}
           />
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Icon name={showPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
+            <Icon name={showPassword ? 'eye-off' : 'eye'} size={24} />
           </TouchableOpacity>
         </View>
         {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
-        {/* Confirm Password */}
         <View style={[styles.input, styles.passwordContainer, errors.confirmPassword && styles.errorInput]}>
           <TextInput
-            style={styles.passwordInput}
-            placeholder="Confirm Password"
-            placeholderTextColor="#999"
-            secureTextEntry={!showConfirmPassword}
-            value={confirmPassword}
-            onChangeText={text => {
-              setConfirmPassword(text);
-              if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: null }));
-            }}
+            style={styles.passwordInput} placeholder="Confirm Password"
+            secureTextEntry={!showConfirmPassword} value={confirmPassword}
+            onChangeText={text => { setConfirmPassword(text); if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: null })); }}
           />
           <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-            <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
+            <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={24} />
           </TouchableOpacity>
         </View>
         {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
 
-        {/* Button */}
         <TouchableOpacity style={styles.button} onPress={handleSignup}>
           <Text style={styles.buttonText}>Sign Up</Text>
-        </TouchableOpacity>
-             <TouchableOpacity style={styles.button} onPress={()=>navigation.navigate("call")}>
-          <Text style={styles.buttonText}>call</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -416,67 +628,13 @@ if (api.token) {
 export default Sing;
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 24,
-    justifyContent: 'center',
-    backgroundColor: '#f9f9f9',
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 28,
-    alignSelf: 'center',
-  },
-  input: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === 'ios' ? 14 : 10,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  passwordInput: {
-    flex: 1,
-    paddingRight: 10,
-    color: '#000',
-  },
-  errorText: {
-    color: 'red',
-    fontSize: 12,
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-  errorInput: {
-    borderColor: 'red',
-  },
-  button: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 10,
-    shadowColor: '#4CAF50',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  container: { flexGrow: 1, padding: 24, justifyContent: 'center', backgroundColor: '#f9f9f9' },
+  title: { fontSize: 30, fontWeight: '600', color: '#333', marginBottom: 28, alignSelf: 'center' },
+  input: { backgroundColor: '#fff', borderRadius: 10, paddingHorizontal: 14, paddingVertical: Platform.OS === 'ios' ? 14 : 10, marginBottom: 12, borderWidth: 1, borderColor: '#ddd' },
+  passwordContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  passwordInput: { flex: 1, paddingRight: 10 },
+  errorText: { color: 'red', fontSize: 12, marginBottom: 8 },
+  errorInput: { borderColor: 'red' },
+  button: { backgroundColor: '#4CAF50', paddingVertical: 14, borderRadius: 12, alignItems: 'center', marginTop: 10 },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });

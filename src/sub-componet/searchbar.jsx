@@ -505,7 +505,7 @@ const SearchBar = () => {
   const onUserClick = async (clickedUsername) => {
     try {
       if (!username) {
-        Alert.alert('Please login first');
+        Alert.alert('Please login first',JSON.stringify("username",username));
         return;
       }
 
