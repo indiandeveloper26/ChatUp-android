@@ -11617,3 +11617,15 @@ const styles = StyleSheet.create({
   },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 });
+
+
+
+
+
+
+
+
+
+
+
+// v-8.0
