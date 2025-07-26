@@ -1424,8 +1424,128 @@
 
 
 
+// import React, { useContext, useState, useRef, useEffect } from 'react';
+// import { View, FlatList, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+// import { ChatContext } from '../component/chatscreen';
+
+// export default function ChatRoom({ route, navigation }) {
+//   const { otherUser } = route.params;
+//   const { messages, myUsername, sendMessage, socket, typingUser, onlineUsers } = useContext(ChatContext);
+
+//   const [input, setInput] = useState('');
+//   const flatListRef = useRef();
+
+//   const filtered = messages.filter(
+//     m => (m.from === myUsername && m.to === otherUser) ||
+//          (m.from === otherUser && m.to === myUsername)
+//   );
+
+// useEffect(() => {
+//   const isTyping = typingUser === otherUser;
+//   navigation.setOptions({
+//     title: `${otherUser} ${onlineUsers.includes(otherUser) ? '🟢' : '⚫️'}${isTyping ? ' ✍️ typing...' : ''}`,
+//   });
+// }, [otherUser, onlineUsers, typingUser]);
+
+
+//   useEffect(() => {
+//     flatListRef.current?.scrollToEnd({ animated: true });
+//   }, [filtered]);
+
+//   useEffect(() => {
+//     const unseen = filtered.filter(m => m.from === otherUser && !m.seen);
+//     if (unseen.length) {
+//       const ids = unseen.map(m => m.id);
+//       socket.emit('seen', { from: myUsername, to: otherUser, ids });
+//     }
+//   }, [filtered]);
+
+//   const handleSend = () => {
+//     if (input.trim()) {
+//       sendMessage(otherUser, input.trim());
+//       setInput('');
+//     }
+//   };
+
+//   const handleTyping = (text) => {
+//     setInput(text);
+//     if (text.trim()) {
+//       socket.emit('typing', { from: myUsername, to: otherUser });
+//     }
+//   };
+
+//   return (
+//     <View style={styles.container}>
+//       <FlatList
+//         ref={flatListRef}
+//         data={filtered}
+//         keyExtractor={item => item.id}
+//         renderItem={({ item }) => (
+//           <View style={[styles.bubble, item.from === myUsername ? styles.myBubble : styles.theirBubble]}>
+//             <Text>{item.message}</Text>
+//             {item.from === myUsername && (
+//               <Text style={{ fontSize: 10, color: 'grey' }}>
+//                 {item.seen ? '✓✓ Seen' : '✓ Sent'}
+//               </Text>
+//             )}
+//           </View>
+//         )}
+//       />
+//       {typingUser === otherUser && (
+//         <Text style={styles.typingText}>{otherUser} is typing...</Text>
+//       )}
+//       <View style={styles.inputContainer}>
+//         <TextInput
+//           value={input}
+//           onChangeText={handleTyping}
+//           style={styles.input}
+//           placeholder="Type..."
+//         />
+//         <TouchableOpacity onPress={handleSend} style={styles.sendBtn}>
+//           <Text style={{ color: '#fff' }}>Send</Text>
+//         </TouchableOpacity>
+//       </View>
+//     </View>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1, padding: 10 },
+//   bubble: { padding: 8, marginVertical: 4, borderRadius: 8 },
+//   myBubble: { backgroundColor: '#DCF8C6', alignSelf: 'flex-end' },
+//   theirBubble: { backgroundColor: '#fff', alignSelf: 'flex-start' },
+//   typingText: { margin: 4, fontStyle: 'italic', color: 'green' },
+//   inputContainer: { flexDirection: 'row', alignItems: 'center' },
+//   input: { flex: 1, borderWidth: 1, borderColor: '#ddd', padding: 8, borderRadius: 20 },
+//   sendBtn: { marginLeft: 8, backgroundColor: '#075E54', padding: 10, borderRadius: 20 },
+// });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useContext, useState, useRef, useEffect } from 'react';
-import { View, FlatList, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  FlatList,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  useColorScheme,
+} from 'react-native';
 import { ChatContext } from '../component/chatscreen';
 
 export default function ChatRoom({ route, navigation }) {
@@ -1435,18 +1555,43 @@ export default function ChatRoom({ route, navigation }) {
   const [input, setInput] = useState('');
   const flatListRef = useRef();
 
+  const scheme = useColorScheme();
+  const isDark = scheme === 'dark';
+
   const filtered = messages.filter(
-    m => (m.from === myUsername && m.to === otherUser) ||
-         (m.from === otherUser && m.to === myUsername)
+    m =>
+      (m.from === myUsername && m.to === otherUser) ||
+      (m.from === otherUser && m.to === myUsername)
   );
 
-useEffect(() => {
-  const isTyping = typingUser === otherUser;
-  navigation.setOptions({
-    title: `${otherUser} ${onlineUsers.includes(otherUser) ? '🟢' : '⚫️'}${isTyping ? ' ✍️ typing...' : ''}`,
-  });
-}, [otherUser, onlineUsers, typingUser]);
 
+useEffect(() => {
+  const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    // Pehle event default roko
+    e.preventDefault();
+
+    // Params update karo
+    navigation.setParams({ updated: true });
+
+    // Phir default back action manually dispatch karo
+    navigation.dispatch(e.data.action);
+  });
+
+  return unsubscribe;
+}, [navigation]);
+
+
+
+
+
+
+
+  useEffect(() => {
+    const isTyping = typingUser === otherUser;
+    navigation.setOptions({
+      title: `${otherUser} ${onlineUsers.includes(otherUser) ? '🟢' : '⚫️'}${isTyping ? ' ✍️ typing...' : ''}`,
+    });
+  }, [otherUser, onlineUsers, typingUser]);
 
   useEffect(() => {
     flatListRef.current?.scrollToEnd({ animated: true });
@@ -1475,31 +1620,58 @@ useEffect(() => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: isDark ? '#121212' : '#f9f9f9' }]}>
       <FlatList
         ref={flatListRef}
         data={filtered}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <View style={[styles.bubble, item.from === myUsername ? styles.myBubble : styles.theirBubble]}>
-            <Text>{item.message}</Text>
+          <View
+            style={[
+              styles.bubble,
+              item.from === myUsername ? styles.myBubble : styles.theirBubble,
+              {
+                backgroundColor:
+                  item.from === myUsername
+                    ? '#DCF8C6'
+                    : isDark
+                    ? '#1f1f1f'
+                    : '#fff',
+              },
+            ]}
+          >
+            <Text style={{ color: isDark && item.from !== myUsername ? '#fff' : '#000' }}>
+              {item.message}
+            </Text>
             {item.from === myUsername && (
-              <Text style={{ fontSize: 10, color: 'grey' }}>
+              <Text style={{ fontSize: 10, color: isDark ? '#aaa' : 'grey' }}>
                 {item.seen ? '✓✓ Seen' : '✓ Sent'}
               </Text>
             )}
           </View>
         )}
       />
+
       {typingUser === otherUser && (
-        <Text style={styles.typingText}>{otherUser} is typing...</Text>
+        <Text style={[styles.typingText, { color: isDark ? '#0f0' : 'green' }]}>
+          {otherUser} is typing...
+        </Text>
       )}
+
       <View style={styles.inputContainer}>
         <TextInput
           value={input}
           onChangeText={handleTyping}
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              backgroundColor: isDark ? '#1e1e1e' : '#fff',
+              color: isDark ? '#fff' : '#000',
+              borderColor: isDark ? '#333' : '#ddd',
+            },
+          ]}
           placeholder="Type..."
+          placeholderTextColor={isDark ? '#888' : '#999'}
         />
         <TouchableOpacity onPress={handleSend} style={styles.sendBtn}>
           <Text style={{ color: '#fff' }}>Send</Text>
@@ -1512,10 +1684,20 @@ useEffect(() => {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 10 },
   bubble: { padding: 8, marginVertical: 4, borderRadius: 8 },
-  myBubble: { backgroundColor: '#DCF8C6', alignSelf: 'flex-end' },
-  theirBubble: { backgroundColor: '#fff', alignSelf: 'flex-start' },
-  typingText: { margin: 4, fontStyle: 'italic', color: 'green' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center' },
-  input: { flex: 1, borderWidth: 1, borderColor: '#ddd', padding: 8, borderRadius: 20 },
-  sendBtn: { marginLeft: 8, backgroundColor: '#075E54', padding: 10, borderRadius: 20 },
+  myBubble: { alignSelf: 'flex-end' },
+  theirBubble: { alignSelf: 'flex-start' },
+  typingText: { margin: 4, fontStyle: 'italic' },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    padding: 8,
+    borderRadius: 20,
+  },
+  sendBtn: {
+    marginLeft: 8,
+    backgroundColor: '#075E54',
+    padding: 10,
+    borderRadius: 20,
+  },
 });

@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 
-const socket = io( 'http://10.68.142.92:4000', 
+const socket = io( 'http://172.26.98.92:4000', 
 
 {
   transports: ['websocket'],

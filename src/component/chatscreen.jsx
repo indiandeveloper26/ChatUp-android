@@ -3430,6 +3430,13 @@ export const ChatProvider = ({ children }) => {
 
 
 
+
+
+
+
+
+
+
 // import React, { createContext, useState, useEffect, useCallback } from 'react';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import socket from './socket';
@@ -3437,40 +3444,80 @@ export const ChatProvider = ({ children }) => {
 // export const ChatContext = createContext();
 
 // export const ChatProvider = ({ children }) => {
+//   const [myUsername, setMyUsername] = useState('');
 //   const [messages, setMessages] = useState([]);
 //   const [chatList, setChatList] = useState([]);
-//   const [myUsername, setMyUsername] = useState('');
-//   const [ignoredUsers, setIgnoredUsers] = useState([]);
+//   const [typingUser, setTypingUser] = useState(null);
+//   const [onlineUsers, setOnlineUsers] = useState([]);
+//   const [deletedUsers, setDeletedUsers] = useState([]);
+
+//   const uuidv4 = () =>
+//     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+//       const r = Math.random() * 16 | 0;
+//       const v = c === 'x' ? r : (r & 0x3 | 0x8);
+//       return v.toString(16);
+//     });
 
 //   useEffect(() => {
 //     const init = async () => {
 //       if (!socket.connected) socket.connect();
-//       const savedName = await AsyncStorage.getItem('username');
-//       if (savedName) {
-//         setMyUsername(savedName);
-
-//         const savedList = await AsyncStorage.getItem(`chatlist_${savedName}`);
-//         if (savedList) setChatList(JSON.parse(savedList));
-
-//         const savedMsgs = await AsyncStorage.getItem(`messages_${savedName}`);
-//         if (savedMsgs) setMessages(JSON.parse(savedMsgs));
-
-//         const savedIgnored = await AsyncStorage.getItem(`ignored_${savedName}`);
-//         if (savedIgnored) setIgnoredUsers(JSON.parse(savedIgnored));
-//       }
+//       const name = await AsyncStorage.getItem('username');
+//       if (name) setMyUsername(name);
 //     };
 //     init();
 //   }, []);
 
-//   const handleMessage = useCallback(async (msg) => {
+//   useEffect(() => {
+//     if (!myUsername) return;
+
+//     if (!socket.connected) socket.connect();
+//     socket.emit('setUsername', myUsername);
+
+//     const loadData = async () => {
+//       const savedList = await AsyncStorage.getItem(`chatlist_${myUsername}`);
+//       if (savedList) setChatList(JSON.parse(savedList));
+
+//       const savedMsgs = await AsyncStorage.getItem(`messages_${myUsername}`);
+//       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
+
+//       const savedDeleted = await AsyncStorage.getItem(`deleted_${myUsername}`);
+//       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
+//     };
+//     loadData();
+//   }, [myUsername]);
+
+//   useEffect(() => {
+//     socket.on('typing', ({ from }) => {
+//       setTypingUser(from);
+//       setTimeout(() => setTypingUser(null), 2000);
+//     });
+//     return () => socket.off('typing');
+//   }, []);
+
+//   useEffect(() => {
+//     socket.on('userStatus', ({ username, online }) => {
+//       setOnlineUsers(prev => {
+//         const filtered = prev.filter(u => u !== username);
+//         return online ? [...filtered, username] : filtered;
+//       });
+//     });
+//     return () => socket.off('userStatus');
+//   }, []);
+
+//   const handleIncomingMessage = useCallback((msg) => {
+//     if (!msg.id) return;
+
 //     const { from, to, message } = msg;
-//     if (from === myUsername) return;
+//     const otherUser = from === myUsername ? to : from;
 
-//     const otherUser = from;
-
-//     if (ignoredUsers.includes(otherUser)) return; // ✅ Ignore check
+//     if (deletedUsers.includes(otherUser)) {
+//       console.log(`Skipping msg from deleted user: ${otherUser}`);
+//       return;
+//     }
 
 //     setMessages(prev => {
+//       const exists = prev.some(m => m.id === msg.id);
+//       if (exists) return prev;
 //       const updated = [...prev, msg];
 //       AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
 //       return updated;
@@ -3484,85 +3531,72 @@ export const ChatProvider = ({ children }) => {
 //         updated[index] = {
 //           ...updated[index],
 //           lastMessage: message,
-//           unreadCount: (updated[index].unreadCount || 0) + 1,
+//           unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1,
 //         };
 //         const [moved] = updated.splice(index, 1);
 //         updated.unshift(moved);
 //       } else {
-//         updated = [
-//           { adduser: otherUser, lastMessage: message, unreadCount: 1 },
-//           ...prev,
-//         ];
+//         updated = [{ adduser: otherUser, lastMessage: message, unreadCount: from === myUsername ? 0 : 1 }, ...prev];
 //       }
 //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
 //       return updated;
 //     });
-//   }, [myUsername, ignoredUsers]);
+//   }, [myUsername, deletedUsers]);
 
 //   useEffect(() => {
 //     if (!myUsername) return;
-//     socket.on('privateMessage', handleMessage);
-//     return () => socket.off('privateMessage', handleMessage);
-//   }, [myUsername, handleMessage]);
+//     socket.on('privateMessage', handleIncomingMessage);
+//     return () => socket.off('privateMessage', handleIncomingMessage);
+//   }, [myUsername, handleIncomingMessage]);
 
-//   const sendMessage = async (to, text) => {
-//     const newMsg = {
+//   useEffect(() => {
+//     socket.on('messageSeen', ({ ids }) => {
+//       setMessages(prev => {
+//         const updated = prev.map(m => ids.includes(m.id) ? { ...m, seen: true } : m);
+//         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+//         return updated;
+//       });
+//     });
+//     return () => socket.off('messageSeen');
+//   }, [myUsername]);
+
+//   const sendMessage = (to, message) => {
+//     const payload = {
+//       id: uuidv4(),
 //       from: myUsername,
 //       to,
-//       message: text,
+//       message,
 //       timestamp: new Date().toISOString(),
+//       seen: false,
 //     };
-
-//     setMessages(prev => {
-//       const updated = [...prev, newMsg];
-//       AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
-//       return updated;
-//     });
-
-//     setChatList(prev => {
-//       const index = prev.findIndex(c => c.adduser === to);
-//       let updated;
-//       if (index !== -1) {
-//         updated = [...prev];
-//         updated[index] = {
-//           ...updated[index],
-//           lastMessage: text,
-//           unreadCount: 0,
-//         };
-//         const [moved] = updated.splice(index, 1);
-//         updated.unshift(moved);
-//       } else {
-//         updated = [
-//           { adduser: to, lastMessage: text, unreadCount: 0 },
-//           ...prev,
-//         ];
-//       }
-//       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
-//       return updated;
-//     });
-
-//     socket.emit('sendMessage', newMsg);
+//     socket.emit('sendMessage', payload);
 //   };
 
-//   const ignoreUser = async (user) => {
-//     const updatedIgnored = [...ignoredUsers, user];
-//     setIgnoredUsers(updatedIgnored);
-//     await AsyncStorage.setItem(`ignored_${myUsername}`, JSON.stringify(updatedIgnored));
-//   };
-
-//   const markChatAsRead = async (user) => {
+//   const markChatAsRead = async (otherUser) => {
 //     setChatList(prev => {
-//       const updated = prev.map(item => item.adduser === user ? { ...item, unreadCount: 0 } : item);
+//       const updated = prev.map(item =>
+//         item.adduser === otherUser ? { ...item, unreadCount: 0 } : item
+//       );
 //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
 //       return updated;
 //     });
 //   };
 
-//   const clearAll = async () => {
+//   const addToDeletedUsers = async (user) => {
+//     setDeletedUsers(prev => {
+//       const updated = [...prev, user];
+//       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+//       return updated;
+//     });
+//   };
+
+//   const clearAll = () => {
+//     setMyUsername('');
 //     setMessages([]);
 //     setChatList([]);
-//     setIgnoredUsers([]);
-//     await AsyncStorage.clear();
+//     setTypingUser(null);
+//     setOnlineUsers([]);
+//     setDeletedUsers([]);
 //   };
 
 //   return (
@@ -3571,10 +3605,15 @@ export const ChatProvider = ({ children }) => {
 //       myUsername,
 //       messages,
 //       chatList,
+//       typingUser,
+//       onlineUsers,
+//       deletedUsers,
 //       sendMessage,
 //       markChatAsRead,
+//       addToDeletedUsers,
+//       setMyUsername,
+     
 //       clearAll,
-//       ignoreUser,
 //     }}>
 //       {children}
 //     </ChatContext.Provider>

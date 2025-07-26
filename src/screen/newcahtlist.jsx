@@ -10918,10 +10918,17 @@
 //   }, [chatList, isFocused]);
 
 //   const openChat = async (item) => {
-//     await markChatAsRead(item.adduser);
+
+//  try {
+//         await markChatAsRead(item.adduser);
 //     const updated = users.map(u => u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u);
 //     setUsers(updated);
 //     navigation.navigate('chatroom', { otherUser: item.adduser });
+//  } catch (error) {
+//     console.log(error)
+//      Alert.alert("erro",JSON.stringify(error))
+//  }
+
 //   };
 
 // //   const renderItem = ({ item }) => {
@@ -10955,7 +10962,7 @@
 //       <TouchableOpacity onPress={() => openChat(item)} style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}>
 //         <View style={{ position: 'relative' }}>
 //           <Image source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }} style={styles.avatar} />
-//           <View style={[styles.statusDot, { backgroundColor: isOnline ? '#25D366' : '#ccc' }]} />
+//           <View style={[styles.statusDot, { backgroundColor: isOnline ? '#25D366' : null }]} />
 //         </View>
 
 //         <View style={{ flex: 1 }}>
@@ -10984,7 +10991,7 @@
 //     <View style={styles.container}>
 //       <View style={styles.header}>
 //         <TouchableOpacity onPress={logout} style={styles.iconBtn}><Icon name="logout" size={22} color="white" /></TouchableOpacity>
-//         <Text style={styles.title}>My Chats</Text>
+//         <Text style={styles.title}>My Chats {`Hii  👏${username}`}</Text>
 //         <TouchableOpacity onPress={() => navigation.navigate('search')} style={styles.iconBtn}>
 //           <Icon name="search1" size={22} color="white" />
 //         </TouchableOpacity>
@@ -11094,6 +11101,257 @@
 
 
 
+// import React, { useEffect, useState, useContext } from 'react';
+// import {
+//   View,
+//   Text,
+//   FlatList,
+//   Image,
+//   TouchableOpacity,
+//   StyleSheet,
+//   ActivityIndicator,
+//   Alert,
+//   useColorScheme,
+// } from 'react-native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { useNavigation, useIsFocused, useRoute } from '@react-navigation/native';
+// import Icon from 'react-native-vector-icons/AntDesign';
+// import { ChatContext } from '../component/chatscreen';
+// import socket from '../component/socket';
+// import api from '../component/basaxiosapi';
+
+// const ChatListNew = () => {
+//   const [users, setUsers] = useState([]);
+//   const [loading, setLoading] = useState(true);
+//   const [username, setUsername] = useState('');
+
+//   const navigation = useNavigation();
+//   const isFocused = useIsFocused();
+
+//   const scheme = useColorScheme();
+//   const isDark = scheme === 'dark';
+
+// //   let apicall=async()=>{
+// // try {
+// //     let data= await  api.get('/apitest')
+// //     Alert.alert(JSON.stringify(data.data.status))
+// // } catch (error) {
+// //      Alert.alert(JSON.stringify(error.message))
+// // }
+// //   }
+
+//   let route= useRoute()
+
+
+//   const { chatList, clearAll, markChatAsRead, onlineUsers } = useContext(ChatContext);
+
+//   const logout = async () => {
+//     try {
+//       await AsyncStorage.clear();
+//       if (socket && socket.connected) socket.disconnect();
+//       clearAll?.();
+//       navigation.reset({ index: 0, routes: [{ name: 'singup' }] });
+//     } catch (err) {
+//       console.log(err);
+//     }
+//   };
+
+
+// useEffect(() => {
+//   if (isFocused && route.params?.updated) {
+//     console.log('ChatRoom se data mila:', route.params.user);
+//     Alert.alert("hii")
+//   }
+// }, [isFocused, route.params?.updated]);
+
+//   useEffect(() => {
+//     const load = async () => {
+//       const savedName = await AsyncStorage.getItem('username');
+//       if (savedName) {
+//         setUsername(savedName);
+//         const saved = await AsyncStorage.getItem(`chatlist_${savedName}`);
+//         if (saved) setUsers(JSON.parse(saved));
+//       }
+//       setLoading(false);
+//     };
+//     load();
+//   }, []);
+
+//   const handleDelete = async (userToDelete) => {
+//     Alert.alert(
+//       "Delete Chat",
+//       `Are you sure you want to delete chat with ${userToDelete}?`,
+//       [
+//         { text: "Cancel", style: "cancel" },
+//         {
+//           text: "Delete",
+//           style: "destructive",
+//           onPress: async () => {
+//             const updated = users.filter(u => u.adduser !== userToDelete);
+//             setUsers(updated);
+//             await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+//           }
+//         }
+//       ]
+//     );
+//   };
+
+//   useEffect(() => {
+//     if (isFocused) {
+//       setUsers(chatList);
+//     }
+//   }, [chatList, isFocused]);
+
+//   const openChat = async (item) => {
+//     try {
+//       await markChatAsRead(item.adduser);
+//       const updated = users.map(u =>
+//         u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+//       );
+//       setUsers(updated);
+//       navigation.navigate('chatroom', { otherUser: item.adduser });
+//     } catch (error) {
+//       console.log(error);
+//       Alert.alert("Error", JSON.stringify(error));
+//     }
+//   };
+
+//   const renderItem = ({ item }) => {
+//     const isOnline = onlineUsers.includes(item.adduser);
+
+//     return (
+//       <View style={[styles.item, { backgroundColor: isDark ? '#1c1c1c' : '#fff' }]}>
+//         <TouchableOpacity
+//           onPress={() => openChat(item)}
+//           style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}>
+//           <View style={{ position: 'relative' }}>
+//             <Image
+//               source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }}
+//               style={styles.avatar}
+//             />
+//             <View style={[
+//               styles.statusDot,
+//               { backgroundColor: isOnline ? '#25D366' : (isDark ? '#555' : '#ccc') }
+//             ]} />
+//           </View>
+
+//           <View style={{ flex: 1 }}>
+//             <Text style={[styles.name, { color: isDark ? '#fff' : '#333' }]}>{item.adduser}</Text>
+//             <Text style={[styles.lastMessage, { color: isDark ? '#bbb' : '#666' }]} numberOfLines={1}>
+//               {item.lastMessage}
+//             </Text>
+//           </View>
+
+//           {item.unreadCount > 0 && (
+//             <View style={styles.badge}>
+//               <Text style={styles.badgeText}>{item.unreadCount}</Text>
+//             </View>
+//           )}
+//         </TouchableOpacity>
+
+//         <TouchableOpacity onPress={() => handleDelete(item.adduser)} style={styles.deleteBtn}>
+//           <Icon name="delete" size={20} color="#fff" />
+//         </TouchableOpacity>
+//       </View>
+//     );
+//   };
+
+//   if (loading) {
+//     return (
+//       <View style={styles.loader}>
+//         <ActivityIndicator size="large" color="#075E54" />
+//       </View>
+//     );
+//   }
+
+//   return (
+//     <View style={[styles.container, { backgroundColor: isDark ? '#121212' : '#f0f0f0' }]}>
+//       <View style={styles.header}>
+//         <TouchableOpacity onPress={logout} style={styles.iconBtn}>
+//           <Icon name="logout" size={22} color="white" />
+//         </TouchableOpacity>
+//       <TouchableOpacity >
+//           <Text style={styles.title}>My Chats {`Hi 👏 ${username}`}</Text>
+//       </TouchableOpacity>
+//         <TouchableOpacity onPress={() => navigation.navigate('search')} style={styles.iconBtn}>
+//           <Icon name="search1" size={22} color="white" />
+//         </TouchableOpacity>
+//       </View>
+
+//       <FlatList
+//         data={users}
+//         renderItem={renderItem}
+//         keyExtractor={(item, idx) => idx.toString()}
+//         contentContainerStyle={{ paddingBottom: 16 }}
+//         ItemSeparatorComponent={() => (
+//           <View
+//             style={{
+//               height: 1,
+//               backgroundColor: isDark ? '#333' : '#eee',
+//               marginHorizontal: 70,
+//             }}
+//           />
+//         )}
+//       />
+//     </View>
+//   );
+// };
+
+// export default ChatListNew;
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1 },
+//   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+//   header: {
+//     backgroundColor: '#075E54',
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     paddingHorizontal: 16,
+//     paddingVertical: 14,
+//     justifyContent: 'space-between',
+//   },
+//   title: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+//   iconBtn: { padding: 8, backgroundColor: '#128C7E', borderRadius: 20 },
+//   item: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     marginHorizontal: 12,
+//     marginVertical: 6,
+//     borderRadius: 10,
+//     padding: 12,
+//     elevation: 2,
+//   },
+//   avatar: { width: 50, height: 50, borderRadius: 25, marginRight: 12 },
+//   statusDot: {
+//     position: 'absolute',
+//     bottom: 2,
+//     right: 2,
+//     width: 12,
+//     height: 12,
+//     borderRadius: 6,
+//     borderWidth: 2,
+//     borderColor: '#fff',
+//   },
+//   deleteBtn: {
+//     backgroundColor: 'red',
+//     padding: 8,
+//     borderRadius: 20,
+//     marginLeft: 10,
+//   },
+//   name: { fontSize: 16, fontWeight: '600' },
+//   lastMessage: { fontSize: 13, marginTop: 4 },
+//   badge: {
+//     backgroundColor: '#25D366',
+//     borderRadius: 12,
+//     minWidth: 24,
+//     paddingHorizontal: 6,
+//     paddingVertical: 2,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     marginLeft: 8,
+//   },
+//   badgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
+// });
 
 
 
@@ -11103,7 +11361,17 @@
 
 
 import React, { useEffect, useState, useContext } from 'react';
-import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Alert,
+  useColorScheme,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/AntDesign';
@@ -11115,11 +11383,10 @@ const ChatListNew = () => {
   const [loading, setLoading] = useState(true);
   const [username, setUsername] = useState('');
 
-  const [showModal, setShowModal] = useState(false);
-  const [userToDelete, setUserToDelete] = useState(null);
-
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  const scheme = useColorScheme();
+  const isDark = scheme === 'dark';
 
   const { chatList, clearAll, markChatAsRead, onlineUsers } = useContext(ChatContext);
 
@@ -11134,58 +11401,107 @@ const ChatListNew = () => {
     }
   };
 
-  useEffect(() => {
-    const load = async () => {
-      const savedName = await AsyncStorage.getItem('username');
-      if (savedName) {
-        setUsername(savedName);
-        const saved = await AsyncStorage.getItem(`chatlist_${savedName}`);
-        if (saved) setUsers(JSON.parse(saved));
-      }
-      setLoading(false);
-    };
-    load();
-  }, []);
+  const handleDelete = async (userToDelete) => {
+    Alert.alert(
+      "Delete Chat",
+      `Are you sure you want to delete chat with ${userToDelete}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            const updated = users.filter(u => u.adduser !== userToDelete);
+            setUsers(updated);
 
-  useEffect(() => {
-    if (isFocused) {
-      setUsers(chatList);
-    }
-  }, [chatList, isFocused]);
+            // ✅ Local chatlist save karo
+            await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
+
+            // ✅ Deleted list update karo
+            const oldDeleted = JSON.parse(await AsyncStorage.getItem(`deleted_${username}`)) || [];
+            if (!oldDeleted.includes(userToDelete)) {
+              oldDeleted.push(userToDelete);
+              await AsyncStorage.setItem(`deleted_${username}`, JSON.stringify(oldDeleted));
+            }
+          }
+        }
+      ]
+    );
+  };
 
   const openChat = async (item) => {
     await markChatAsRead(item.adduser);
-    const updated = users.map(u => u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u);
+    const updated = users.map(u =>
+      u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u
+    );
     setUsers(updated);
     navigation.navigate('chatroom', { otherUser: item.adduser });
   };
 
-  const confirmDelete = (user) => {
-    setUserToDelete(user);
-    setShowModal(true);
+  // ✅ Filter chats everytime chatList or focus changes
+  useEffect(() => {
+  const filterChats = async () => {
+    const savedName = await AsyncStorage.getItem('username');
+    if (!savedName) return;
+    setUsername(savedName);
+
+    let deleted = JSON.parse(await AsyncStorage.getItem(`deleted_${savedName}`)) || [];
+
+    // ✅ Agar kisi deleted user ka naya message hai to deleted se hata do
+    const activeUsers = chatList.filter(u =>
+      deleted.includes(u.adduser) && (u.lastMessage || u.unreadCount > 0)
+    ).map(u => u.adduser);
+
+    if (activeUsers.length > 0) {
+      deleted = deleted.filter(u => !activeUsers.includes(u));
+      await AsyncStorage.setItem(`deleted_${savedName}`, JSON.stringify(deleted));
+    }
+
+    const filtered = chatList.filter(u => !deleted.includes(u.adduser));
+    await AsyncStorage.setItem(`chatlist_${savedName}`, JSON.stringify(filtered));
+
+    setUsers(filtered);
+    setLoading(false);
   };
 
-  const deleteUser = async () => {
-    const updated = users.filter(u => u.adduser !== userToDelete);
-    setUsers(updated);
-    await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
-    setShowModal(false);
-  };
+  if (isFocused) {
+    filterChats();
+  }
+}, [chatList, isFocused]);
+
 
   const renderItem = ({ item }) => {
     const isOnline = onlineUsers.includes(item.adduser);
 
     return (
-      <View style={styles.item}>
-        <TouchableOpacity onPress={() => openChat(item)} style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}>
+      <View style={[styles.item, { backgroundColor: isDark ? '#1c1c1c' : '#fff' }]}>
+        <TouchableOpacity
+          onPress={() => openChat(item)}
+          style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}
+        >
           <View style={{ position: 'relative' }}>
-            <Image source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }} style={styles.avatar} />
-            <View style={[styles.statusDot, { backgroundColor: isOnline ? '#25D366' : '#ccc' }]} />
+            <Image
+              source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }}
+              style={styles.avatar}
+            />
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: isOnline ? '#25D366' : (isDark ? '#555' : '#ccc') },
+              ]}
+            />
           </View>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{item.adduser}</Text>
-            <Text style={styles.lastMessage} numberOfLines={1}>{item.lastMessage}</Text>
+            <Text style={[styles.name, { color: isDark ? '#fff' : '#333' }]}>
+              {item.adduser}
+            </Text>
+            <Text
+              style={[styles.lastMessage, { color: isDark ? '#bbb' : '#666' }]}
+              numberOfLines={1}
+            >
+              {item.lastMessage}
+            </Text>
           </View>
 
           {item.unreadCount > 0 && (
@@ -11195,7 +11511,7 @@ const ChatListNew = () => {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => confirmDelete(item.adduser)} style={styles.deleteBtn}>
+        <TouchableOpacity onPress={() => handleDelete(item.adduser)} style={styles.deleteBtn}>
           <Icon name="delete" size={20} color="#fff" />
         </TouchableOpacity>
       </View>
@@ -11203,15 +11519,26 @@ const ChatListNew = () => {
   };
 
   if (loading) {
-    return <View style={styles.loader}><ActivityIndicator size="large" color="#075E54" /></View>;
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#075E54" />
+      </View>
+    );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: isDark ? '#121212' : '#f0f0f0' }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={logout} style={styles.iconBtn}><Icon name="logout" size={22} color="white" /></TouchableOpacity>
-        <Text style={styles.title}>My Chats</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('search')} style={styles.iconBtn}>
+        <TouchableOpacity onPress={logout} style={styles.iconBtn}>
+          <Icon name="logout" size={22} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Text style={styles.title}>My Chats {`Hi 👏 ${username}`}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('search')}
+          style={styles.iconBtn}
+        >
           <Icon name="search1" size={22} color="white" />
         </TouchableOpacity>
       </View>
@@ -11222,41 +11549,15 @@ const ChatListNew = () => {
         keyExtractor={(item, idx) => idx.toString()}
         contentContainerStyle={{ paddingBottom: 16 }}
         ItemSeparatorComponent={() => (
-          <View style={{ height: 1, backgroundColor: '#eee', marginHorizontal: 70 }} />
+          <View
+            style={{
+              height: 1,
+              backgroundColor: isDark ? '#333' : '#eee',
+              marginHorizontal: 70,
+            }}
+          />
         )}
       />
-
-      {/* ✅ Modal Starts */}
-      <Modal
-        visible={showModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={{ fontSize: 16, marginBottom: 20 }}>
-              Are you sure you want to delete chat with <Text style={{ fontWeight: 'bold' }}>{userToDelete}</Text>?
-            </Text>
-
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-              <TouchableOpacity
-                onPress={() => setShowModal(false)}
-                style={[styles.modalBtn, { backgroundColor: '#ccc' }]}
-              >
-                <Text>Cancel</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={deleteUser}
-                style={[styles.modalBtn, { backgroundColor: 'red', marginLeft: 10 }]}
-              >
-                <Text style={{ color: '#fff' }}>Delete</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 };
@@ -11264,7 +11565,7 @@ const ChatListNew = () => {
 export default ChatListNew;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f0f0f0' },
+  container: { flex: 1 },
   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     backgroundColor: '#075E54',
@@ -11279,7 +11580,6 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     marginHorizontal: 12,
     marginVertical: 6,
     borderRadius: 10,
@@ -11303,8 +11603,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginLeft: 10,
   },
-  name: { fontSize: 16, fontWeight: '600', color: '#333' },
-  lastMessage: { fontSize: 13, color: '#666', marginTop: 4 },
+  name: { fontSize: 16, fontWeight: '600' },
+  lastMessage: { fontSize: 13, marginTop: 4 },
   badge: {
     backgroundColor: '#25D366',
     borderRadius: 12,
@@ -11316,270 +11616,4 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
-
-  // ✅ Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    width: '80%',
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 20,
-  },
-  modalBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 6,
-  },
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useEffect, useState, useContext } from 'react';
-// import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Modal } from 'react-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { useNavigation, useIsFocused } from '@react-navigation/native';
-// import Icon from 'react-native-vector-icons/AntDesign';
-// import { ChatContext } from '../component/chatscreen';
-// import socket from '../component/socket';
-
-// const ChatListNew = () => {
-//   const [users, setUsers] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [username, setUsername] = useState('');
-//   const [modalVisible, setModalVisible] = useState(false);
-//   const [selectedUser, setSelectedUser] = useState(null);
-
-//   const navigation = useNavigation();
-//   const isFocused = useIsFocused();
-
-//   const { chatList, clearAll, markChatAsRead, onlineUsers, ignoreUser } = useContext(ChatContext);
-
-//   const logout = async () => {
-//     try {
-//       await AsyncStorage.clear();
-//       if (socket && socket.connected) socket.disconnect();
-//       clearAll?.();
-//       navigation.reset({ index: 0, routes: [{ name: 'singup' }] });
-//     } catch (err) {
-//       console.log(err);
-//     }
-//   };
-
-//   useEffect(() => {
-//     const load = async () => {
-//       const savedName = await AsyncStorage.getItem('username');
-//       if (savedName) {
-//         setUsername(savedName);
-//         const saved = await AsyncStorage.getItem(`chatlist_${savedName}`);
-//         if (saved) setUsers(JSON.parse(saved));
-//       }
-//       setLoading(false);
-//     };
-//     load();
-//   }, []);
-
-//   useEffect(() => {
-//     if (isFocused) {
-//       setUsers(chatList);
-//     }
-//   }, [chatList, isFocused]);
-
-//   const openChat = async (item) => {
-//     await markChatAsRead(item.adduser);
-//     const updated = users.map(u => u.adduser === item.adduser ? { ...u, unreadCount: 0 } : u);
-//     setUsers(updated);
-//     navigation.navigate('chatroom', { otherUser: item.adduser });
-//   };
-
-//   const confirmDelete = (user) => {
-//     setSelectedUser(user);
-//     setModalVisible(true);
-//   };
-
-//   const handleDelete = async () => {
-//     const updated = users.filter(u => u.adduser !== selectedUser);
-//     setUsers(updated);
-//     await AsyncStorage.setItem(`chatlist_${username}`, JSON.stringify(updated));
-//     await ignoreUser(selectedUser);
-//     setModalVisible(false);
-//     setSelectedUser(null);
-//   };
-
-//   const renderItem = ({ item }) => {
-//     const isOnline = onlineUsers.includes(item.adduser);
-
-//     return (
-//       <View style={styles.item}>
-//         <TouchableOpacity onPress={() => openChat(item)} style={{ flexDirection: 'row', flex: 1, alignItems: 'center' }}>
-//           <View style={{ position: 'relative' }}>
-//             <Image source={{ uri: `https://ui-avatars.com/api/?name=${item.adduser}` }} style={styles.avatar} />
-//             <View style={[styles.statusDot, { backgroundColor: isOnline ? '#25D366' : '#ccc' }]} />
-//           </View>
-
-//           <View style={{ flex: 1 }}>
-//             <Text style={styles.name}>{item.adduser}</Text>
-//             <Text style={styles.lastMessage} numberOfLines={1}>{item.lastMessage}</Text>
-//           </View>
-
-//           {item.unreadCount > 0 && (
-//             <View style={styles.badge}>
-//               <Text style={styles.badgeText}>{item.unreadCount}</Text>
-//             </View>
-//           )}
-//         </TouchableOpacity>
-
-//         <TouchableOpacity onPress={() => confirmDelete(item.adduser)} style={styles.deleteBtn}>
-//           <Icon name="delete" size={20} color="#fff" />
-//         </TouchableOpacity>
-//       </View>
-//     );
-//   };
-
-//   if (loading) {
-//     return <View style={styles.loader}><ActivityIndicator size="large" color="#075E54" /></View>;
-//   }
-
-//   return (
-//     <View style={styles.container}>
-//       <View style={styles.header}>
-//         <TouchableOpacity onPress={logout} style={styles.iconBtn}><Icon name="logout" size={22} color="white" /></TouchableOpacity>
-//         <Text style={styles.title}>My Chats</Text>
-//         <TouchableOpacity onPress={() => navigation.navigate('search')} style={styles.iconBtn}>
-//           <Icon name="search1" size={22} color="white" />
-//         </TouchableOpacity>
-//       </View>
-
-//       <FlatList
-//         data={users}
-//         renderItem={renderItem}
-//         keyExtractor={(item, idx) => idx.toString()}
-//         contentContainerStyle={{ paddingBottom: 16 }}
-//       />
-
-//       <Modal visible={modalVisible} transparent animationType="fade">
-//         <View style={styles.modalOverlay}>
-//           <View style={styles.modalBox}>
-//             <Text>Delete chat with {selectedUser}?</Text>
-//             <View style={{ flexDirection: 'row', marginTop: 20 }}>
-//               <TouchableOpacity onPress={handleDelete} style={[styles.modalBtn, { backgroundColor: 'red' }]}>
-//                 <Text style={{ color: '#fff' }}>Delete</Text>
-//               </TouchableOpacity>
-//               <TouchableOpacity onPress={() => setModalVisible(false)} style={[styles.modalBtn, { backgroundColor: '#aaa', marginLeft: 10 }]}>
-//                 <Text style={{ color: '#fff' }}>Cancel</Text>
-//               </TouchableOpacity>
-//             </View>
-//           </View>
-//         </View>
-//       </Modal>
-//     </View>
-//   );
-// };
-
-// export default ChatListNew;
-
-// const styles = StyleSheet.create({
-//   // Same styles + modal styles
-//   container: { flex: 1, backgroundColor: '#f0f0f0' },
-//   loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-//   header: {
-//     backgroundColor: '#075E54',
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     paddingHorizontal: 16,
-//     paddingVertical: 14,
-//     justifyContent: 'space-between',
-//   },
-//   title: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-//   iconBtn: { padding: 8, backgroundColor: '#128C7E', borderRadius: 20 },
-//   item: {
-//     flexDirection: 'row',
-//     alignItems: 'center',
-//     backgroundColor: '#fff',
-//     marginHorizontal: 12,
-//     marginVertical: 6,
-//     borderRadius: 10,
-//     padding: 12,
-//     elevation: 2,
-//   },
-//   avatar: { width: 50, height: 50, borderRadius: 25, marginRight: 12 },
-//   statusDot: {
-//     position: 'absolute',
-//     bottom: 2,
-//     right: 2,
-//     width: 12,
-//     height: 12,
-//     borderRadius: 6,
-//     borderWidth: 2,
-//     borderColor: '#fff',
-//   },
-//   deleteBtn: { backgroundColor: 'red', padding: 8, borderRadius: 20, marginLeft: 10 },
-//   name: { fontSize: 16, fontWeight: '600', color: '#333' },
-//   lastMessage: { fontSize: 13, color: '#666', marginTop: 4 },
-//   badge: {
-//     backgroundColor: '#25D366',
-//     borderRadius: 12,
-//     minWidth: 24,
-//     paddingHorizontal: 6,
-//     paddingVertical: 2,
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//     marginLeft: 8,
-//   },
-//   badgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
-//   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.5)' },
-//   modalBox: { backgroundColor: '#fff', padding: 20, borderRadius: 10, alignItems: 'center' },
-//   modalBtn: { padding: 10, borderRadius: 6 },
-// });

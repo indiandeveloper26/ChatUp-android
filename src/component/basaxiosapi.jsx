@@ -1,33 +1,31 @@
-// utils/api.js
+// component/api.js
+
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// ✅ Axios instance banao
 const api = axios.create({
-  baseURL: 'https://chat-server-v-3-1.onrender.com', // tumhara base urlk
-  timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: 'http://172.26.98.92:4000/', // yahan apna base URL daal
+  timeout: 5000,
 });
-//  http://192.168.31.144:4000
-// https://final-chat-sever-1-1.onrender.com
-// 🔐 Auto set token from AsyncStorage before every request
-// api.interceptors.request.use(
-//   async (config) => {
-//     const token = await AsyncStorage.getItem('token'); // ya username, jo bhi ho
-//     if (token) {
-//       config.headers['Authorization'] = `Bearer ${token}`; // ya custom header
-//     }
-//     return config;
-//   },
-//   (error) => Promise.reject(error)
-// );
 
-// 💥 Error handling globally
+// ✅ Request interceptor: Har request mein token lagana hai to
+api.interceptors.request.use(
+  async (config) => {
+    const token = await AsyncStorage.getItem('token'); // ya 'tokenn' jo bhi rakha ho
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// ✅ Response interceptor: agar chaho to response mein kuch kar sakte ho
 api.interceptors.response.use(
-  response => response,
-  error => {
-    console.error('API Error:', error?.response || error.message);
+  (response) => response,
+  (error) => {
+    // yahan 401 error handle, logout, refresh token wagaira kar sakte ho
     return Promise.reject(error);
   }
 );

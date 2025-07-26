@@ -425,6 +425,206 @@
 
 
 
+// import React, { useEffect, useState, useRef } from 'react';
+// import {
+//   View,
+//   TextInput,
+//   StyleSheet,
+//   Text,
+//   ActivityIndicator,
+//   FlatList,
+//   TouchableOpacity,
+//   Alert,
+// } from 'react-native';
+// import Icon from 'react-native-vector-icons/FontAwesome5';
+// import api from '../component/basaxiosapi';
+// import { useNavigation } from '@react-navigation/native';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import axios from 'axios';
+
+// const SearchBar = () => {
+//   const [searchTerm, setSearchTerm] = useState('');
+//   const [data, setData] = useState([]);
+//   const [loading, setLoading] = useState(false);
+//   const [username, setusername] = useState();
+//   const [localuser, setlocaluser] = useState();
+//   const navigation = useNavigation();
+
+//   const debounceTimeout = useRef(null);
+
+//   useEffect(() => {
+//     const getuser = async () => {
+//       let username = await AsyncStorage.getItem('username');
+//       let usernma = username?.toLocaleLowerCase();
+//       setusername(usernma);
+//     };
+//     getuser();
+//   }, []);
+
+//   const fetchSearchResults = async (text) => {
+//     if (!text.trim()) {
+//       setData([]);
+//       return;
+//     }
+
+//     setLoading(true);
+//     try {
+//       const response = await api.post('http://172.26.98.92:4000/search', {
+//         username: text,
+//       });
+
+//       console.log('API response:', response.data);
+
+//       setlocaluser(response.data.username);
+
+//       setData((prevData) => {
+//         if (!prevData.some((item) => item.username === response.data.username)) {
+//           return [...prevData, response.data];
+//         }
+//         return prevData;
+//       });
+//     } catch (error) {
+//       console.log('Error:', error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const handleSearchInput = (text) => {
+//     setSearchTerm(text);
+
+//     if (debounceTimeout.current) {
+//       clearTimeout(debounceTimeout.current);
+//     }
+
+//     debounceTimeout.current = setTimeout(() => {
+//       fetchSearchResults(text);
+//     }, 500); // ⏳ debounce delay 500ms
+//   };
+
+//   const onUserClick = async (clickedUsername) => {
+//     try {
+//       if (!username) {
+//         Alert.alert('Please login first',JSON.stringify("username",username));
+//         return;
+//       }
+
+//       const res = await axios.post('http://172.26.98.92:4000/adduser', {
+//         username: username,
+//         adduser: clickedUsername.username,
+//       });
+
+//       if (res.data.success) {
+//         navigation.navigate('chatroom', { otherUser: clickedUsername.username });
+//       } else {
+//         Alert.alert('User already added or error');
+//       }
+//     } catch (error) {
+//       console.error('Error adding user:', error);
+//       Alert.alert('Failed to add user');
+//       navigation.navigate('chatroom', { otherUser: clickedUsername.username });
+//     }
+//   };
+
+//   const renderItem = ({ item }) => (
+//     <TouchableOpacity
+//       style={styles.resultItem}
+//       onPress={() => onUserClick(item)}
+//     >
+//       <Text style={styles.resultText}>{item.username}</Text>
+//     </TouchableOpacity>
+//   );
+
+//   return (
+//     <View style={{ padding: 20 }}>
+//       <Text>?. {JSON.stringify(localuser)}</Text>
+
+//       <View style={styles.container}>
+//         <Icon name="search" size={20} color="#aaa" style={styles.icon} />
+//         <TextInput
+//           style={styles.input}
+//           placeholder="Search..."
+//           value={searchTerm}
+//           onChangeText={handleSearchInput}
+//           placeholderTextColor="#888"
+//           returnKeyType="search"
+//         />
+//       </View>
+
+//       {loading ? (
+//         <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+//       ) : data.length > 0 ? (
+//         <FlatList
+//           data={data}
+//           renderItem={renderItem}
+//           keyExtractor={(item, index) => index.toString()}
+//         />
+//       ) : (
+//         <Text style={styles.emptyMessage}>No results found.</Text>
+//       )}
+//     </View>
+//   );
+// };
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flexDirection: 'row',
+//     backgroundColor: '#f1f1f1',
+//     borderRadius: 12,
+//     paddingHorizontal: 10,
+//     paddingVertical: 8,
+//     alignItems: 'center',
+//   },
+//   icon: {
+//     marginRight: 8,
+//   },
+//   input: {
+//     flex: 1,
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   resultItem: {
+//     padding: 12,
+//     backgroundColor: '#f9f9f9',
+//     borderBottomWidth: 1,
+//     borderBottomColor: '#ddd',
+//     borderRadius: 8,
+//     marginBottom: 10,
+//     elevation: 3,
+//     shadowColor: '#000',
+//     shadowOpacity: 0.1,
+//     shadowRadius: 3,
+//     shadowOffset: { width: 0, height: 2 },
+//   },
+//   resultText: {
+//     fontSize: 16,
+//     color: '#333',
+//   },
+//   emptyMessage: {
+//     textAlign: 'center',
+//     fontSize: 16,
+//     color: '#888',
+//     marginTop: 20,
+//   },
+// });
+
+// export default SearchBar;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -435,6 +635,7 @@ import {
   FlatList,
   TouchableOpacity,
   Alert,
+  useColorScheme,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import api from '../component/basaxiosapi';
@@ -449,6 +650,8 @@ const SearchBar = () => {
   const [username, setusername] = useState();
   const [localuser, setlocaluser] = useState();
   const navigation = useNavigation();
+  const scheme = useColorScheme();
+  const isDark = scheme === 'dark';
 
   const debounceTimeout = useRef(null);
 
@@ -464,27 +667,34 @@ const SearchBar = () => {
   const fetchSearchResults = async (text) => {
     if (!text.trim()) {
       setData([]);
+      setlocaluser(null);
       return;
     }
 
     setLoading(true);
     try {
-      const response = await api.post('http://10.68.142.92:4000/search', {
+      const response = await api.post('http://172.26.98.92:4000/search', {
         username: text,
       });
 
       console.log('API response:', response.data);
 
-      setlocaluser(response.data.username);
-
-      setData((prevData) => {
-        if (!prevData.some((item) => item.username === response.data.username)) {
-          return [...prevData, response.data];
-        }
-        return prevData;
-      });
+      if (response?.data?.username) {
+        setlocaluser(response.data.username);
+        setData((prevData) => {
+          if (!prevData.some((item) => item.username === response.data.username)) {
+            return [response.data]; // केवल एक ही दिखाना
+          }
+          return prevData;
+        });
+      } else {
+        setlocaluser(null);
+        setData([]); // username नहीं मिला तो data clear
+      }
     } catch (error) {
       console.log('Error:', error);
+      setlocaluser(null);
+      setData([]);
     } finally {
       setLoading(false);
     }
@@ -499,17 +709,17 @@ const SearchBar = () => {
 
     debounceTimeout.current = setTimeout(() => {
       fetchSearchResults(text);
-    }, 500); // ⏳ debounce delay 500ms
+    }, 500);
   };
 
   const onUserClick = async (clickedUsername) => {
     try {
       if (!username) {
-        Alert.alert('Please login first',JSON.stringify("username",username));
+        Alert.alert('Please login first', JSON.stringify("username", username));
         return;
       }
 
-      const res = await axios.post('http://10.68.142.92:4000/adduser', {
+      const res = await axios.post('http://172.26.98.92:4000/adduser', {
         username: username,
         adduser: clickedUsername.username,
       });
@@ -528,31 +738,46 @@ const SearchBar = () => {
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
-      style={styles.resultItem}
+      style={[
+        styles.resultItem,
+        { backgroundColor: isDark ? '#1e1e1e' : '#f9f9f9' },
+      ]}
       onPress={() => onUserClick(item)}
     >
-      <Text style={styles.resultText}>{item.username}</Text>
+      <Text style={[styles.resultText, { color: isDark ? '#fff' : '#333' }]}>
+        {item.username}
+      </Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={{ padding: 20 }}>
-      <Text>?. {JSON.stringify(localuser)}</Text>
+    <View style={{ padding: 20, backgroundColor: isDark ? '#121212' : '#fff', flex: 1 }}>
+      <Text style={{ color: isDark ? '#fff' : '#000' }}>
+        ?. {JSON.stringify(localuser)}
+      </Text>
 
-      <View style={styles.container}>
-        <Icon name="search" size={20} color="#aaa" style={styles.icon} />
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: isDark ? '#1e1e1e' : '#f1f1f1' },
+        ]}
+      >
+        <Icon name="search" size={20} color={isDark ? '#ccc' : '#aaa'} style={styles.icon} />
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            { color: isDark ? '#fff' : '#333' },
+          ]}
           placeholder="Search..."
           value={searchTerm}
           onChangeText={handleSearchInput}
-          placeholderTextColor="#888"
+          placeholderTextColor={isDark ? '#aaa' : '#888'}
           returnKeyType="search"
         />
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color={isDark ? '#fff' : '#000'} style={{ marginTop: 20 }} />
       ) : data.length > 0 ? (
         <FlatList
           data={data}
@@ -560,7 +785,9 @@ const SearchBar = () => {
           keyExtractor={(item, index) => index.toString()}
         />
       ) : (
-        <Text style={styles.emptyMessage}>No results found.</Text>
+        <Text style={[styles.emptyMessage, { color: isDark ? '#888' : '#888' }]}>
+          User not found.
+        </Text>
       )}
     </View>
   );
@@ -569,7 +796,6 @@ const SearchBar = () => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#f1f1f1',
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -581,13 +807,12 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
   },
   resultItem: {
+    marginTop: 11,
     padding: 12,
-    backgroundColor: '#f9f9f9',
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderBottomColor: '#333',
     borderRadius: 8,
     marginBottom: 10,
     elevation: 3,
@@ -598,12 +823,10 @@ const styles = StyleSheet.create({
   },
   resultText: {
     fontSize: 16,
-    color: '#333',
   },
   emptyMessage: {
     textAlign: 'center',
     fontSize: 16,
-    color: '#888',
     marginTop: 20,
   },
 });

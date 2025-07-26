@@ -309,6 +309,7 @@ import CalculatorScreen from './src/component/newcal.jsx';
 import PasswordScreen from './src/screen/passwordscrren.jsx';
 import passcrate from './src/screen/passcrate.jsx';
 import { ChatProvider } from './src/component/chatscreen.jsx';
+import Passcrate from './src/screen/passcrate.jsx';
 
 
 
@@ -326,7 +327,7 @@ export default function App() {
           <Stack.Screen name="chatroom" component={ChatRoom} />
            <Stack.Screen name="singup" component={Sing} />
           <Stack.Screen name="password" component={PasswordScreen} />
-          <Stack.Screen name="passcrate" component={passcrate} />
+          <Stack.Screen name="passcrate" component={Passcrate} />
 
 
         </Stack.Navigator>
