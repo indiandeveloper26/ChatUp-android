@@ -673,7 +673,7 @@ const SearchBar = () => {
 
     setLoading(true);
     try {
-      const response = await api.post('http://172.26.98.92:4000/search', {
+      const response = await api.post('https://chat-app-v-8-0-server.onrender.com/search', {
         username: text,
       });
 
@@ -719,16 +719,14 @@ const SearchBar = () => {
         return;
       }
 
-      const res = await axios.post('http://172.26.98.92:4000/adduser', {
-        username: username,
-        adduser: clickedUsername.username,
-      });
+      // const res = await axios.post('http://172.26.98.92:4000/adduser', {
+      //   username: username,
+      //   adduser: clickedUsername.username,
+      // });
 
-      if (res.data.success) {
+  
         navigation.navigate('chatroom', { otherUser: clickedUsername.username });
-      } else {
-        Alert.alert('User already added or error');
-      }
+     
     } catch (error) {
       console.error('Error adding user:', error);
       Alert.alert('Failed to add user');

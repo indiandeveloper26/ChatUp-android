@@ -1546,7 +1546,7 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native';
-import { ChatContext } from '../component/chatscreen';
+import { ChatContext } from '../component/contexapi';
 
 export default function ChatRoom({ route, navigation }) {
   const { otherUser } = route.params;
