@@ -313,6 +313,7 @@ import AdsterraBanner from './src/component/add.jsx';
 import { banner, SocialBarAd } from './src/component/addbanner.jsx';
 import { ChatProvider } from './src/component/contexapi.jsx';
 import MyScreen from './src/screen/test.jsx';
+import PaymentScreen from './src/component/payment.jsx';
 
 
 
@@ -333,6 +334,7 @@ export default function App() {
           <Stack.Screen name="chatroom" component={ChatRoom} />
            <Stack.Screen name="singup" component={Sing} />
               <Stack.Screen name="test" component={MyScreen} />
+               <Stack.Screen name="pyment" component={PaymentScreen} />
            <Stack.Screen name="ads" component={AdsterraBanner} />
           <Stack.Screen name="password" component={PasswordScreen} />
           <Stack.Screen name="passcrate" component={Passcrate} />

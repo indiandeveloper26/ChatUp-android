@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
 
-const socket = io( 'https://firebase-chat-app-v-8-3.onrender.com', 
-// const socket = io( 'http://172.26.98.92:4000', 
+// const socket = io( 'https://firebase-chat-app-v-8-3.onrender.com', 
+const socket = io( 'http://172.26.98.92:4000', 
 
 {
   transports: ['websocket'],

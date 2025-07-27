@@ -1,82 +1,82 @@
-// import React, { useState } from 'react';
-// import { View, TextInput, Button, Text, StyleSheet, Alert } from 'react-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
+// // import React, { useState } from 'react';
+// // import { View, TextInput, Button, Text, StyleSheet, Alert } from 'react-native';
+// // import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// export default function passcrate({ navigation }) {
-//   const [password, setPassword] = useState('');
-//   const [confirmPassword, setConfirmPassword] = useState('');
-//   const [error, setError] = useState('');
+// // export default function passcrate({ navigation }) {
+// //   const [password, setPassword] = useState('');
+// //   const [confirmPassword, setConfirmPassword] = useState('');
+// //   const [error, setError] = useState('');
 
-//   const handleSavePassword = async () => {
-//     if (password.length < 4) {
-//       setError('Password must be at least 4 characters');
-//       return;
-//     }
+// //   const handleSavePassword = async () => {
+// //     if (password.length < 4) {
+// //       setError('Password must be at least 4 characters');
+// //       return;
+// //     }
 
-//     if (password !== confirmPassword) {
-//       setError('Passwords do not match');
-//       return;
-//     }
+// //     if (password !== confirmPassword) {
+// //       setError('Passwords do not match');
+// //       return;
+// //     }
 
-//     try {
-//       await AsyncStorage.setItem('userpassword', password);
-//       Alert.alert('Success', 'Password saved successfully');
-//       navigation.replace('ChatList'); // jaise tumhara verify screen hai
-//     } catch (err) {
-//       console.error(err);
-//       setError('Failed to save password');
-//     }
-//   };
+// //     try {
+// //       await AsyncStorage.setItem('userpassword', password);
+// //       Alert.alert('Success', 'Password saved successfully');
+// //       navigation.replace('ChatList'); // jaise tumhara verify screen hai
+// //     } catch (err) {
+// //       console.error(err);
+// //       setError('Failed to save password');
+// //     }
+// //   };
 
-//   return (
-//     <View style={styles.container}>
-//       <Text style={styles.label}>Create Password:</Text>
-//       <TextInput
-//         style={styles.input}
-//         secureTextEntry
-//         value={password}
-//         onChangeText={setPassword}
-//         placeholder="Enter new password"
-//       />
+// //   return (
+// //     <View style={styles.container}>
+// //       <Text style={styles.label}>Create Password:</Text>
+// //       <TextInput
+// //         style={styles.input}
+// //         secureTextEntry
+// //         value={password}
+// //         onChangeText={setPassword}
+// //         placeholder="Enter new password"
+// //       />
 
-//       <Text style={styles.label}>Confirm Password:</Text>
-//       <TextInput
-//         style={styles.input}
-//         secureTextEntry
-//         value={confirmPassword}
-//         onChangeText={setConfirmPassword}
-//         placeholder="Re-enter password"
-//       />
+// //       <Text style={styles.label}>Confirm Password:</Text>
+// //       <TextInput
+// //         style={styles.input}
+// //         secureTextEntry
+// //         value={confirmPassword}
+// //         onChangeText={setConfirmPassword}
+// //         placeholder="Re-enter password"
+// //       />
 
-//       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
+// //       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
 
-//       <Button title="Save Password" onPress={handleSavePassword} />
-//     </View>
-//   );
-// }
+// //       <Button title="Save Password" onPress={handleSavePassword} />
+// //     </View>
+// //   );
+// // }
 
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     justifyContent: 'center',
-//     padding: 20,
-//   },
-//   label: {
-//     marginBottom: 6,
-//     fontWeight: 'bold',
-//   },
-//   input: {
-//     borderWidth: 1,
-//     borderColor: '#aaa',
-//     borderRadius: 8,
-//     padding: 12,
-//     marginBottom: 16,
-//   },
-//   error: {
-//     color: 'red',
-//     marginBottom: 12,
-//   },
-// });
+// // const styles = StyleSheet.create({
+// //   container: {
+// //     flex: 1,
+// //     justifyContent: 'center',
+// //     padding: 20,
+// //   },
+// //   label: {
+// //     marginBottom: 6,
+// //     fontWeight: 'bold',
+// //   },
+// //   input: {
+// //     borderWidth: 1,
+// //     borderColor: '#aaa',
+// //     borderRadius: 8,
+// //     padding: 12,
+// //     marginBottom: 16,
+// //   },
+// //   error: {
+// //     color: 'red',
+// //     marginBottom: 12,
+// //   },
+// // });
 
 
 
@@ -232,6 +232,27 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useState } from 'react';
 import {
   View,
@@ -242,6 +263,8 @@ import {
   Alert,
   useColorScheme,
   Platform,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -250,53 +273,56 @@ export default function Passcrate({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const isDark = useColorScheme() === 'dark';
 
   const styles = StyleSheet.create({
     container: {
-      flex: 1,
+      flexGrow: 1,
       justifyContent: 'center',
       padding: 24,
-      backgroundColor: isDark ? '#121212' : '#f9f9f9',
+      backgroundColor: '#000', // Pure black background
     },
-    heading: {
-      fontSize: 26,
-      fontWeight: '700',
-      color: isDark ? '#ffffff' : '#1a1a1a',
-      marginBottom: 30,
+    title: {
+      fontSize: 30,
+      fontWeight: 'bold',
+      color: '#fff',
+      marginBottom: 32,
       alignSelf: 'center',
     },
     label: {
-      marginBottom: 6,
-      fontSize: 15,
-      fontWeight: '500',
-      color: isDark ? '#e0e0e0' : '#333333',
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#fff',
+      marginBottom: 8,
+    },
+    inputWrapper: {
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: 'rgba(255,255,255,0.3)',
+      marginBottom: 16,
     },
     input: {
-      backgroundColor: isDark ? '#1e1e1e' : '#ffffff',
-      color: isDark ? '#ffffff' : '#000000',
-      borderRadius: 12,
+      color: '#fff',
       paddingHorizontal: 16,
-      paddingVertical: Platform.OS === 'ios' ? 14 : 12,
-      marginBottom: 18,
-      borderWidth: 1.5,
-      borderColor: isDark ? '#333333' : '#cfd8dc',
+      paddingVertical: Platform.OS === 'ios' ? 16 : 12,
     },
     error: {
       color: '#ff6b6b',
-      marginBottom: 14,
+      marginBottom: 12,
       fontSize: 13,
     },
     button: {
-      backgroundColor: isDark ? '#bb86fc' : '#6200ee',
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      borderWidth: 1.2,
+      borderColor: '#fff',
       paddingVertical: 16,
-      borderRadius: 14,
+      borderRadius: 12,
       alignItems: 'center',
-      marginTop: 8,
+      marginTop: 12,
     },
     buttonText: {
-      color: '#ffffff',
+      color: '#fff',
       fontSize: 16,
       fontWeight: '700',
     },
@@ -324,34 +350,43 @@ export default function Passcrate({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Set Your Password</Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title}>Create Password 🔐</Text>
 
-      <Text style={styles.label}>New Password</Text>
-      <TextInput
-        style={styles.input}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        placeholder="Enter new password"
-        placeholderTextColor={isDark ? '#aaa' : '#666'}
-      />
+        <Text style={styles.label}>New Password</Text>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.input}
+            secureTextEntry
+            placeholder="Enter new password"
+            placeholderTextColor="#aaa"
+            value={password}
+            onChangeText={setPassword}
+          />
+        </View>
 
-      <Text style={styles.label}>Confirm Password</Text>
-      <TextInput
-        style={styles.input}
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        placeholder="Re-enter password"
-        placeholderTextColor={isDark ? '#aaa' : '#666'}
-      />
+        <Text style={styles.label}>Confirm Password</Text>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.input}
+            secureTextEntry
+            placeholder="Re-enter password"
+            placeholderTextColor="#aaa"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+          />
+        </View>
 
-      {error.length > 0 && <Text style={styles.error}>{error}</Text>}
+        {error.length > 0 && <Text style={styles.error}>{error}</Text>}
 
-      <TouchableOpacity style={styles.button} onPress={handleSavePassword}>
-        <Text style={styles.buttonText}>Save Password</Text>
-      </TouchableOpacity>
-    </View>
+        <TouchableOpacity style={styles.button} onPress={handleSavePassword}>
+          <Text style={styles.buttonText}>Save Password</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

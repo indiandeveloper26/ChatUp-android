@@ -1706,6 +1706,7 @@ export const ChatProvider = ({ children }) => {
   const [typingUser, setTypingUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [deletedUsers, setDeletedUsers] = useState([]);
+    const [isPremium, setIsPremium] = useState(false); // ✅ NEW
 
   const uuidv4 = () =>
     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -1872,13 +1873,21 @@ export const ChatProvider = ({ children }) => {
   };
 
   // ✅ Reset all (logout)
-  const clearAll = () => {
+  const clearAll = async() => {
     setMyUsername('');
     setMessages([]);
     setChatList([]);
     setTypingUser(null);
     setOnlineUsers([]);
     setDeletedUsers([]);
+     setIsPremium(false); // ✅ RESET premium on logout
+    await AsyncStorage.removeItem('isPremium');
+  };
+
+
+  const updatePremium = async (status) => {
+    setIsPremium(status);
+    await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
   };
 
   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
@@ -1897,6 +1906,10 @@ export const ChatProvider = ({ children }) => {
       addToDeletedUsers,
       setMyUsername,
       clearAll,
+      isPremium, 
+      updatePremium
+      
+      // ✅ EXPOSE premium state
     }}>
       {children}
     </ChatContext.Provider>
