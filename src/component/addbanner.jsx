@@ -1,44 +1,7 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { WebView } from 'react-native-webview';
+// 🔥 src/utils/openAdsterra.js
 
-const AdsterraBanner = () => {
-  const adHTML = `
-    <!DOCTYPE html>
-    <html>
-      <head></head>
-      <body>
-        <div id="ad-container"></div>
-        <script type="text/javascript">
-          atOptions = {
-            'key' : 'f4d38bf04a5d229f5658efbbba78a960',
-            'format' : 'iframe',
-            'height' : 60,
-            'width' : 468,
-            'params' : {}
-          };
-        </script>
-        <script type="text/javascript" src="//www.highperformanceformat.com/f4d38bf04a5d229f5658efbbba78a960/invoke.js"></script>
-      </body>
-    </html>
-  `;
+import { Linking } from 'react-native';
 
-  return (
-    <View style={styles.container}>
-      <WebView
-        originWhitelist={['*']}
-        source={{ html: adHTML }}
-        style={{ height: 60, width: 468 }}
-      />
-    </View>
-  );
+export const openaddlink = () => {
+  Linking.openURL('https://www.profitableratecpm.com/eqs5nu9jm?key=319cd27f3c9afb489ef0396450df746a');
 };
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    marginVertical: 10,
-  },
-});
-
-export default AdsterraBanner;

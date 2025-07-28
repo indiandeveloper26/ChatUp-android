@@ -297,9 +297,83 @@
 
 
 
+// import React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+// import Login from './src/screen/loging.jsx';
+// import ChatListNew from './src/screen/newcahtlist';
+// import ChatRoom from './src/screen/testimgroom';
+// import SearchBar from './src/sub-componet/searchbar.jsx';
+// import Sing from './src/screen/singup.jsx';
+// import CalculatorScreen from './src/component/newcal.jsx';
+// import PasswordScreen from './src/screen/passwordscrren.jsx';
+// import passcrate from './src/screen/passcrate.jsx';
+// import Passcrate from './src/screen/passcrate.jsx';
+// import AdsterraBanner from './src/component/add.jsx';
+// import { banner, SocialBarAd } from './src/component/addbanner.jsx';
+// import { ChatProvider } from './src/component/contexapi.jsx';
+// import MyScreen from './src/screen/test.jsx';
+// import PaymentScreen from './src/component/payment.jsx';
+
+
+
+// const Stack = createNativeStackNavigator();
+
+// export default function App() {
+//   return (
+//     <ChatProvider>
+//       <NavigationContainer>
+//         <Stack.Navigator>
+        
+       
+
+//           <Stack.Screen name="call" component={CalculatorScreen} />
+//           <Stack.Screen name="loging" component={Login} />
+//           <Stack.Screen name="ChatList" component={ChatListNew} />
+//           <Stack.Screen name="search" component={SearchBar} />
+//           <Stack.Screen name="chatroom" component={ChatRoom} />
+//            <Stack.Screen name="singup" component={Sing} />
+//               <Stack.Screen name="test" component={MyScreen} />
+//                <Stack.Screen name="pyment" component={PaymentScreen} />
+//            <Stack.Screen name="ads" component={AdsterraBanner} />
+//           <Stack.Screen name="password" component={PasswordScreen} />
+//           <Stack.Screen name="passcrate" component={Passcrate} />
+
+
+//         </Stack.Navigator>
+
+//       </NavigationContainer>
+//     </ChatProvider>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
 import Login from './src/screen/loging.jsx';
 import ChatListNew from './src/screen/newcahtlist';
 import ChatRoom from './src/screen/testimgroom';
@@ -307,41 +381,61 @@ import SearchBar from './src/sub-componet/searchbar.jsx';
 import Sing from './src/screen/singup.jsx';
 import CalculatorScreen from './src/component/newcal.jsx';
 import PasswordScreen from './src/screen/passwordscrren.jsx';
-import passcrate from './src/screen/passcrate.jsx';
 import Passcrate from './src/screen/passcrate.jsx';
-import AdsterraBanner from './src/component/add.jsx';
-import { banner, SocialBarAd } from './src/component/addbanner.jsx';
 import { ChatProvider } from './src/component/contexapi.jsx';
 import MyScreen from './src/screen/test.jsx';
 import PaymentScreen from './src/component/payment.jsx';
+import Partner from './src/component/partner.jsx';
 
-
-
+// ✅ Native Stack
 const Stack = createNativeStackNavigator();
+
+// ✅ Custom dark theme
+const MyTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: '#000',
+    card: '#000',
+    text: '#fff',
+  },
+};
 
 export default function App() {
   return (
     <ChatProvider>
-      <NavigationContainer>
-        <Stack.Navigator>
-        
-       
-
+      <NavigationContainer theme={MyTheme}>
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            animation: 'slide_from_right',
+            contentStyle: { backgroundColor: '#000' },
+          }}
+        >
           <Stack.Screen name="call" component={CalculatorScreen} />
           <Stack.Screen name="loging" component={Login} />
           <Stack.Screen name="ChatList" component={ChatListNew} />
           <Stack.Screen name="search" component={SearchBar} />
-          <Stack.Screen name="chatroom" component={ChatRoom} />
-           <Stack.Screen name="singup" component={Sing} />
-              <Stack.Screen name="test" component={MyScreen} />
-               <Stack.Screen name="pyment" component={PaymentScreen} />
-           <Stack.Screen name="ads" component={AdsterraBanner} />
+
+          {/* ✅ ChatRoom: show custom header */}
+          <Stack.Screen
+            name="chatroom"
+            component={ChatRoom}
+            options={{
+              headerShown: true,
+              headerStyle: { backgroundColor: '#000' },
+              headerTintColor: '#fff',
+              headerTitleAlign: 'center',
+            }}
+          />
+
+          <Stack.Screen name="singup" component={Sing} />
+          <Stack.Screen name="test" component={MyScreen} />
+          <Stack.Screen name="pyment" component={PaymentScreen} />
           <Stack.Screen name="password" component={PasswordScreen} />
+             <Stack.Screen name="partner" component={Partner} />
           <Stack.Screen name="passcrate" component={Passcrate} />
-
-
         </Stack.Navigator>
-
       </NavigationContainer>
     </ChatProvider>
   );

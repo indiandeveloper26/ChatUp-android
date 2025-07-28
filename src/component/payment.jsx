@@ -506,7 +506,7 @@ export default function PaymentScreen() {
       const res = await fetch('http://172.26.98.92:4000/pyment/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: 10 }), // ✅ ₹10 only
+        body: JSON.stringify({ amount: 1 }), // ✅ ₹10 only
       });
 
       const order = await res.json();
@@ -516,7 +516,7 @@ export default function PaymentScreen() {
         description: 'Premium Membership',
         image: 'https://yourapp.com/logo.png',
         currency: 'INR',
-        key: 'rzp_test_6uJbkhUuEgNohr',
+        key: 'rzp_live_oAJE17BlSQtzuY',
         amount: order.amount,
         order_id: order.id,
         name: 'My App Premium',

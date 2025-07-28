@@ -1170,7 +1170,7 @@ const Sing = () => {
     const lowerUsername = username.toLowerCase();
 
     try {
-      const api = await axios.post('https://chat-app-v-8-0-server.onrender.com/singup', {
+      const api = await axios.post('http://172.26.98.92:4000/singup', {
         username: lowerUsername,
         password,
       }).then(res => res.data);
