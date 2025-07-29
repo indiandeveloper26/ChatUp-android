@@ -1314,7 +1314,7 @@ export default function SearchBar() {
     }
     setLoading(true);
     try {
-      const response = await api.post('http://172.26.98.92:4000/search', {
+      const response = await api.post('/search', {
         username: text,
       });
       if (response?.data?.username) {

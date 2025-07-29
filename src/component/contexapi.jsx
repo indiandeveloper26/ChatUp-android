@@ -1706,7 +1706,11 @@ export const ChatProvider = ({ children }) => {
   const [typingUser, setTypingUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [deletedUsers, setDeletedUsers] = useState([]);
-    const [isPremium, setIsPremium] = useState(false); // ✅ NEW
+  const [isPremium, setIsPremium] = useState(false); // ✅ NEW
+ const [PremiumExpiry,setPremiumExpiry]= useState()
+
+
+
 
   const uuidv4 = () =>
     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -1885,10 +1889,20 @@ export const ChatProvider = ({ children }) => {
   };
 
 
-  const updatePremium = async (status) => {
-    setIsPremium(status);
-    await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
-  };
+ const updatePremium = async (status, expiryDate) => {
+  setIsPremium(status);
+
+  await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
+
+  if (status && expiryDate) {
+    await AsyncStorage.setItem('prfemiumExpiry', expiryDate);
+    setPremiumExpiry(expiryDate);
+  } else {
+    await AsyncStorage.removeItem('prfemiumExpiry');
+    setPremiumExpiry(null);
+  }
+};
+
 
   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
 
@@ -1907,7 +1921,8 @@ export const ChatProvider = ({ children }) => {
       setMyUsername,
       clearAll,
       isPremium, 
-      updatePremium
+      updatePremium,
+      PremiumExpiry
       
       // ✅ EXPOSE premium state
     }}>

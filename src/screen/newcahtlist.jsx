@@ -14233,6 +14233,7 @@ import { ChatContext } from '../component/contexapi';
 import { openaddlink } from '../component/addbanner';
 import PremiumCheckModal from '../component/pymentmoda';
 import Toast from 'react-native-simple-toast';
+import socket from '../component/socket';
 
 
 const CustomHeader = ({ username, onLogout, onSearch }) => {
@@ -14272,7 +14273,7 @@ const ChatListNew = () => {
 
   const isFocused = useIsFocused();
   const { visibleChats, clearAll, markChatAsRead,    isPremium, 
-      updatePremium, onlineUsers } = useContext(ChatContext);
+   PremiumExpiry,   updatePremium, onlineUsers } = useContext(ChatContext);
 
 
 
@@ -14288,25 +14289,56 @@ const ChatListNew = () => {
 
 
 
-  const logout = async () => {
-    await AsyncStorage.clear();
-    clearAll?.();
-    navigation.reset({ index: 0, routes: [{ name: 'singup' }] });
-  };
+// यह बाहर ही define रहना चाहिए, जैसे तुम्हारे में है
+const logout = () => {
+  Alert.alert(
+    'Logout',
+    'Are you sure you want to logout?',
+    [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            // 1️⃣ Storage clear करो
+            await AsyncStorage.clear();
 
+            // 2️⃣ Context cleanup call करो
+            if (clearAll) {
+              clearAll();
+              console.log('✅ clearAll() called');
+            }
+
+            // 3️⃣ Socket को भी disconnect करो, अगर direct pass किया है
+            if (socket) {
+              socket.disconnect();
+              console.log('✅ Socket disconnected!');
+            }
+
+            // 4️⃣ Navigation reset करो — ताकि पीछे न जा सके
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'singup' }],
+            });
+
+          } catch (error) {
+            console.log('❌ Logout error:', error);
+          }
+        },
+      },
+    ],
+    { cancelable: true }
+  );
+};
 
 
 // useEffect(() => {
-//   if (isPremium) {
-//     if (updatePremium) {
-//       Alert.alert('Premium Status ok', JSON.stringify(updatePremium));
-//     } else {
-//       Alert.alert('Premium dateex', 'Please get premium.');
-//     }
-//   } else {
-//     Alert.alert('Premium idprim', 'Please get premium.');
-//   }
-// }, [isPremium, updatePremium]);
+// Alert.alert(JSON.stringify(`istru====${isPremium} is dadteexpre${PremiumExpiry}`))
+// }, [])
 
   
 
@@ -14390,12 +14422,11 @@ const ChatListNew = () => {
           </View>
         }
       />
-{/* <PremiumCheckModal/> */}
+<PremiumCheckModal/>
       <TouchableOpacity
         style={styles.paymentBtn}
-        onPress={()=>Toast.show('Message sent!', Toast.SHORT)
-}
-        // onPress={() => navigation.navigate("pyment", { username })}
+
+        onPress={() => navigation.navigate("pyment", { username })}
       >
         <Text style={styles.paymentBtnText}>Go Premium</Text>
       </TouchableOpacity>

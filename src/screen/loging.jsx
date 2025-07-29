@@ -1062,6 +1062,7 @@ import axios from 'axios';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { ChatContext } from '../component/contexapi.jsx';
+import api from '../component/basaxiosapi.jsx';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -1136,42 +1137,43 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleLogin = async () => {
-    if (!validate()) return;
-    setLoading(true);
-    const lowerUsername = username.toLowerCase();
+const handleLogin = async () => {
+  if (!validate()) return;
+  setLoading(true);
+  const lowerUsername = username.toLowerCase();
 
-    try {
-      const { data: api } = await axios.post('http://172.26.98.92:4000/log', {
-        username: lowerUsername,
-        password,
-      });
+  try {
+    const { data } = await api.post('/log', {
+      username: lowerUsername,
+      password,
+    });
 
-      if (api.token) await AsyncStorage.setItem('tokenn', api.token);
-      if (api.user?.username) {
-        await AsyncStorage.setItem('username', api.user.username);
-        setMyUsername(api.user.username);
-      }
-
-      if (api.userdata) {
-        if (api.userdata.premiumExpiry) {
-          await AsyncStorage.setItem('premiumExpiry', api.userdata.premiumExpiry);
-        }
-        if (api.userdata.isPremium !== undefined) {
-          await AsyncStorage.setItem('isPremium', api.userdata.isPremium.toString());
-          updatePremium(api.userdata.isPremium);
-        }
-      }
-
-      Alert.alert('✅ Login Successful!');
-      navigation.reset({ index: 0, routes: [{ name: 'passcrate' }] });
-    } catch (err) {
-      console.log(err);
-      Alert.alert('❌ Invalid username or password');
-    } finally {
-      setLoading(false);
+    if (data.token) await AsyncStorage.setItem('tokenn', data.token);
+    if (data.user?.username) {
+      await AsyncStorage.setItem('username', data.user.username);
+      setMyUsername(data.user.username);
     }
-  };
+
+    if (data.userdata) {
+      if (data.userdata.premiumExpiry) {
+        await AsyncStorage.setItem('premiumExpiry', data.userdata.premiumExpiry);
+      }
+      if (data.userdata.isPremium !== undefined) {
+        await AsyncStorage.setItem('isPremium', data.userdata.isPremium.toString());
+        updatePremium(data.userdata.isPremium, data.userdata.premiumExpiry);
+      }
+    }
+
+    Alert.alert('✅ Login Successful!');
+    navigation.reset({ index: 0, routes: [{ name: 'passcrate' }] });
+  } catch (err) {
+    console.log(err);
+    Alert.alert('❌ Invalid username or password');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <KeyboardAvoidingView
@@ -1182,8 +1184,8 @@ const Login = () => {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>Welcome Back 👋</Text>
-
+        {/* <Text style={styles.title}>Welcome Back 👋</Text> */}
+<Text style={styles.title}>Welcome  to login 👋</Text> 
         {/* Username */}
         <View style={styles.inputWrapper}>
           <Icon
