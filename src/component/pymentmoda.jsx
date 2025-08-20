@@ -392,8 +392,8 @@ export default function PremiumCheckModal() {
     // Save timestamp when ad is shown
     await AsyncStorage.setItem('lastAdShownAt', Date.now().toString());
     setTimeout(() => {
-      Alert.alert('Ads now');
-      // Linking.openURL('https://www.google.com');
+      // Alert.alert('Ads now');
+      Linking.openURL('https://www.profitableratecpm.com/eqs5nu9jm?key=319cd27f3c9afb489ef0396450df746a');
     }, 2000);
   };
 
