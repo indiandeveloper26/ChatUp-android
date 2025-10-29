@@ -59,32 +59,32 @@
 // // //     if (validate()) {
 // // //       // Signup logic here
 
- 
+
 
 // // //       try {
 // // //                   const api=await  (await api.post('http://10.119.234.92:4000/singup',{username:username,password:confirmPassword})).data
 // // //                   console.warn('first',api
-                 
+
 // // //                     )
-        
+
 // // //                     console.warn('first',api
 // // //                       .token
 // // //                       )
 // // //                            Alert.alert("singup")
 // // //                   await AsyncStorage.setItem('tokenn',api.token)
 // // //                   await AsyncStorage.setItem('username',api. crateuser.username)
-                
-               
+
+
 // // //                   console.warn('tokenget',api)
-        
+
 // // //                   if (api.token) {
 // // //                    navigation.navigate('chatlist')
 // // //                   }
-        
+
 // // //               } catch (error) {
 // // //                 console.warn('firsterr',error)
 // // //               }
-        
+
 // // //       console.log('Username:', username);
 // // //       console.log('Password:', password);
 // // //     }
@@ -551,7 +551,7 @@
 // // //   const [errors, setErrors] = useState({});
 // // //   const navigation = useNavigation();
 // // //     const { setMyUsername } = useContext(ChatContext);
-  
+
 
 // // //   const validate = () => {
 // // //     const newErrors = {};
@@ -1474,7 +1474,7 @@ const Sing = () => {
       }
 
       Alert.alert('✅ Signup successful! You got 2 days premium!');
-      navigation.reset({ index: 0, routes: [{ name: 'passcrate' }] });
+      navigation.reset({ index: 0, routes: [{ name: 'ChatList' }] });
     } catch (error) {
       console.log(error);
       Alert.alert('❌ Signup failed', 'Please try again!');

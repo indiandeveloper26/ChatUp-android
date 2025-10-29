@@ -1,12 +1,12 @@
 import { io } from 'socket.io-client';
 
-// const socket = io( 'https://firebase-chat-app-v-8-3.onrender.com', 
-const socket = io( 'http://10.42.92.92:4000', 
+// const socket = io('https://chat-app-server-render-v-1.onrender.com/',
+const socket = io('http://10.64.71.92:4000',
 
-{
-  transports: ['websocket'],
-  autoConnect: false, // We'll connect manually
-});
+  {
+    transports: ['websocket'],
+    autoConnect: false, // We'll connect manually
+  });
 
 export default socket;
 
@@ -16,7 +16,7 @@ export default socket;
 
 // http://192.168.31.144:4000
 // https://chat-server-v-3-1.onrender.com
-// 
+//
 // /saveuser/login
 
 // https://final-chat-sever-1-1.onrender.com/saveuser/login
