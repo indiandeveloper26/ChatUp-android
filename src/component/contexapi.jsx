@@ -3,10 +3,1237 @@
 
 
 
-// import { createContext, useState, useEffect, useCallback } from 'react';
+// // // // // // import { createContext, useState, useEffect, useCallback } from 'react';
+// // // // // // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // // // // // import { AppState } from 'react-native';
+// // // // // // import socket from './socket'; // ✅ Socket.IO client instance
+
+// // // // // // export const ChatContext = createContext();
+
+// // // // // // export const ChatProvider = ({ children }) => {
+// // // // // //   const [myUsername, setMyUsername] = useState('');
+// // // // // //   const [messages, setMessages] = useState([]);
+// // // // // //   const [chatList, setChatList] = useState([]);
+// // // // // //   const [typingUser, setTypingUser] = useState(null);
+// // // // // //   const [onlineUsers, setOnlineUsers] = useState([]);
+// // // // // //   const [deletedUsers, setDeletedUsers] = useState([]);
+// // // // // //   const [isPremium, setIsPremium] = useState(false);
+// // // // // //   const [PremiumExpiry, setPremiumExpiry] = useState();
+// // // // // //   const [incomingCall, setIncomingCall] = useState(false);
+// // // // // //   const [accpedted, setexxpetcall] = useState(false);
+// // // // // //   const [incomingUser, setIncomingUser] = useState("");
+
+// // // // // //   // ✅ UUID
+// // // // // //   const uuidv4 = () =>
+// // // // // //     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+// // // // // //       const r = Math.random() * 16 | 0;
+// // // // // //       const v = c === 'x' ? r : (r & 0x3 | 0x8);
+// // // // // //       return v.toString(16);
+// // // // // //     });
+
+// // // // // //   // ✅ First time: Connect + Get username
+// // // // // //   useEffect(() => {
+// // // // // //     const init = async () => {
+// // // // // //       if (!socket.connected) socket.connect();
+// // // // // //       const name = await AsyncStorage.getItem('username');
+// // // // // //       if (name) setMyUsername(name);
+// // // // // //     };
+// // // // // //     init();
+// // // // // //   }, []);
+
+// // // // // //   // ✅ On username available: Register & Load local storage
+// // // // // //   useEffect(() => {
+// // // // // //     if (!myUsername) return;
+
+// // // // // //     if (!socket.connected) socket.connect();
+// // // // // //     socket.emit('setUsername', myUsername);
+
+// // // // // //     const loadLocal = async () => {
+// // // // // //       const [savedList, savedMsgs, savedDeleted] = await Promise.all([
+// // // // // //         AsyncStorage.getItem(`chatlist_${myUsername}`),
+// // // // // //         AsyncStorage.getItem(`messages_${myUsername}`),
+// // // // // //         AsyncStorage.getItem(`deleted_${myUsername}`)
+// // // // // //       ]);
+// // // // // //       if (savedList) setChatList(JSON.parse(savedList));
+// // // // // //       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
+// // // // // //       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
+// // // // // //     };
+// // // // // //     loadLocal();
+// // // // // //   }, [myUsername]);
+
+// // // // // //   // ✅ Handle app state
+// // // // // //   useEffect(() => {
+// // // // // //     const handleState = (state) => {
+// // // // // //       if (state === 'active') {
+// // // // // //         if (!socket.connected) socket.connect();
+// // // // // //         if (myUsername) {
+// // // // // //           socket.emit('setUsername', myUsername);
+// // // // // //         }
+// // // // // //       }
+// // // // // //     };
+// // // // // //     const sub = AppState.addEventListener('change', handleState);
+// // // // // //     return () => sub.remove();
+// // // // // //   }, [myUsername]);
+
+// // // // // //   // ✅ Typing event
+// // // // // //   useEffect(() => {
+// // // // // //     socket.on('typing', ({ from }) => {
+// // // // // //       setTypingUser(from);
+// // // // // //       setTimeout(() => setTypingUser(null), 2000);
+// // // // // //     });
+// // // // // //     return () => socket.off('typing');
+// // // // // //   }, []);
+
+
+
+
+
+// // // // // //   useEffect(() => {
+// // // // // //     const handleIncomingCall = ({ from }) => {
+// // // // // //       console.log("📞 Incoming call from:", from);
+// // // // // //       setIncomingUser(from);
+// // // // // //       setIncomingCall(prev => !prev);
+// // // // // //       console.log(incomingCall)
+// // // // // //     };
+
+// // // // // //     const handleCallAccepted = ({ from }) => {
+// // // // // //       console.log("✅ Call accepted by:", from);
+
+// // // // // //       setexxpetcall(true)
+// // // // // //     };
+
+// // // // // //     const handleCallRejected = ({ from }) => {
+// // // // // //       console.log("❌ Call rejected by:", from);
+// // // // // //       setIncomingCall(false);
+// // // // // //     };
+
+
+
+// // // // // //     socket.on("incoming-call", handleIncomingCall);
+// // // // // //     socket.on("call-accepted", handleCallAccepted);
+// // // // // //     socket.on("call-rejected", handleCallRejected);
+
+// // // // // //     // Cleanup
+// // // // // //     return () => {
+// // // // // //       socket.off("incoming-call", handleIncomingCall);
+// // // // // //       socket.off("call-accepted", handleCallAccepted);
+// // // // // //       socket.off("call-rejected", handleCallRejected);
+// // // // // //     };
+// // // // // //   }, []);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // // // // //   // ✅ Online/offline
+// // // // // //   useEffect(() => {
+// // // // // //     socket.on('userStatus', ({ username, online }) => {
+// // // // // //       setOnlineUsers(prev => {
+// // // // // //         const filtered = prev.filter(u => u !== username);
+// // // // // //         return online ? [...filtered, username] : filtered;
+// // // // // //       });
+// // // // // //     });
+// // // // // //     return () => socket.off('userStatus');
+// // // // // //   }, []);
+
+// // // // // //   // ✅ Handle incoming message
+// // // // // //   const handleIncomingMessage = useCallback((msg) => {
+// // // // // //     if (!msg.id) return;
+
+// // // // // //     const { from, to, message, type } = msg;
+// // // // // //     const otherUser = from === myUsername ? to : from;
+
+// // // // // //     if (deletedUsers.includes(otherUser)) return;
+
+// // // // // //     // 👉 Save in messages
+// // // // // //     setMessages(prev => {
+// // // // // //       if (prev.some(m => m.id === msg.id)) return prev;
+// // // // // //       const updated = [...prev, msg];
+// // // // // //       AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+// // // // // //       return updated;
+// // // // // //     });
+// // // // // //     const joinGroup = (groupId) => {
+// // // // // //       socket.emit("joinGroup", { groupId, username: myUsername });
+// // // // // //     };
+
+// // // // // //     // 👉 Update chatlist
+// // // // // //     setChatList(prev => {
+// // // // // //       const index = prev.findIndex(c => c.adduser === otherUser);
+// // // // // //       let updated;
+// // // // // //       if (index !== -1) {
+// // // // // //         updated = [...prev];
+// // // // // //         updated[index] = {
+// // // // // //           ...updated[index],
+// // // // // //           lastMessage: type === "image" ? "📷 Photo" : message,  // <<<<<< show preview
+// // // // // //           unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1,
+// // // // // //         };
+// // // // // //         const [moved] = updated.splice(index, 1);
+// // // // // //         updated.unshift(moved);
+// // // // // //       } else {
+// // // // // //         updated = [
+// // // // // //           { adduser: otherUser, lastMessage: type === "image" ? "📷 Photo" : message, unreadCount: from === myUsername ? 0 : 1 },
+// // // // // //           ...prev,
+// // // // // //         ];
+// // // // // //       }
+// // // // // //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // // // // //       return updated;
+// // // // // //     });
+// // // // // //   }, [myUsername, deletedUsers]);
+
+// // // // // //   // ✅ Listen
+// // // // // //   useEffect(() => {
+// // // // // //     if (!myUsername) return;
+// // // // // //     socket.on('privateMessage', handleIncomingMessage);
+// // // // // //     return () => socket.off('privateMessage', handleIncomingMessage);
+// // // // // //   }, [myUsername, handleIncomingMessage]);
+
+// // // // // //   // ✅ Seen event
+// // // // // //   useEffect(() => {
+// // // // // //     socket.on('messageSeen', ({ ids }) => {
+// // // // // //       setMessages(prev => {
+// // // // // //         const updated = prev.map(m => ids.includes(m.id) ? { ...m, seen: true } : m);
+// // // // // //         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+// // // // // //         return updated;
+// // // // // //       });
+// // // // // //     });
+// // // // // //     return () => socket.off('messageSeen');
+// // // // // //   }, [myUsername]);
+
+// // // // // //   // ✅ Send message
+// // // // // //   const sendMessage = (to, message, type = "text") => {
+// // // // // //     const payload = {
+// // // // // //       id: uuidv4(),
+// // // // // //       from: myUsername,
+// // // // // //       to,
+// // // // // //       message,
+// // // // // //       type,        // <<<<<< added
+// // // // // //       timestamp: new Date().toISOString(),
+// // // // // //       seen: false,
+// // // // // //     };
+// // // // // //     socket.emit('sendMessage', payload);
+// // // // // //     handleIncomingMessage(payload); // <<<<<< add local instantly
+// // // // // //   };
+
+// // // // // //   // ✅ Mark as read
+// // // // // //   const markChatAsRead = async (otherUser) => {
+// // // // // //     setChatList(prev => {
+// // // // // //       const updated = prev.map(item =>
+// // // // // //         item.adduser === otherUser ? { ...item, unreadCount: 0 } : item
+// // // // // //       );
+// // // // // //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // // // // //       return updated;
+// // // // // //     });
+// // // // // //   };
+
+// // // // // //   // ✅ Delete chat
+// // // // // //   const addToDeletedUsers = async (user) => {
+// // // // // //     setDeletedUsers(prev => {
+// // // // // //       const updated = prev.includes(user) ? prev : [...prev, user];
+// // // // // //       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+// // // // // //       return updated;
+// // // // // //     });
+// // // // // //   };
+
+// // // // // //   // ✅ Logout
+// // // // // //   const clearAll = async () => {
+// // // // // //     setMyUsername('');
+// // // // // //     setMessages([]);
+// // // // // //     setChatList([]);
+// // // // // //     setTypingUser(null);
+// // // // // //     setOnlineUsers([]);
+// // // // // //     setDeletedUsers([]);
+// // // // // //     setIsPremium(false);
+// // // // // //     await AsyncStorage.removeItem('isPremium');
+// // // // // //   };
+
+// // // // // //   const updatePremium = async (status, expiryDate) => {
+// // // // // //     setIsPremium(status);
+// // // // // //     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
+// // // // // //     if (status && expiryDate) {
+// // // // // //       await AsyncStorage.setItem('prfemiumExpiry', expiryDate);
+// // // // // //       setPremiumExpiry(expiryDate);
+// // // // // //     } else {
+// // // // // //       await AsyncStorage.removeItem('prfemiumExpiry');
+// // // // // //       setPremiumExpiry(null);
+// // // // // //     }
+// // // // // //   };
+
+// // // // // //   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
+
+// // // // // //   return (
+// // // // // //     <ChatContext.Provider value={{
+// // // // // //       socket,
+// // // // // //       myUsername,
+// // // // // //       messages,
+// // // // // //       visibleChats,
+// // // // // //       typingUser,
+// // // // // //       onlineUsers,
+// // // // // //       deletedUsers,
+// // // // // //       sendMessage,       // <<<<<< supports image now
+// // // // // //       markChatAsRead,
+// // // // // //       addToDeletedUsers,
+// // // // // //       setMyUsername,
+// // // // // //       clearAll,
+// // // // // //       isPremium,
+// // // // // //       setIncomingUser,
+// // // // // //       setIncomingCall,
+// // // // // //       updatePremium,
+// // // // // //       incomingUser,
+// // // // // //       incomingCall,
+// // // // // //       accpedted,
+// // // // // //       PremiumExpiry,
+// // // // // //       joinGroup
+// // // // // //     }}>
+// // // // // //       {children}
+// // // // // //     </ChatContext.Provider>
+// // // // // //   );
+// // // // // // };
+
+
+
+
+
+
+// // // // import React, { createContext, useState, useEffect, useCallback } from 'react';
+// // // // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // // // import { AppState } from 'react-native';
+// // // // import socket from './socket'; // Socket.IO client instance
+// // // // import { showNotification } from './notification/Notification';
+
+// // // // export const ChatContext = createContext();
+
+// // // // export const ChatProvider = ({ children }) => {
+// // // //   const [myUsername, setMyUsername] = useState('');
+// // // //   const [messages, setMessages] = useState([]);
+// // // //   const [chatList, setChatList] = useState([]);
+// // // //   const [typingUser, setTypingUser] = useState(null);
+// // // //   const [onlineUsers, setOnlineUsers] = useState([]);
+// // // //   const [deletedUsers, setDeletedUsers] = useState([]);
+// // // //   const [isPremium, setIsPremium] = useState(false);
+// // // //   const [premiumExpiry, setPremiumExpiry] = useState(null);
+// // // //   const [logied, setlogied] = useState(false)
+// // // //   const [incomingCall, setIncomingCall] = useState(false);
+// // // //   const [acceptedCall, setAcceptedCall] = useState(false);
+// // // //   const [incomingUser, setIncomingUser] = useState('');
+// // // //   const [groupMessages, setGroupMessages] = useState({}); // groupId: [messages]
+
+// // // //   const uuidv4 = () =>
+// // // //     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+// // // //       const r = Math.random() * 16 | 0;
+// // // //       const v = c === 'x' ? r : (r & 0x3 | 0x8);
+// // // //       return v.toString(16);
+// // // //     });
+
+// // // //   // Initialize socket & restore username
+// // // //   useEffect(() => {
+// // // //     const init = async () => {
+// // // //       if (!socket.connected) socket.connect();
+// // // //       const name = await AsyncStorage.getItem('username');
+// // // //       if (name) setMyUsername(name);
+// // // //     };
+// // // //     init();
+// // // //   }, []);
+
+// // // //   // Load user data when username is available
+// // // //   useEffect(() => {
+// // // //     if (!myUsername) return;
+
+// // // //     if (!socket.connected) socket.connect();
+// // // //     socket.emit('setUsername', myUsername);
+
+// // // //     const loadLocal = async () => {
+// // // //       const [savedList, savedMsgs, savedDeleted] = await Promise.all([
+// // // //         AsyncStorage.getItem(`chatlist_${myUsername}`),
+// // // //         AsyncStorage.getItem(`messages_${myUsername}`),
+// // // //         AsyncStorage.getItem(`deleted_${myUsername}`)
+// // // //       ]);
+// // // //       if (savedList) setChatList(JSON.parse(savedList));
+// // // //       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
+// // // //       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
+// // // //     };
+// // // //     loadLocal();
+// // // //   }, [myUsername]);
+
+// // // //   // AppState handling
+// // // //   useEffect(() => {
+// // // //     const handleState = state => {
+// // // //       if (state === 'active') {
+// // // //         if (!socket.connected) socket.connect();
+// // // //         if (myUsername) socket.emit('setUsername', myUsername);
+// // // //       }
+// // // //     };
+// // // //     const sub = AppState.addEventListener('change', handleState);
+// // // //     return () => sub.remove();
+// // // //   }, [myUsername]);
+
+// // // //   // Typing indicator
+// // // //   useEffect(() => {
+// // // //     socket.on('typing', ({ from }) => {
+// // // //       setTypingUser(from);
+// // // //       setTimeout(() => setTypingUser(null), 2000);
+// // // //     });
+// // // //     return () => socket.off('typing');
+// // // //   }, []);
+
+// // // //   // Online/offline status
+// // // //   useEffect(() => {
+// // // //     socket.on('userStatus', ({ username, online }) => {
+// // // //       setOnlineUsers(prev => {
+// // // //         const filtered = prev.filter(u => u !== username);
+// // // //         return online ? [...filtered, username] : filtered;
+// // // //       });
+// // // //     });
+// // // //     return () => socket.off('userStatus');
+// // // //   }, []);
+
+// // // //   // Incoming call events
+// // // //   useEffect(() => {
+// // // //     const handleIncomingCall = ({ from }) => {
+// // // //       setIncomingUser(from);
+// // // //       setIncomingCall(true);
+// // // //     };
+// // // //     const handleCallAccepted = () => setAcceptedCall(true);
+// // // //     const handleCallRejected = () => setIncomingCall(false);
+
+// // // //     socket.on('incoming-call', handleIncomingCall);
+// // // //     socket.on('call-accepted', handleCallAccepted);
+// // // //     socket.on('call-rejected', handleCallRejected);
+
+// // // //     return () => {
+// // // //       socket.off('incoming-call', handleIncomingCall);
+// // // //       socket.off('call-accepted', handleCallAccepted);
+// // // //       socket.off('call-rejected', handleCallRejected);
+// // // //     };
+// // // //   }, []);
+
+// // // //   // Handle incoming private messages
+// // // //   const handleIncomingMessage = useCallback(
+// // // //     msg => {
+// // // //       if (!msg.id) return;
+// // // //       const { from, to, message, type } = msg;
+// // // //       const otherUser = from === myUsername ? to : from;
+
+// // // //       // If user was deleted, remove them so chat reappears
+// // // //       setDeletedUsers(prev => {
+// // // //         if (!prev.includes(otherUser)) return prev;
+// // // //         const updated = prev.filter(u => u !== otherUser);
+// // // //         AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+// // // //         return updated;
+// // // //       });
+
+// // // //       showNotification({
+// // // //         name: otherUser,
+// // // //         message: message || 'New message 💬',
+// // // //         avatar: msg.avatar || 'https://i.pravatar.cc/150?img=5',
+// // // //       });
+
+// // // //       // Save messages
+// // // //       setMessages(prev => {
+// // // //         if (prev.some(m => m.id === msg.id)) return prev;
+// // // //         const updated = [...prev, msg];
+// // // //         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+// // // //         return updated;
+// // // //       });
+
+// // // //       // Update chat list
+// // // //       setChatList(prev => {
+// // // //         const index = prev.findIndex(c => c.adduser === otherUser);
+// // // //         let updated;
+// // // //         if (index !== -1) {
+// // // //           updated = [...prev];
+// // // //           updated[index] = {
+// // // //             ...updated[index],
+// // // //             lastMessage: type === 'image' ? '📷 Photo' : message,
+// // // //             unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1
+// // // //           };
+// // // //           const [moved] = updated.splice(index, 1);
+// // // //           updated.unshift(moved);
+// // // //         } else {
+// // // //           updated = [
+// // // //             { adduser: otherUser, lastMessage: type === 'image' ? '📷 Photo' : message, unreadCount: from === myUsername ? 0 : 1 },
+// // // //             ...prev
+// // // //           ];
+// // // //         }
+// // // //         AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // // //         return updated;
+// // // //       });
+// // // //     },
+// // // //     [myUsername]
+// // // //   );
+
+// // // //   useEffect(() => {
+// // // //     if (!myUsername) return;
+// // // //     socket.on('privateMessage', handleIncomingMessage);
+// // // //     return () => socket.off('privateMessage', handleIncomingMessage);
+// // // //   }, [myUsername, handleIncomingMessage]);
+
+// // // //   // Group messages
+// // // //   useEffect(() => {
+// // // //     const handleGroupMessage = msg => {
+// // // //       const groupId = msg.groupId || 'default';
+// // // //       setGroupMessages(prev => {
+// // // //         const prevMsgs = prev[groupId] || [];
+// // // //         return { ...prev, [groupId]: [...prevMsgs, msg] };
+// // // //       });
+// // // //     };
+// // // //     socket.on('groupmessage', handleGroupMessage);
+// // // //     return () => socket.off('groupmessage', handleGroupMessage);
+// // // //   }, []);
+
+// // // //   // Send private message
+// // // //   const sendMessage = (to, message, type = 'text') => {
+// // // //     const payload = {
+// // // //       id: uuidv4(),
+// // // //       from: myUsername,
+// // // //       to,
+// // // //       message,
+// // // //       type,
+// // // //       timestamp: new Date().toISOString(),
+// // // //       seen: false
+// // // //     };
+// // // //     socket.emit('sendMessage', payload);
+// // // //     handleIncomingMessage(payload);
+// // // //   };
+
+// // // //   // Send group message
+// // // //   const sendGroupMessage = (groupId, username, text, type = 'text') => {
+// // // //     const payload = { groupId, username, message: text, type, timestamp: new Date().toISOString() };
+// // // //     socket.emit('groupMessage', payload);
+// // // //     setGroupMessages(prev => {
+// // // //       const prevMsgs = prev[groupId] || [];
+// // // //       return { ...prev, [groupId]: [...prevMsgs, payload] };
+// // // //     });
+// // // //   };
+
+// // // //   const joinGroup = groupId => socket.emit('joinGroup', { groupId, username: myUsername });
+// // // //   const leaveGroup = groupId => {
+// // // //     socket.emit('leaveGroup', { groupId, username: myUsername });
+// // // //     setGroupMessages(prev => ({ ...prev, [groupId]: [] }));
+// // // //   };
+
+// // // //   const markChatAsRead = async otherUser => {
+// // // //     setChatList(prev => {
+// // // //       const updated = prev.map(item => item.adduser === otherUser ? { ...item, unreadCount: 0 } : item);
+// // // //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // // //       return updated;
+// // // //     });
+// // // //   };
+
+// // // //   // Delete chat
+// // // //   const addToDeletedUsers = async (user) => {
+// // // //     setDeletedUsers(prev => {
+// // // //       if (prev.includes(user)) return prev;
+// // // //       const updated = [...prev, user];
+// // // //       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+// // // //       return updated;
+// // // //     });
+// // // //   };
+
+// // // //   // Logout / clear
+// // // //   const clearAll = async () => {
+// // // //     setMyUsername('');
+// // // //     setMessages([]);
+// // // //     setChatList([]);
+// // // //     setTypingUser(null);
+// // // //     setOnlineUsers([]);
+// // // //     setDeletedUsers([]);
+// // // //     setIsPremium(false);
+// // // //     await AsyncStorage.clear();
+// // // //   };
+
+// // // //   // Premium
+// // // //   const updatePremium = async (status, expiryDate) => {
+// // // //     setIsPremium(status);
+// // // //     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
+// // // //     if (status && expiryDate) {
+// // // //       await AsyncStorage.setItem('premiumExpiry', expiryDate);
+// // // //       setPremiumExpiry(expiryDate);
+// // // //     } else {
+// // // //       await AsyncStorage.removeItem('premiumExpiry');
+// // // //       setPremiumExpiry(null);
+// // // //     }
+// // // //   };
+
+// // // //   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
+
+// // // //   return (
+// // // //     <ChatContext.Provider value={{
+// // // //       socket,
+// // // //       myUsername,
+// // // //       messages,
+// // // //       visibleChats,
+// // // //       typingUser,
+// // // //       onlineUsers,
+// // // //       deletedUsers,
+// // // //       sendMessage,
+// // // //       markChatAsRead,
+// // // //       addToDeletedUsers,
+// // // //       setMyUsername,
+// // // //       clearAll,
+// // // //       isPremium,
+// // // //       setIncomingUser,
+// // // //       setIncomingCall,
+// // // //       updatePremium,
+// // // //       incomingUser,
+// // // //       incomingCall,
+// // // //       acceptedCall,
+// // // //       premiumExpiry,
+// // // //       groupMessages,
+// // // //       joinGroup,
+// // // //       sendGroupMessage,
+// // // //       logied, setlogied,
+// // // //       leaveGroup
+// // // //     }}>
+// // // //       {children}
+// // // //     </ChatContext.Provider>
+// // // //   );
+// // // // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // // import React, { createContext, useState, useEffect, useCallback } from 'react';
+// // // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // // import { AppState } from 'react-native';
+// // // import socket from './socket'; // ✅ Socket.IO client instance
+
+// // // export const ChatContext = createContext();
+
+// // // export const ChatProvider = ({ children }) => {
+// // //   const [myUsername, setMyUsername] = useState('');
+// // //   const [messages, setMessages] = useState([]);
+// // //   const [chatList, setChatList] = useState([]);
+// // //   const [typingUser, setTypingUser] = useState(null);
+// // //   const [onlineUsers, setOnlineUsers] = useState([]);
+// // //   const [deletedUsers, setDeletedUsers] = useState([]);
+// // //   const [isPremium, setIsPremium] = useState(false);
+// // //   const [premiumExpiry, setPremiumExpiry] = useState(null);
+// // //   const [incomingCall, setIncomingCall] = useState(false);
+// // //   const [acceptedCall, setAcceptedCall] = useState(false);
+// // //   const [incomingUser, setIncomingUser] = useState('');
+// // //   const [groupMessages, setGroupMessages] = useState({}); // ✅ groupId: [messages]
+
+// // //   // ✅ UUID generator
+// // //   const uuidv4 = () =>
+// // //     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+// // //       const r = Math.random() * 16 | 0;
+// // //       const v = c === 'x' ? r : (r & 0x3 | 0x8);
+// // //       return v.toString(16);
+// // //     });
+
+// // //   // ✅ Connect socket + restore username
+// // //   useEffect(() => {
+// // //     const init = async () => {
+// // //       if (!socket.connected) socket.connect();
+// // //       const name = await AsyncStorage.getItem('username');
+// // //       if (name) setMyUsername(name);
+// // //     };
+// // //     init();
+// // //   }, []);
+
+// // //   // ✅ On username available: register + load AsyncStorage
+// // //   useEffect(() => {
+// // //     if (!myUsername) return;
+
+// // //     if (!socket.connected) socket.connect();
+// // //     socket.emit('setUsername', myUsername);
+
+// // //     const loadLocal = async () => {
+// // //       const [savedList, savedMsgs, savedDeleted] = await Promise.all([
+// // //         AsyncStorage.getItem(`chatlist_${myUsername}`),
+// // //         AsyncStorage.getItem(`messages_${myUsername}`),
+// // //         AsyncStorage.getItem(`deleted_${myUsername}`)
+// // //       ]);
+// // //       if (savedList) setChatList(JSON.parse(savedList));
+// // //       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
+// // //       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
+// // //     };
+// // //     loadLocal();
+// // //   }, [myUsername]);
+
+// // //   // ✅ Handle AppState
+// // //   useEffect(() => {
+// // //     const handleState = state => {
+// // //       if (state === 'active') {
+// // //         if (!socket.connected) socket.connect();
+// // //         if (myUsername) socket.emit('setUsername', myUsername);
+// // //       }
+// // //     };
+// // //     const sub = AppState.addEventListener('change', handleState);
+// // //     return () => sub.remove();
+// // //   }, [myUsername]);
+
+// // //   // ✅ Typing indicator
+// // //   useEffect(() => {
+// // //     socket.on('typing', ({ from }) => {
+// // //       setTypingUser(from);
+// // //       setTimeout(() => setTypingUser(null), 2000);
+// // //     });
+// // //     return () => socket.off('typing');
+// // //   }, []);
+
+// // //   // ✅ Online/offline status
+// // //   useEffect(() => {
+// // //     socket.on('userStatus', ({ username, online }) => {
+// // //       setOnlineUsers(prev => {
+// // //         const filtered = prev.filter(u => u !== username);
+// // //         return online ? [...filtered, username] : filtered;
+// // //       });
+// // //     });
+// // //     return () => socket.off('userStatus');
+// // //   }, []);
+
+// // //   // ✅ Incoming call events
+// // //   useEffect(() => {
+// // //     const handleIncomingCall = ({ from }) => {
+// // //       setIncomingUser(from);
+// // //       setIncomingCall(true);
+// // //     };
+// // //     const handleCallAccepted = ({ from }) => setAcceptedCall(true);
+// // //     const handleCallRejected = ({ from }) => setIncomingCall(false);
+
+// // //     socket.on('incoming-call', handleIncomingCall);
+// // //     socket.on('call-accepted', handleCallAccepted);
+// // //     socket.on('call-rejected', handleCallRejected);
+
+// // //     return () => {
+// // //       socket.off('incoming-call', handleIncomingCall);
+// // //       socket.off('call-accepted', handleCallAccepted);
+// // //       socket.off('call-rejected', handleCallRejected);
+// // //     };
+// // //   }, []);
+
+// // //   // ✅ Handle incoming private messages
+// // //   const handleIncomingMessage = useCallback(
+// // //     msg => {
+// // //       if (!msg.id) return;
+// // //       const { from, to, message, type } = msg;
+// // //       const otherUser = from === myUsername ? to : from;
+
+// // //       if (deletedUsers.includes(otherUser)) return;
+
+// // //       // Save messages
+// // //       setMessages(prev => {
+// // //         if (prev.some(m => m.id === msg.id)) return prev;
+// // //         const updated = [...prev, msg];
+// // //         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+// // //         return updated;
+// // //       });
+
+// // //       // Update chat list
+// // //       setChatList(prev => {
+// // //         const index = prev.findIndex(c => c.adduser === otherUser);
+// // //         let updated;
+// // //         if (index !== -1) {
+// // //           updated = [...prev];
+// // //           updated[index] = {
+// // //             ...updated[index],
+// // //             lastMessage: type === 'image' ? '📷 Photo' : message,
+// // //             unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1
+// // //           };
+// // //           const [moved] = updated.splice(index, 1);
+// // //           updated.unshift(moved);
+// // //         } else {
+// // //           updated = [
+// // //             { adduser: otherUser, lastMessage: type === 'image' ? '📷 Photo' : message, unreadCount: from === myUsername ? 0 : 1 },
+// // //             ...prev
+// // //           ];
+// // //         }
+// // //         AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // //         return updated;
+// // //       });
+// // //     },
+// // //     [myUsername, deletedUsers]
+// // //   );
+
+// // //   useEffect(() => {
+// // //     if (!myUsername) return;
+// // //     socket.on('privateMessage', handleIncomingMessage);
+// // //     return () => socket.off('privateMessage', handleIncomingMessage);
+// // //   }, [myUsername, handleIncomingMessage]);
+
+// // //   // ✅ Listen for group messages
+// // //   useEffect(() => {
+// // //     const handleGroupMessage = msg => {
+// // //       const groupId = msg.groupId || 'default';
+// // //       setGroupMessages(prev => {
+// // //         const prevMsgs = prev[groupId] || [];
+// // //         return { ...prev, [groupId]: [...prevMsgs, msg] };
+// // //       });
+// // //     };
+// // //     socket.on('groupmessage', handleGroupMessage);
+// // //     return () => socket.off('groupmessage', handleGroupMessage);
+// // //   }, []);
+
+// // //   // ✅ Send private message
+// // //   const sendMessage = (to, message, type = 'text') => {
+// // //     const payload = {
+// // //       id: uuidv4(),
+// // //       from: myUsername,
+// // //       to,
+// // //       message,
+// // //       type,
+// // //       timestamp: new Date().toISOString(),
+// // //       seen: false
+// // //     };
+// // //     socket.emit('sendMessage', payload);
+// // //     handleIncomingMessage(payload);
+// // //   };
+
+// // //   // ✅ Send group message
+// // //   const sendGroupMessage = (groupId, username, text, type = 'text') => {
+// // //     const payload = { groupId, username, message: text, type, timestamp: new Date().toISOString() };
+// // //     socket.emit('groupMessage', payload);
+// // //     setGroupMessages(prev => {
+// // //       const prevMsgs = prev[groupId] || [];
+// // //       return { ...prev, [groupId]: [...prevMsgs, payload] };
+// // //     });
+// // //   };
+
+// // //   // ✅ Join/Leave group
+// // //   const joinGroup = groupId => socket.emit('joinGroup', { groupId, username: myUsername });
+// // //   const leaveGroup = groupId => {
+// // //     socket.emit('leaveGroup', { groupId, username: myUsername });
+// // //     setGroupMessages(prev => ({ ...prev, [groupId]: [] }));
+// // //   };
+
+// // //   // ✅ Mark chat as read
+// // //   const markChatAsRead = async otherUser => {
+// // //     setChatList(prev => {
+// // //       const updated = prev.map(item => item.adduser === otherUser ? { ...item, unreadCount: 0 } : item);
+// // //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// // //       return updated;
+// // //     });
+// // //   };
+
+// // //   // ✅ Delete chat
+// // //   const addToDeletedUsers = async user => {
+// // //     setDeletedUsers(prev => {
+// // //       const updated = prev.includes(user) ? prev : [...prev, user];
+// // //       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+// // //       return updated;
+// // //     });
+// // //   };
+
+// // //   // ✅ Logout
+// // //   const clearAll = async () => {
+// // //     setMyUsername('');
+// // //     setMessages([]);
+// // //     setChatList([]);
+// // //     setTypingUser(null);
+// // //     setOnlineUsers([]);
+// // //     setDeletedUsers([]);
+// // //     setIsPremium(false);
+// // //     await AsyncStorage.clear();
+// // //   };
+
+// // //   // ✅ Premium update
+// // //   const updatePremium = async (status, expiryDate) => {
+// // //     setIsPremium(status);
+// // //     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
+// // //     if (status && expiryDate) {
+// // //       await AsyncStorage.setItem('premiumExpiry', expiryDate);
+// // //       setPremiumExpiry(expiryDate);
+// // //     } else {
+// // //       await AsyncStorage.removeItem('premiumExpiry');
+// // //       setPremiumExpiry(null);
+// // //     }
+// // //   };
+
+// // //   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
+
+// // //   return (
+// // //     <ChatContext.Provider value={{
+// // //       socket,
+// // //       myUsername,
+// // //       messages,
+// // //       visibleChats,
+// // //       typingUser,
+// // //       onlineUsers,
+// // //       deletedUsers,
+// // //       sendMessage,
+// // //       markChatAsRead,
+// // //       addToDeletedUsers,
+// // //       setMyUsername,
+// // //       clearAll,
+// // //       isPremium,
+// // //       setIncomingUser,
+// // //       setIncomingCall,
+// // //       updatePremium,
+// // //       incomingUser,
+// // //       incomingCall,
+// // //       acceptedCall,
+// // //       premiumExpiry,
+// // //       groupMessages,
+// // //       joinGroup,
+// // //       sendGroupMessage,
+// // //       leaveGroup
+// // //     }}>
+// // //       {children}
+// // //     </ChatContext.Provider>
+// // //   );
+// // // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // import React, { createContext, useState, useEffect, useCallback } from 'react';
+// // import AsyncStorage from '@react-native-async-storage/async-storage';
+// // import { AppState } from 'react-native';
+// // import socket from './socket'; // ✅ Socket.IO client instance
+
+// // export const ChatContext = createContext();
+
+// // export const ChatProvider = ({ children }) => {
+// //   const [myUsername, setMyUsername] = useState('');
+// //   const [messages, setMessages] = useState([]);
+// //   const [chatList, setChatList] = useState([]);
+// //   const [typingUser, setTypingUser] = useState(null);
+// //   const [onlineUsers, setOnlineUsers] = useState([]);
+// //   const [deletedUsers, setDeletedUsers] = useState([]);
+// //   const [isPremium, setIsPremium] = useState(false);
+// //   const [premiumExpiry, setPremiumExpiry] = useState(null);
+// //   const [incomingCall, setIncomingCall] = useState(false);
+// //   const [acceptedCall, setAcceptedCall] = useState(false);
+// //   const [incomingUser, setIncomingUser] = useState('');
+// //   const [groupMessages, setGroupMessages] = useState({}); // ✅ groupId: [messages]
+
+// //   // ✅ UUID generator
+// //   const uuidv4 = () =>
+// //     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+// //       const r = Math.random() * 16 | 0;
+// //       const v = c === 'x' ? r : (r & 0x3 | 0x8);
+// //       return v.toString(16);
+// //     });
+
+// //   // ✅ Connect socket + restore username
+// //   useEffect(() => {
+// //     const init = async () => {
+// //       if (!socket.connected) socket.connect();
+// //       const name = await AsyncStorage.getItem('username');
+// //       if (name) setMyUsername(name);
+// //     };
+// //     init();
+// //   }, []);
+
+// //   // ✅ On username available: register + load AsyncStorage
+// //   useEffect(() => {
+// //     if (!myUsername) return;
+
+// //     if (!socket.connected) socket.connect();
+// //     socket.emit('setUsername', myUsername);
+
+// //     const loadLocal = async () => {
+// //       const [savedList, savedMsgs, savedDeleted] = await Promise.all([
+// //         AsyncStorage.getItem(`chatlist_${myUsername}`),
+// //         AsyncStorage.getItem(`messages_${myUsername}`),
+// //         AsyncStorage.getItem(`deleted_${myUsername}`)
+// //       ]);
+// //       if (savedList) setChatList(JSON.parse(savedList));
+// //       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
+// //       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
+// //     };
+// //     loadLocal();
+// //   }, [myUsername]);
+
+// //   // ✅ Handle AppState
+// //   useEffect(() => {
+// //     const handleState = state => {
+// //       if (state === 'active') {
+// //         if (!socket.connected) socket.connect();
+// //         if (myUsername) socket.emit('setUsername', myUsername);
+// //       }
+// //     };
+// //     const sub = AppState.addEventListener('change', handleState);
+// //     return () => sub.remove();
+// //   }, [myUsername]);
+
+// //   // ✅ Typing indicator
+// //   useEffect(() => {
+// //     socket.on('typing', ({ from }) => {
+// //       setTypingUser(from);
+// //       setTimeout(() => setTypingUser(null), 2000);
+// //     });
+// //     return () => socket.off('typing');
+// //   }, []);
+
+// //   // ✅ Online/offline status
+// //   useEffect(() => {
+// //     socket.on('userStatus', ({ username, online }) => {
+// //       setOnlineUsers(prev => {
+// //         const filtered = prev.filter(u => u !== username);
+// //         return online ? [...filtered, username] : filtered;
+// //       });
+// //     });
+// //     return () => socket.off('userStatus');
+// //   }, []);
+
+// //   // ✅ Incoming call events
+// //   useEffect(() => {
+// //     const handleIncomingCall = ({ from }) => {
+// //       setIncomingUser(from);
+// //       setIncomingCall(true);
+// //     };
+// //     const handleCallAccepted = ({ from }) => setAcceptedCall(true);
+// //     const handleCallRejected = ({ from }) => setIncomingCall(false);
+
+// //     socket.on('incoming-call', handleIncomingCall);
+// //     socket.on('call-accepted', handleCallAccepted);
+// //     socket.on('call-rejected', handleCallRejected);
+
+// //     return () => {
+// //       socket.off('incoming-call', handleIncomingCall);
+// //       socket.off('call-accepted', handleCallAccepted);
+// //       socket.off('call-rejected', handleCallRejected);
+// //     };
+// //   }, []);
+
+// //   // ✅ Handle incoming private messages
+// //   const handleIncomingMessage = useCallback(
+// //     msg => {
+// //       if (!msg.id) return;
+// //       const { from, to, message, type } = msg;
+// //       const otherUser = from === myUsername ? to : from;
+
+// //       if (deletedUsers.includes(otherUser)) return;
+
+// //       // Save messages
+// //       setMessages(prev => {
+// //         if (prev.some(m => m.id === msg.id)) return prev;
+// //         const updated = [...prev, msg];
+// //         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
+// //         return updated;
+// //       });
+
+// //       // Update chat list
+// //       setChatList(prev => {
+// //         const index = prev.findIndex(c => c.adduser === otherUser);
+// //         let updated;
+// //         if (index !== -1) {
+// //           updated = [...prev];
+// //           updated[index] = {
+// //             ...updated[index],
+// //             lastMessage: type === 'image' ? '📷 Photo' : message,
+// //             unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1
+// //           };
+// //           const [moved] = updated.splice(index, 1);
+// //           updated.unshift(moved);
+// //         } else {
+// //           updated = [
+// //             { adduser: otherUser, lastMessage: type === 'image' ? '📷 Photo' : message, unreadCount: from === myUsername ? 0 : 1 },
+// //             ...prev
+// //           ];
+// //         }
+// //         AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// //         return updated;
+// //       });
+// //     },
+// //     [myUsername, deletedUsers]
+// //   );
+
+// //   useEffect(() => {
+// //     if (!myUsername) return;
+// //     socket.on('privateMessage', handleIncomingMessage);
+// //     return () => socket.off('privateMessage', handleIncomingMessage);
+// //   }, [myUsername, handleIncomingMessage]);
+
+// //   // ✅ Listen for group messages
+// //   useEffect(() => {
+// //     const handleGroupMessage = msg => {
+// //       const groupId = msg.groupId || 'default';
+// //       setGroupMessages(prev => {
+// //         const prevMsgs = prev[groupId] || [];
+// //         return { ...prev, [groupId]: [...prevMsgs, msg] };
+// //       });
+// //     };
+// //     socket.on('groupmessage', handleGroupMessage);
+// //     return () => socket.off('groupmessage', handleGroupMessage);
+// //   }, []);
+
+// //   // ✅ Send private message
+// //   const sendMessage = (to, message, type = 'text') => {
+// //     const payload = {
+// //       id: uuidv4(),
+// //       from: myUsername,
+// //       to,
+// //       message,
+// //       type,
+// //       timestamp: new Date().toISOString(),
+// //       seen: false
+// //     };
+// //     socket.emit('sendMessage', payload);
+// //     handleIncomingMessage(payload);
+// //   };
+
+// //   // ✅ Send group message
+// //   const sendGroupMessage = (groupId, username, text, type = 'text') => {
+// //     const payload = { groupId, username, message: text, type, timestamp: new Date().toISOString() };
+// //     socket.emit('groupMessage', payload);
+// //     setGroupMessages(prev => {
+// //       const prevMsgs = prev[groupId] || [];
+// //       return { ...prev, [groupId]: [...prevMsgs, payload] };
+// //     });
+// //   };
+
+// //   // ✅ Join/Leave group
+// //   const joinGroup = groupId => socket.emit('joinGroup', { groupId, username: myUsername });
+// //   const leaveGroup = groupId => {
+// //     socket.emit('leaveGroup', { groupId, username: myUsername });
+// //     setGroupMessages(prev => ({ ...prev, [groupId]: [] }));
+// //   };
+
+// //   // ✅ Mark chat as read
+// //   const markChatAsRead = async otherUser => {
+// //     setChatList(prev => {
+// //       const updated = prev.map(item => item.adduser === otherUser ? { ...item, unreadCount: 0 } : item);
+// //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+// //       return updated;
+// //     });
+// //   };
+
+// //   // ✅ Delete chat
+// //   const addToDeletedUsers = async user => {
+// //     setDeletedUsers(prev => {
+// //       const updated = prev.includes(user) ? prev : [...prev, user];
+// //       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+// //       return updated;
+// //     });
+// //   };
+
+// //   // ✅ Logout
+// //   const clearAll = async () => {
+// //     setMyUsername('');
+// //     setMessages([]);
+// //     setChatList([]);
+// //     setTypingUser(null);
+// //     setOnlineUsers([]);
+// //     setDeletedUsers([]);
+// //     setIsPremium(false);
+// //     await AsyncStorage.clear();
+// //   };
+
+// //   // ✅ Premium update
+// //   const updatePremium = async (status, expiryDate) => {
+// //     setIsPremium(status);
+// //     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
+// //     if (status && expiryDate) {
+// //       await AsyncStorage.setItem('premiumExpiry', expiryDate);
+// //       setPremiumExpiry(expiryDate);
+// //     } else {
+// //       await AsyncStorage.removeItem('premiumExpiry');
+// //       setPremiumExpiry(null);
+// //     }
+// //   };
+
+// //   const visibleChats = chatList.filter(c => !deletedUsers.includes(c.adduser));
+
+// //   return (
+// //     <ChatContext.Provider value={{
+// //       socket,
+// //       myUsername,
+// //       messages,
+// //       visibleChats,
+// //       typingUser,
+// //       onlineUsers,
+// //       deletedUsers,
+// //       sendMessage,
+// //       markChatAsRead,
+// //       addToDeletedUsers,
+// //       setMyUsername,
+// //       clearAll,
+// //       isPremium,
+// //       setIncomingUser,
+// //       setIncomingCall,
+// //       updatePremium,
+// //       incomingUser,
+// //       incomingCall,
+// //       acceptedCall,
+// //       premiumExpiry,
+// //       groupMessages,
+// //       joinGroup,
+// //       sendGroupMessage,
+// //       leaveGroup
+// //     }}>
+// //       {children}
+// //     </ChatContext.Provider>
+// //   );
+// // };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { createContext, useState, useEffect, useCallback } from 'react';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { AppState } from 'react-native';
 // import socket from './socket'; // ✅ Socket.IO client instance
+// import Notification from './notification/Notification';
 
 // export const ChatContext = createContext();
 
@@ -18,31 +1245,39 @@
 //   const [onlineUsers, setOnlineUsers] = useState([]);
 //   const [deletedUsers, setDeletedUsers] = useState([]);
 //   const [isPremium, setIsPremium] = useState(false);
-//   const [PremiumExpiry, setPremiumExpiry] = useState();
+//   const [premiumExpiry, setPremiumExpiry] = useState(null);
+//   const [login, setlogin] = useState(false)
 //   const [incomingCall, setIncomingCall] = useState(false);
-//   const [accpedted, setexxpetcall] = useState(false);
-//   const [incomingUser, setIncomingUser] = useState("");
+//   const [activechatrom, setactivechatrom] = useState(true)
+//   const [acceptedCall, setAcceptedCall] = useState(false);
+//   const [incomingUser, setIncomingUser] = useState('');
+//   const [groupMessages, setGroupMessages] = useState({}); // ✅ groupId: [messages]
 
-//   // ✅ UUID
+//   // ✅ UUID generator
 //   const uuidv4 = () =>
 //     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
 //       const r = Math.random() * 16 | 0;
 //       const v = c === 'x' ? r : (r & 0x3 | 0x8);
-//       return v.toString(16);
+//       return v.toString(16); a
 //     });
 
-//   // ✅ First time: Connect + Get username
+//   // ✅ Connect socket + restore username
 //   useEffect(() => {
 //     const init = async () => {
 //       if (!socket.connected) socket.connect();
 //       const name = await AsyncStorage.getItem('username');
-//       if (name) setMyUsername(name);
+
+//       if (name) {
+//         setMyUsername(name);
+//         setlogin(true)
+//       }
 //     };
 //     init();
 //   }, []);
 
-//   // ✅ On username available: Register & Load local storage
+//   // ✅ On username available: register + load AsyncStorage
 //   useEffect(() => {
+//     console.log("hiiscetconenct")
 //     if (!myUsername) return;
 
 //     if (!socket.connected) socket.connect();
@@ -58,24 +1293,23 @@
 //       if (savedMsgs) setMessages(JSON.parse(savedMsgs));
 //       if (savedDeleted) setDeletedUsers(JSON.parse(savedDeleted));
 //     };
+//     console.log("hii222")
 //     loadLocal();
 //   }, [myUsername]);
 
-//   // ✅ Handle app state
+//   // ✅ Handle AppState
 //   useEffect(() => {
-//     const handleState = (state) => {
+//     const handleState = state => {
 //       if (state === 'active') {
 //         if (!socket.connected) socket.connect();
-//         if (myUsername) {
-//           socket.emit('setUsername', myUsername);
-//         }
+//         if (myUsername) socket.emit('setUsername', myUsername);
 //       }
 //     };
 //     const sub = AppState.addEventListener('change', handleState);
 //     return () => sub.remove();
 //   }, [myUsername]);
 
-//   // ✅ Typing event
+//   // ✅ Typing indicator
 //   useEffect(() => {
 //     socket.on('typing', ({ from }) => {
 //       setTypingUser(from);
@@ -84,57 +1318,7 @@
 //     return () => socket.off('typing');
 //   }, []);
 
-
-
-
-
-//   useEffect(() => {
-//     const handleIncomingCall = ({ from }) => {
-//       console.log("📞 Incoming call from:", from);
-//       setIncomingUser(from);
-//       setIncomingCall(prev => !prev);
-//       console.log(incomingCall)
-//     };
-
-//     const handleCallAccepted = ({ from }) => {
-//       console.log("✅ Call accepted by:", from);
-
-//       setexxpetcall(true)
-//     };
-
-//     const handleCallRejected = ({ from }) => {
-//       console.log("❌ Call rejected by:", from);
-//       setIncomingCall(false);
-//     };
-
-
-
-//     socket.on("incoming-call", handleIncomingCall);
-//     socket.on("call-accepted", handleCallAccepted);
-//     socket.on("call-rejected", handleCallRejected);
-
-//     // Cleanup
-//     return () => {
-//       socket.off("incoming-call", handleIncomingCall);
-//       socket.off("call-accepted", handleCallAccepted);
-//       socket.off("call-rejected", handleCallRejected);
-//     };
-//   }, []);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//   // ✅ Online/offline
+//   // ✅ Online/offline status
 //   useEffect(() => {
 //     socket.on('userStatus', ({ username, online }) => {
 //       setOnlineUsers(prev => {
@@ -145,97 +1329,143 @@
 //     return () => socket.off('userStatus');
 //   }, []);
 
-//   // ✅ Handle incoming message
-//   const handleIncomingMessage = useCallback((msg) => {
-//     if (!msg.id) return;
-
-//     const { from, to, message, type } = msg;
-//     const otherUser = from === myUsername ? to : from;
-
-//     if (deletedUsers.includes(otherUser)) return;
-
-//     // 👉 Save in messages
-//     setMessages(prev => {
-//       if (prev.some(m => m.id === msg.id)) return prev;
-//       const updated = [...prev, msg];
-//       AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
-//       return updated;
-//     });
-//     const joinGroup = (groupId) => {
-//       socket.emit("joinGroup", { groupId, username: myUsername });
+//   // ✅ Incoming call events
+//   useEffect(() => {
+//     const handleIncomingCall = ({ from }) => {
+//       setIncomingUser(from);
+//       setIncomingCall(true);
 //     };
+//     const handleCallAccepted = ({ from }) => setAcceptedCall(true);
+//     const handleCallRejected = ({ from }) => setIncomingCall(false);
 
-//     // 👉 Update chatlist
-//     setChatList(prev => {
-//       const index = prev.findIndex(c => c.adduser === otherUser);
-//       let updated;
-//       if (index !== -1) {
-//         updated = [...prev];
-//         updated[index] = {
-//           ...updated[index],
-//           lastMessage: type === "image" ? "📷 Photo" : message,  // <<<<<< show preview
-//           unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1,
-//         };
-//         const [moved] = updated.splice(index, 1);
-//         updated.unshift(moved);
-//       } else {
-//         updated = [
-//           { adduser: otherUser, lastMessage: type === "image" ? "📷 Photo" : message, unreadCount: from === myUsername ? 0 : 1 },
-//           ...prev,
-//         ];
-//       }
-//       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
-//       return updated;
-//     });
-//   }, [myUsername, deletedUsers]);
+//     socket.on('incoming-call', handleIncomingCall);
+//     socket.on('call-accepted', handleCallAccepted);
+//     socket.on('call-rejected', handleCallRejected);
 
-//   // ✅ Listen
-//   useEffect(() => {
-//     if (!myUsername) return;
-//     socket.on('privateMessage', handleIncomingMessage);
-//     return () => socket.off('privateMessage', handleIncomingMessage);
-//   }, [myUsername, handleIncomingMessage]);
+//     return () => {
+//       socket.off('incoming-call', handleIncomingCall);
+//       socket.off('call-accepted', handleCallAccepted);
+//       socket.off('call-rejected', handleCallRejected);
+//     };
+//   }, []);
 
-//   // ✅ Seen event
-//   useEffect(() => {
-//     socket.on('messageSeen', ({ ids }) => {
+//   // ✅ Handle incoming private messages
+//   const handleIncomingMessage = useCallback(
+//     msg => {
+//       if (!msg.id) return;
+//       const { from, to, message, type } = msg;
+//       const otherUser = from === myUsername ? to : from;
+
+//       // ✅ Agar user deleted hai, remove from deletedUsers
+//       setDeletedUsers(prev => {
+//         if (prev.includes(otherUser)) {
+//           const updated = prev.filter(u => u !== otherUser);
+//           AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+//           return updated;
+//         }
+//         return prev;
+//       });
+
+//       // Save messages
 //       setMessages(prev => {
-//         const updated = prev.map(m => ids.includes(m.id) ? { ...m, seen: true } : m);
+//         if (prev.some(m => m.id === msg.id)) return prev;
+//         const updated = [...prev, msg];
 //         AsyncStorage.setItem(`messages_${myUsername}`, JSON.stringify(updated));
 //         return updated;
 //       });
-//     });
-//     return () => socket.off('messageSeen');
-//   }, [myUsername]);
 
-//   // ✅ Send message
-//   const sendMessage = (to, message, type = "text") => {
+//       // Update chat list
+//       setChatList(prev => {
+//         const index = prev.findIndex(c => c.adduser === otherUser);
+//         let updated;
+//         if (index !== -1) {
+//           updated = [...prev];
+//           updated[index] = {
+//             ...updated[index],
+//             lastMessage: type === 'image' ? '📷 Photo' : message,
+//             unreadCount: from === myUsername ? 0 : (updated[index].unreadCount || 0) + 1
+//           };
+//           const [moved] = updated.splice(index, 1);
+//           updated.unshift(moved);
+//         } else {
+//           updated = [
+//             { adduser: otherUser, lastMessage: type === 'image' ? '📷 Photo' : message, unreadCount: from === myUsername ? 0 : 1 },
+//             ...prev
+//           ];
+//         }
+//         AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
+//         return updated;
+//       });
+//     },
+//     [myUsername]
+//   );
+
+
+//   useEffect(() => {
+//     if (!myUsername) return;
+//     socket.on('privateMessage', handleIncomingMessage);
+
+//     return () => socket.off('privateMessage', handleIncomingMessage);
+
+
+//   }, [myUsername, handleIncomingMessage]);
+
+//   // ✅ Listen for group messages
+//   useEffect(() => {
+//     const handleGroupMessage = msg => {
+//       const groupId = msg.groupId || 'default';
+//       setGroupMessages(prev => {
+//         const prevMsgs = prev[groupId] || [];
+//         return { ...prev, [groupId]: [...prevMsgs, msg] };
+//       });
+//     };
+//     socket.on('groupmessage', handleGroupMessage);
+//     return () => socket.off('groupmessage', handleGroupMessage);
+//   }, []);
+
+//   // ✅ Send private message
+//   const sendMessage = (to, message, type = 'text') => {
 //     const payload = {
 //       id: uuidv4(),
 //       from: myUsername,
 //       to,
 //       message,
-//       type,        // <<<<<< added
+//       type,
 //       timestamp: new Date().toISOString(),
-//       seen: false,
+//       seen: false
 //     };
 //     socket.emit('sendMessage', payload);
-//     handleIncomingMessage(payload); // <<<<<< add local instantly
+//     handleIncomingMessage(payload);
 //   };
 
-//   // ✅ Mark as read
-//   const markChatAsRead = async (otherUser) => {
+//   // ✅ Send group message
+//   const sendGroupMessage = (groupId, username, text, type = 'text') => {
+//     const payload = { groupId, username, message: text, type, timestamp: new Date().toISOString() };
+//     socket.emit('groupMessage', payload);
+//     setGroupMessages(prev => {
+//       const prevMsgs = prev[groupId] || [];
+//       return { ...prev, [groupId]: [...prevMsgs, payload] };
+//     });
+//   };
+
+//   // ✅ Join/Leave group
+//   const joinGroup = groupId => socket.emit('joinGroup', { groupId, username: myUsername });
+//   const leaveGroup = groupId => {
+//     socket.emit('leaveGroup', { groupId, username: myUsername });
+//     setGroupMessages(prev => ({ ...prev, [groupId]: [] }));
+//   };
+
+//   // ✅ Mark chat as read
+//   const markChatAsRead = async otherUser => {
 //     setChatList(prev => {
-//       const updated = prev.map(item =>
-//         item.adduser === otherUser ? { ...item, unreadCount: 0 } : item
-//       );
+//       const updated = prev.map(item => item.adduser === otherUser ? { ...item, unreadCount: 0 } : item);
 //       AsyncStorage.setItem(`chatlist_${myUsername}`, JSON.stringify(updated));
 //       return updated;
 //     });
 //   };
 
 //   // ✅ Delete chat
-//   const addToDeletedUsers = async (user) => {
+//   const addToDeletedUsers = async user => {
 //     setDeletedUsers(prev => {
 //       const updated = prev.includes(user) ? prev : [...prev, user];
 //       AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
@@ -252,17 +1482,18 @@
 //     setOnlineUsers([]);
 //     setDeletedUsers([]);
 //     setIsPremium(false);
-//     await AsyncStorage.removeItem('isPremium');
+//     await AsyncStorage.clear();
 //   };
 
+//   // ✅ Premium update
 //   const updatePremium = async (status, expiryDate) => {
 //     setIsPremium(status);
 //     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
 //     if (status && expiryDate) {
-//       await AsyncStorage.setItem('prfemiumExpiry', expiryDate);
+//       await AsyncStorage.setItem('premiumExpiry', expiryDate);
 //       setPremiumExpiry(expiryDate);
 //     } else {
-//       await AsyncStorage.removeItem('prfemiumExpiry');
+//       await AsyncStorage.removeItem('premiumExpiry');
 //       setPremiumExpiry(null);
 //     }
 //   };
@@ -278,20 +1509,25 @@
 //       typingUser,
 //       onlineUsers,
 //       deletedUsers,
-//       sendMessage,       // <<<<<< supports image now
+//       sendMessage,
 //       markChatAsRead,
 //       addToDeletedUsers,
 //       setMyUsername,
 //       clearAll,
 //       isPremium,
+//       activechatrom, setactivechatrom,
 //       setIncomingUser,
 //       setIncomingCall,
 //       updatePremium,
 //       incomingUser,
 //       incomingCall,
-//       accpedted,
-//       PremiumExpiry,
-//       joinGroup
+//       acceptedCall,
+//       premiumExpiry,
+//       groupMessages,
+//       joinGroup,
+//       sendGroupMessage,
+//       login, setlogin,
+//       leaveGroup
 //     }}>
 //       {children}
 //     </ChatContext.Provider>
@@ -312,10 +1548,15 @@
 
 
 
+
+
+
+
+
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
-import socket from './socket'; // ✅ Socket.IO client instance
+import socket from './socket'; // Socket.IO client instance
 
 export const ChatContext = createContext();
 
@@ -328,12 +1569,14 @@ export const ChatProvider = ({ children }) => {
   const [deletedUsers, setDeletedUsers] = useState([]);
   const [isPremium, setIsPremium] = useState(false);
   const [premiumExpiry, setPremiumExpiry] = useState(null);
+  const [login, setlogin] = useState(false);
   const [incomingCall, setIncomingCall] = useState(false);
+  const [activechatrom, setactivechatrom] = useState(true);
   const [acceptedCall, setAcceptedCall] = useState(false);
   const [incomingUser, setIncomingUser] = useState('');
-  const [groupMessages, setGroupMessages] = useState({}); // ✅ groupId: [messages]
+  const [groupMessages, setGroupMessages] = useState({}); // groupId: [messages]
 
-  // ✅ UUID generator
+  // UUID generator
   const uuidv4 = () =>
     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
       const r = Math.random() * 16 | 0;
@@ -341,17 +1584,20 @@ export const ChatProvider = ({ children }) => {
       return v.toString(16);
     });
 
-  // ✅ Connect socket + restore username
+  // Connect socket + restore username
   useEffect(() => {
     const init = async () => {
       if (!socket.connected) socket.connect();
       const name = await AsyncStorage.getItem('username');
-      if (name) setMyUsername(name);
+      if (name) {
+        setMyUsername(name);
+        setlogin(true);
+      }
     };
     init();
   }, []);
 
-  // ✅ On username available: register + load AsyncStorage
+  // On username available: register + load AsyncStorage
   useEffect(() => {
     if (!myUsername) return;
 
@@ -371,7 +1617,7 @@ export const ChatProvider = ({ children }) => {
     loadLocal();
   }, [myUsername]);
 
-  // ✅ Handle AppState
+  // Handle AppState
   useEffect(() => {
     const handleState = state => {
       if (state === 'active') {
@@ -383,7 +1629,7 @@ export const ChatProvider = ({ children }) => {
     return () => sub.remove();
   }, [myUsername]);
 
-  // ✅ Typing indicator
+  // Typing indicator
   useEffect(() => {
     socket.on('typing', ({ from }) => {
       setTypingUser(from);
@@ -392,7 +1638,7 @@ export const ChatProvider = ({ children }) => {
     return () => socket.off('typing');
   }, []);
 
-  // ✅ Online/offline status
+  // Online/offline status
   useEffect(() => {
     socket.on('userStatus', ({ username, online }) => {
       setOnlineUsers(prev => {
@@ -403,7 +1649,7 @@ export const ChatProvider = ({ children }) => {
     return () => socket.off('userStatus');
   }, []);
 
-  // ✅ Incoming call events
+  // Incoming call events
   useEffect(() => {
     const handleIncomingCall = ({ from }) => {
       setIncomingUser(from);
@@ -423,14 +1669,22 @@ export const ChatProvider = ({ children }) => {
     };
   }, []);
 
-  // ✅ Handle incoming private messages
+  // Handle incoming private messages
   const handleIncomingMessage = useCallback(
     msg => {
       if (!msg.id) return;
       const { from, to, message, type } = msg;
       const otherUser = from === myUsername ? to : from;
 
-      if (deletedUsers.includes(otherUser)) return;
+      // Remove from deletedUsers if exists
+      setDeletedUsers(prev => {
+        if (prev.includes(otherUser)) {
+          const updated = prev.filter(u => u !== otherUser);
+          AsyncStorage.setItem(`deleted_${myUsername}`, JSON.stringify(updated));
+          return updated;
+        }
+        return prev;
+      });
 
       // Save messages
       setMessages(prev => {
@@ -463,7 +1717,7 @@ export const ChatProvider = ({ children }) => {
         return updated;
       });
     },
-    [myUsername, deletedUsers]
+    [myUsername]
   );
 
   useEffect(() => {
@@ -472,7 +1726,7 @@ export const ChatProvider = ({ children }) => {
     return () => socket.off('privateMessage', handleIncomingMessage);
   }, [myUsername, handleIncomingMessage]);
 
-  // ✅ Listen for group messages
+  // Group messages
   useEffect(() => {
     const handleGroupMessage = msg => {
       const groupId = msg.groupId || 'default';
@@ -485,7 +1739,7 @@ export const ChatProvider = ({ children }) => {
     return () => socket.off('groupmessage', handleGroupMessage);
   }, []);
 
-  // ✅ Send private message
+  // Send private message
   const sendMessage = (to, message, type = 'text') => {
     const payload = {
       id: uuidv4(),
@@ -500,7 +1754,7 @@ export const ChatProvider = ({ children }) => {
     handleIncomingMessage(payload);
   };
 
-  // ✅ Send group message
+  // Send group message
   const sendGroupMessage = (groupId, username, text, type = 'text') => {
     const payload = { groupId, username, message: text, type, timestamp: new Date().toISOString() };
     socket.emit('groupMessage', payload);
@@ -510,14 +1764,14 @@ export const ChatProvider = ({ children }) => {
     });
   };
 
-  // ✅ Join/Leave group
+  // Join/Leave group
   const joinGroup = groupId => socket.emit('joinGroup', { groupId, username: myUsername });
   const leaveGroup = groupId => {
     socket.emit('leaveGroup', { groupId, username: myUsername });
     setGroupMessages(prev => ({ ...prev, [groupId]: [] }));
   };
 
-  // ✅ Mark chat as read
+  // Mark chat as read
   const markChatAsRead = async otherUser => {
     setChatList(prev => {
       const updated = prev.map(item => item.adduser === otherUser ? { ...item, unreadCount: 0 } : item);
@@ -526,7 +1780,7 @@ export const ChatProvider = ({ children }) => {
     });
   };
 
-  // ✅ Delete chat
+  // Delete chat
   const addToDeletedUsers = async user => {
     setDeletedUsers(prev => {
       const updated = prev.includes(user) ? prev : [...prev, user];
@@ -535,7 +1789,7 @@ export const ChatProvider = ({ children }) => {
     });
   };
 
-  // ✅ Logout
+  // Logout
   const clearAll = async () => {
     setMyUsername('');
     setMessages([]);
@@ -547,7 +1801,7 @@ export const ChatProvider = ({ children }) => {
     await AsyncStorage.clear();
   };
 
-  // ✅ Premium update
+  // Premium
   const updatePremium = async (status, expiryDate) => {
     setIsPremium(status);
     await AsyncStorage.setItem('isPremium', status ? 'true' : 'false');
@@ -577,6 +1831,7 @@ export const ChatProvider = ({ children }) => {
       setMyUsername,
       clearAll,
       isPremium,
+      activechatrom, setactivechatrom,
       setIncomingUser,
       setIncomingCall,
       updatePremium,
@@ -587,6 +1842,7 @@ export const ChatProvider = ({ children }) => {
       groupMessages,
       joinGroup,
       sendGroupMessage,
+      login, setlogin,
       leaveGroup
     }}>
       {children}

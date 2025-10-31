@@ -1,83 +1,19 @@
+import React from "react";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useColorScheme } from "react-native";
+import Icon from "react-native-vector-icons/Ionicons";
 
-
-
-
-
-// import React from 'react';
-// import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-// import Icon from 'react-native-vector-icons/Ionicons';
-
-// import Home from '../screen/tab';
-// import ChatListNew from '../screen/newcahtlist';
-// import Login from '../screen/loging';
-// import PaymentScreen from '../component/payment';
-// import IncomingCall from '../component/incomming';
-// import RingtoneScreen from '../component/ring';
-
-// const Tab = createBottomTabNavigator();
-
-// export default function BottomTabNavigator() {
-//     return (
-//         <Tab.Navigator
-//             initialRouteName="chatlist"   // 👈 pehle chatlist khulega
-//             screenOptions={({ route }) => ({
-//                 tabBarIcon: ({ focused, color, size }) => {
-//                     let iconName;
-//                     if (route.name === 'chatlist') {
-//                         iconName = focused ? 'chatbubble' : 'chatbubble-outline';
-//                     } else if (route.name === 'Profile') {
-//                         iconName = focused ? 'person' : 'person-outline';
-//                     } else if (route.name === 'Status') {
-//                         // Better status icon
-//                         iconName = focused ? 'ellipse' : 'ellipse-outline';
-//                     }
-
-//                     return <Icon name={iconName} size={size} color={color} />;
-//                 }
-//                 ,
-//                 tabBarActiveTintColor: 'tomato',
-//                 tabBarInactiveTintColor: 'gray',
-//                 headerShown: false,
-//             })}
-//         >
-//             <Tab.Screen name="chatlist" component={ChatListNew} />
-//             <Tab.Screen name="Status" component={Login} />
-//             <Tab.Screen name="Profile" component={PaymentScreen} />
-//         </Tab.Navigator>
-//     );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import React from 'react';
-import { View, Text } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon from 'react-native-vector-icons/Ionicons';
-import ChatListNew from '../screen/newcahtlist';
-import Login from '../screen/loging';
-import PaymentScreen from '../component/payment';
+import ChatListNew from "../screen/newcahtlist";
+import PaymentScreen from "../component/payment";
+import Notification from "../component/payment";
+import SearchBar from "../sub-componet/searchbar";
 
 const Tab = createBottomTabNavigator();
 
 export default function BottomTabNavigator() {
+    const scheme = useColorScheme();
+    const isDark = scheme === "dark";
+
     return (
         <Tab.Navigator
             initialRouteName="chatlist"
@@ -85,35 +21,55 @@ export default function BottomTabNavigator() {
                 headerShown: false,
                 tabBarShowLabel: true,
                 tabBarStyle: {
-                    backgroundColor: '#075E54', // WhatsApp green
+                    backgroundColor: isDark ? "#0F172A" : "#075E54",
                     borderTopWidth: 0,
                     height: 60,
                     paddingBottom: 5,
+                    elevation: 8,
+                    shadowColor: "#000",
+                    shadowOpacity: 0.3,
+                    shadowOffset: { width: 0, height: -2 },
+                    shadowRadius: 4,
                 },
                 tabBarLabelStyle: {
                     fontSize: 12,
-                    fontWeight: '600',
-                    color: '#fff',
+                    fontWeight: "600",
+                    marginBottom: 4,
                 },
-                tabBarActiveTintColor: '#fff',
-                tabBarInactiveTintColor: '#D1D5DB',
+                tabBarActiveTintColor: isDark ? "#22C55E" : "#fff",
+                tabBarInactiveTintColor: isDark ? "#94A3B8" : "#D1D5DB",
                 tabBarIcon: ({ focused, color, size }) => {
                     let iconName;
-                    let iconColor = focused ? '#fff' : '#D1D5DB';
-                    if (route.name === 'chatlist') {
-                        iconName = focused ? 'chatbubble' : 'chatbubble-outline';
-                    } else if (route.name === 'Status') {
-                        iconName = focused ? 'ellipse' : 'ellipse-outline';
-                    } else if (route.name === 'Profile') {
-                        iconName = focused ? 'person' : 'person-outline';
+
+                    if (route.name === "chatlist") {
+                        iconName = focused ? "chatbubble" : "chatbubble-outline";
+                    } else if (route.name === "Status") {
+                        iconName = focused ? "ellipse" : "ellipse-outline";
+                    } else if (route.name === "Profile") {
+                        iconName = focused ? "person" : "person-outline";
                     }
-                    return <Icon name={iconName} size={24} color={iconColor} />;
+
+                    return <Icon name={iconName} size={24} color={color} />;
                 },
             })}
         >
-            <Tab.Screen name="chatlist" component={ChatListNew} options={{ tabBarLabel: 'Chats' }} />
-            <Tab.Screen name="Status" component={Login} options={{ tabBarLabel: 'Status' }} />
-            <Tab.Screen name="Profile" component={PaymentScreen} options={{ tabBarLabel: 'Profile' }} />
+            {/* Chats */}
+            <Tab.Screen
+                name="chatlist"
+                component={ChatListNew}
+                options={{
+                    tabBarLabel: "Chats",
+                }}
+            />
+
+            {/* Profile */}
+            <Tab.Screen
+                name="Profile"
+                component={SearchBar}
+                options={{
+                    tabBarLabel: "Profile",
+                }}
+            />
         </Tab.Navigator>
     );
 }

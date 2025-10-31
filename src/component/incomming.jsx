@@ -470,6 +470,8 @@ import React, { useContext, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Modal, Platform } from "react-native";
 import { ChatContext } from "../component/contexapi";
 import Sound from "react-native-sound";
+import { useNavigation } from "@react-navigation/native";
+
 
 export default function IncomingCall() {
     const { incomingCall, setIncomingCall, incomingUser, myUsername, socket } = useContext(ChatContext);
@@ -477,6 +479,8 @@ export default function IncomingCall() {
 
 
     // In useEffect cleanup, call with true
+
+    const navigation = useNavigation();
     useEffect(() => {
         if (incomingCall) {
             const fileName = Platform.OS === "android" ? "ringtone.mp3" : "ringtone.mp3";
@@ -511,9 +515,14 @@ export default function IncomingCall() {
     };
 
     const acceptCall = () => {
-        console.log("✅ Call accepted from", incomingCall?.from);
-        stopRingtone();
-        setIncomingCall(null);
+        try {
+            console.log("✅ Call accepted from", incomingCall?.from);
+            stopRingtone();
+            setIncomingCall(null);
+            navigation.navigate('videoroom', { name: 'Jane' })
+        } catch (error) {
+            console.log(error)
+        }
 
         // Example: navigate to video call screen
         // navigation.navigate("VideoCall", { withUser: incomingCall.from });

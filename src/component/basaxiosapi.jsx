@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ✅ Axios instance banao
 const api = axios.create({
-  baseURL: 'http://10.64.71.92:4000', // yahan apna base URL daal
+  baseURL: 'http://10.72.50.92:4000', // yahan apna base URL daal
 
   // baseURL: 'https://chat-app-server-render-v-1.onrender.com', // yahan apna base URL daal
   timeout: 5000,
