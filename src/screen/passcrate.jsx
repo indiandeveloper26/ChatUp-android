@@ -1,392 +1,149 @@
-// // import React, { useState } from 'react';
-// // import { View, TextInput, Button, Text, StyleSheet, Alert } from 'react-native';
-// // import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// // export default function passcrate({ navigation }) {
-// //   const [password, setPassword] = useState('');
-// //   const [confirmPassword, setConfirmPassword] = useState('');
-// //   const [error, setError] = useState('');
-
-// //   const handleSavePassword = async () => {
-// //     if (password.length < 4) {
-// //       setError('Password must be at least 4 characters');
-// //       return;
-// //     }
-
-// //     if (password !== confirmPassword) {
-// //       setError('Passwords do not match');
-// //       return;
-// //     }
-
-// //     try {
-// //       await AsyncStorage.setItem('userpassword', password);
-// //       Alert.alert('Success', 'Password saved successfully');
-// //       navigation.replace('ChatList'); // jaise tumhara verify screen hai
-// //     } catch (err) {
-// //       console.error(err);
-// //       setError('Failed to save password');
-// //     }
-// //   };
-
-// //   return (
-// //     <View style={styles.container}>
-// //       <Text style={styles.label}>Create Password:</Text>
-// //       <TextInput
-// //         style={styles.input}
-// //         secureTextEntry
-// //         value={password}
-// //         onChangeText={setPassword}
-// //         placeholder="Enter new password"
-// //       />
-
-// //       <Text style={styles.label}>Confirm Password:</Text>
-// //       <TextInput
-// //         style={styles.input}
-// //         secureTextEntry
-// //         value={confirmPassword}
-// //         onChangeText={setConfirmPassword}
-// //         placeholder="Re-enter password"
-// //       />
-
-// //       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
-
-// //       <Button title="Save Password" onPress={handleSavePassword} />
-// //     </View>
-// //   );
-// // }
-
-// // const styles = StyleSheet.create({
-// //   container: {
-// //     flex: 1,
-// //     justifyContent: 'center',
-// //     padding: 20,
-// //   },
-// //   label: {
-// //     marginBottom: 6,
-// //     fontWeight: 'bold',
-// //   },
-// //   input: {
-// //     borderWidth: 1,
-// //     borderColor: '#aaa',
-// //     borderRadius: 8,
-// //     padding: 12,
-// //     marginBottom: 16,
-// //   },
-// //   error: {
-// //     color: 'red',
-// //     marginBottom: 12,
-// //   },
-// // });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useState } from 'react';
-// import {
-//   View,
-//   TextInput,
-//   Text,
-//   TouchableOpacity,
-//   StyleSheet,
-//   Alert,
-//   useColorScheme,
-//   Platform,
-// } from 'react-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// export default function Passcrate({ navigation }) {
-//   const [password, setPassword] = useState('');
-//   const [confirmPassword, setConfirmPassword] = useState('');
-//   const [error, setError] = useState('');
-
-//   const scheme = useColorScheme();
-//   const isDark = scheme === 'dark';
-
-//   const styles = StyleSheet.create({
-//     container: {
-//       flex: 1,
-//       justifyContent: 'center',
-//       padding: 24,
-//       backgroundColor: isDark ? '#121212' : '#f9f9f9',
-//     },
-//     label: {
-//       marginBottom: 8,
-//       fontSize: 16,
-//       fontWeight: '600',
-//       color: isDark ? '#ffffff' : '#333333',
-//     },
-//     input: {
-//       backgroundColor: isDark ? '#1e1e1e' : '#ffffff',
-//       color: isDark ? '#ffffff' : '#000000',
-//       borderRadius: 10,
-//       paddingHorizontal: 16,
-//       paddingVertical: Platform.OS === 'ios' ? 14 : 12,
-//       marginBottom: 16,
-//       borderWidth: 1.5,
-//       borderColor: isDark ? '#333333' : '#cccccc',
-//     },
-//     error: {
-//       color: '#ff6b6b',
-//       marginBottom: 12,
-//       fontSize: 13,
-//     },
-//     button: {
-//       backgroundColor: isDark ? '#bb86fc' : '#6200ee',
-//       paddingVertical: 16,
-//       borderRadius: 12,
-//       alignItems: 'center',
-//       marginTop: 10,
-//     },
-//     buttonText: {
-//       color: '#ffffff',
-//       fontSize: 16,
-//       fontWeight: '600',
-//     },
-//   });
-
-//   const handleSavePassword = async () => {
-//     if (password.length < 4) {
-//       setError('Password must be at least 4 characters');
-//       return;
-//     }
-
-//     if (password !== confirmPassword) {
-//       setError('Passwords do not match');
-//       return;
-//     }
-
-//     try {
-//       await AsyncStorage.setItem('userpassword', password);
-//       Alert.alert('✅ Success', 'Password saved successfully');
-//       navigation.replace('ChatList');
-//     } catch (err) {
-//       console.error(err);
-//       setError('Failed to save password');
-//     }
-//   };
-
-//   return (
-//     <View style={styles.container}>
-//       <Text style={styles.label}>Create Password:</Text>
-//       <TextInput
-//         style={styles.input}
-//         secureTextEntry
-//         value={password}
-//         onChangeText={setPassword}
-//         placeholder="Enter new password"
-//         placeholderTextColor={isDark ? '#aaa' : '#666'}
-//       />
-
-//       <Text style={styles.label}>Confirm Password:</Text>
-//       <TextInput
-//         style={styles.input}
-//         secureTextEntry
-//         value={confirmPassword}
-//         onChangeText={setConfirmPassword}
-//         placeholder="Re-enter password"
-//         placeholderTextColor={isDark ? '#aaa' : '#666'}
-//       />
-
-//       {error.length > 0 && <Text style={styles.error}>{error}</Text>}
-
-//       <TouchableOpacity style={styles.button} onPress={handleSavePassword}>
-//         <Text style={styles.buttonText}>Save Password</Text>
-//       </TouchableOpacity>
-//     </View>
-//   );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
-  TextInput,
   Text,
+  TextInput,
   TouchableOpacity,
   StyleSheet,
   Alert,
-  useColorScheme,
-  Platform,
   KeyboardAvoidingView,
-  ScrollView,
-} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+  Platform,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import LinearGradient from "react-native-linear-gradient";
+import Icon from "react-native-vector-icons/Ionicons";
 
-export default function Passcrate({ navigation }) {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+export default function CreatePasswordScreen({ navigation }) {
+  const [password, setPassword] = useState("");
+  const [verifyPassword, setVerifyPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showVerify, setShowVerify] = useState(false);
 
-  const isDark = useColorScheme() === 'dark';
-
-  const styles = StyleSheet.create({
-    container: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      padding: 24,
-      backgroundColor: '#000', // Pure black background
-    },
-    title: {
-      fontSize: 30,
-      fontWeight: 'bold',
-      color: '#fff',
-      marginBottom: 32,
-      alignSelf: 'center',
-    },
-    label: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: '#fff',
-      marginBottom: 8,
-    },
-    inputWrapper: {
-      backgroundColor: 'rgba(255,255,255,0.1)',
-      borderRadius: 12,
-      borderWidth: 1.5,
-      borderColor: 'rgba(255,255,255,0.3)',
-      marginBottom: 16,
-    },
-    input: {
-      color: '#fff',
-      paddingHorizontal: 16,
-      paddingVertical: Platform.OS === 'ios' ? 16 : 12,
-    },
-    error: {
-      color: '#ff6b6b',
-      marginBottom: 12,
-      fontSize: 13,
-    },
-    button: {
-      backgroundColor: 'rgba(255,255,255,0.1)',
-      borderWidth: 1.2,
-      borderColor: '#fff',
-      paddingVertical: 16,
-      borderRadius: 12,
-      alignItems: 'center',
-      marginTop: 12,
-    },
-    buttonText: {
-      color: '#fff',
-      fontSize: 16,
-      fontWeight: '700',
-    },
-  });
-
-  const handleSavePassword = async () => {
-    if (password.length < 4) {
-      setError('Password must be at least 4 characters');
+  const savePassword = async () => {
+    if (!password || !verifyPassword) {
+      Alert.alert("Error", "Please fill both fields");
       return;
     }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
+    if (password !== verifyPassword) {
+      Alert.alert("Error", "Passwords do not match");
       return;
     }
-
-    try {
-      await AsyncStorage.setItem('userpassword', password);
-      Alert.alert('✅ Success', 'Password saved successfully');
-      navigation.replace('ChatList');
-    } catch (err) {
-      console.error(err);
-      setError('Failed to save password');
-    }
+    await AsyncStorage.setItem("userPassword", password);
+    Alert.alert("Success", "Password created successfully");
+    navigation.replace("EnterPassword"); // next screen
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <LinearGradient
+      colors={["#1F1C2C", "#928DAB"]}
+      style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>Create Password 🔐</Text>
+      <KeyboardAvoidingView
+        style={styles.innerContainer}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <Text style={styles.title}>Create Password</Text>
 
-        <Text style={styles.label}>New Password</Text>
-        <View style={styles.inputWrapper}>
+        {/* Password Input */}
+        <View style={styles.inputContainer}>
           <TextInput
+            placeholder="Enter password"
+            placeholderTextColor="#AAA"
+            secureTextEntry={!showPassword}
             style={styles.input}
-            secureTextEntry
-            placeholder="Enter new password"
-            placeholderTextColor="#aaa"
             value={password}
             onChangeText={setPassword}
           />
+          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+            <Icon
+              name={showPassword ? "eye-off" : "eye"}
+              size={22}
+              color="#888"
+            />
+          </TouchableOpacity>
         </View>
 
-        <Text style={styles.label}>Confirm Password</Text>
-        <View style={styles.inputWrapper}>
+        {/* Verify Password Input */}
+        <View style={styles.inputContainer}>
           <TextInput
+            placeholder="Verify password"
+            placeholderTextColor="#AAA"
+            secureTextEntry={!showVerify}
             style={styles.input}
-            secureTextEntry
-            placeholder="Re-enter password"
-            placeholderTextColor="#aaa"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
+            value={verifyPassword}
+            onChangeText={setVerifyPassword}
           />
+          <TouchableOpacity onPress={() => setShowVerify(!showVerify)}>
+            <Icon
+              name={showVerify ? "eye-off" : "eye"}
+              size={22}
+              color="#888"
+            />
+          </TouchableOpacity>
         </View>
 
-        {error.length > 0 && <Text style={styles.error}>{error}</Text>}
-
-        <TouchableOpacity style={styles.button} onPress={handleSavePassword}>
-          <Text style={styles.buttonText}>Save Password</Text>
+        {/* Submit Button */}
+        <TouchableOpacity style={styles.button} onPress={savePassword}>
+          <LinearGradient
+            colors={["#FF6B6B", "#FFD93D"]}
+            style={styles.gradientButton}
+          >
+            <Text style={styles.buttonText}>Create Password</Text>
+          </LinearGradient>
         </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </LinearGradient>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  innerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 25,
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+    marginBottom: 40,
+  },
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2C2C38",
+    paddingHorizontal: 15,
+    borderRadius: 20,
+    marginBottom: 20,
+    height: 55,
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 5 },
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  input: {
+    flex: 1,
+    color: "#fff",
+    fontSize: 16,
+  },
+  button: {
+    marginTop: 20,
+    borderRadius: 30,
+    overflow: "hidden",
+  },
+  gradientButton: {
+    paddingVertical: 15,
+    alignItems: "center",
+    borderRadius: 30,
+  },
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 18,
+  },
+});

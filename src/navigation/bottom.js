@@ -7,6 +7,18 @@ import ChatListNew from "../screen/newcahtlist";
 import PaymentScreen from "../component/payment";
 import Notification from "../component/payment";
 import SearchBar from "../sub-componet/searchbar";
+import EnterPasswordScreen from "../screen/passcrate";
+import CreatePasswordScreen from "../screen/passwordscrren";
+import VerifyPasswordScreen from "../screen/passwordscrren";
+import verfypass from "../screen/verfypass";
+import TestPaymentScreen from "../component/payment";
+import payment from "../component/payment";
+import profile from "../component/profile";
+import ProfileScreen from "../component/profile";
+import AdsScreen from "../component/ads";
+import DummyAdsScreen from "../component/ads";
+import AnimatedAdsScreen from "../component/ads";
+import PopupAd from "../component/ads";
 
 const Tab = createBottomTabNavigator();
 
@@ -61,15 +73,31 @@ export default function BottomTabNavigator() {
                     tabBarLabel: "Chats",
                 }}
             />
+            <Tab.Screen
+                name="pass"
+                component={CreatePasswordScreen}
+                options={{
+                    tabBarLabel: "cratepasss",
+                }}
+            />
+            <Tab.Screen
+                name="verfy"
+                component={PopupAd}
+                options={{
+                    tabBarLabel: "verifycratepasss",
+                }}
+            />
 
             {/* Profile */}
             <Tab.Screen
                 name="Profile"
-                component={SearchBar}
+                component={ProfileScreen}
                 options={{
                     tabBarLabel: "Profile",
                 }}
             />
         </Tab.Navigator>
+
+
     );
 }

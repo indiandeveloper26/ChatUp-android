@@ -327,6 +327,7 @@ const Login = () => {
         username: lowerUsername,
         password,
       });
+      console.log(data)
 
       if (data.token) await AsyncStorage.setItem("tokenn", data.token);
       if (data.user?.username) {
@@ -451,7 +452,7 @@ const Login = () => {
           {/* Signup Button */}
           <TouchableOpacity
             style={[styles.button, styles.signupButton]}
-            onPress={() => navigation.navigate("Sin")}
+            onPress={() => navigation.navigate("Sing")}
           >
             <Text style={[styles.buttonText, { color: "#0F172A" }]}>
               Create Account

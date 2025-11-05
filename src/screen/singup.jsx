@@ -61,6 +61,7 @@ const Sing = () => {
         username: lowerUsername,
         password,
       });
+      console.log('carating user', data)
 
       if (data.token) await AsyncStorage.setItem("tokenn", data.token);
       if (data.user?.username) {

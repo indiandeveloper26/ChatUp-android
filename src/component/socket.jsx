@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
 
 // const socket = io('https://chat-app-server-render-v-1.onrender.com/',
-const socket = io('http://10.72.50.92:4000',
+const socket = io('http://10.13.188.92:4000',
 
   {
     transports: ['websocket'],

@@ -1557,6 +1557,7 @@ import React, { createContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 import socket from './socket'; // Socket.IO client instance
+import api from './basaxiosapi';
 
 export const ChatContext = createContext();
 
@@ -1572,6 +1573,7 @@ export const ChatProvider = ({ children }) => {
   const [login, setlogin] = useState(false);
   const [incomingCall, setIncomingCall] = useState(false);
   const [activechatrom, setactivechatrom] = useState(true);
+  const [userdata, setuserdata] = useState()
   const [acceptedCall, setAcceptedCall] = useState(false);
   const [incomingUser, setIncomingUser] = useState('');
   const [groupMessages, setGroupMessages] = useState({}); // groupId: [messages]
@@ -1618,16 +1620,58 @@ export const ChatProvider = ({ children }) => {
   }, [myUsername]);
 
   // Handle AppState
+
+
   useEffect(() => {
-    const handleState = state => {
-      if (state === 'active') {
-        if (!socket.connected) socket.connect();
-        if (myUsername) socket.emit('setUsername', myUsername);
+    const fetchUserData = async () => {
+      console.log('📡 API call started');
+      try {
+        const asyncename = await AsyncStorage.getItem('username');
+        console.log('Async username:', asyncename);
+
+        if (!asyncename) {
+          console.log('⚠️ No username found in AsyncStorage');
+          return;
+        }
+
+        // 🔹 Fetch user from backend
+        const res = await api.post("/userdata", { myUsername: asyncename });
+        const user = res.data.dta;
+        console.log('User premium status:', user.isPremium);
+
+        // 🔹 Update state + local storage
+        if (user.isPremium || user.premium) {
+          setIsPremium(true);
+          await AsyncStorage.setItem("user_premium", "true");
+
+          if (user.premiumExpiry) {
+            setPremiumExpiry(user.premiumExpiry);
+            await AsyncStorage.setItem("premiumExpiry", user.premiumExpiry);
+          }
+        } else {
+          setIsPremium(false);
+          setPremiumExpiry(null);
+          await AsyncStorage.setItem("user_premium", "false");
+          await AsyncStorage.removeItem("premiumExpiry");
+        }
+
+        // 🔹 Save full user object
+        setuserdata(user);
+        setMyUsername(asyncename);
+        await AsyncStorage.setItem("userdata", JSON.stringify(user));
+
+        console.log('✅ User data saved and state updated:', user);
+      } catch (err) {
+        console.log('❌ Error fetching user:', err.message);
       }
     };
-    const sub = AppState.addEventListener('change', handleState);
-    return () => sub.remove();
-  }, [myUsername]);
+
+    fetchUserData();
+  }, []);
+
+
+
+
 
   // Typing indicator
   useEffect(() => {
