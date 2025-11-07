@@ -520,7 +520,7 @@ export default function IncomingCall() {
             socket.emit("accept-call", { from: myUsername, to: incomingUser });
             stopRingtone();
             setIncomingCall(null);
-            navigation.navigate('videoroom', { name: 'Jane' })
+            navigation.navigate('videoroom', { userId: incomingUser })
         } catch (error) {
             console.log(error)
         }

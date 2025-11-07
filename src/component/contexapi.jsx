@@ -1767,6 +1767,8 @@ export const ChatProvider = ({ children }) => {
     [myUsername]
   );
 
+
+
   useEffect(() => {
     if (!myUsername) return;
     socket.on('privateMessage', handleIncomingMessage);

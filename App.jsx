@@ -664,6 +664,8 @@ import videoroom from "./src/component/videoroom.jsx";
 import PopupAd from "./src/component/ads.jsx";
 import apypatner from "./src/component/apypatner.jsx";
 import paypatner from "./src/component/apypatner.jsx";
+import VideoCall from "./src/component/videoroom.jsx";
+import AudioCall from "./src/screen/audiocall.jsx";
 
 const Stack = createNativeStackNavigator();
 
@@ -751,8 +753,9 @@ function MainApp({ children }) {
               <Stack.Screen name="Payment" component={PaymentScreen} />
               <Stack.Screen name="Partner" component={Partner} />
               <Stack.Screen name="Passcrate" component={Passcrate} />
+              <Stack.Screen name="AudioCall" component={AudioCall} />
               <Stack.Screen name="ChatBot" component={GeminiChatScreen} />
-              <Stack.Screen name="videoroom" component={videoroom} />
+              <Stack.Screen name="videoroom" component={VideoCall} />
               <Stack.Screen name="paypatner" component={paypatner} />
               <Stack.Screen name="Call" component={NewCall} />
               <Stack.Screen name="IncomingCall" component={IncomingCall} />
