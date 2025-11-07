@@ -517,6 +517,7 @@ export default function IncomingCall() {
     const acceptCall = () => {
         try {
             console.log("✅ Call accepted from", incomingCall?.from);
+            socket.emit("accept-call", { from: myUsername, to: incomingUser });
             stopRingtone();
             setIncomingCall(null);
             navigation.navigate('videoroom', { name: 'Jane' })
@@ -530,7 +531,8 @@ export default function IncomingCall() {
 
     const rejectCall = () => {
         console.log("❌ Call rejected by", myUsername);
-        socket.emit("reject-call", { from: myUsername, to: incomingCall?.from });
+        console.log(JSON.stringify(incomingUser))
+        socket.emit("reject-call", { from: myUsername, to: incomingUser });
         stopRingtone();
         setIncomingCall(null);
     };

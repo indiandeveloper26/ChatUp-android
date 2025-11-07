@@ -34,7 +34,7 @@ const Sing = () => {
   const [loading, setLoading] = useState(false);
 
   const navigation = useNavigation();
-  const { setMyUsername, updatePremium, setlogied } = useContext(ChatContext);
+  const { setMyUsername, updatePremium, setlogin } = useContext(ChatContext);
 
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
@@ -79,8 +79,7 @@ const Sing = () => {
       }
 
       Alert.alert("✅ Signup successful! You got 2 days premium!");
-      navigation.reset({ index: 0, routes: [{ name: "ChatList" }] });
-      setlogied(true)
+      setlogin(true)
 
     } catch (error) {
       console.log(error);

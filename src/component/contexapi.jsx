@@ -1696,6 +1696,7 @@ export const ChatProvider = ({ children }) => {
   // Incoming call events
   useEffect(() => {
     const handleIncomingCall = ({ from }) => {
+      console.log('incomig call', from)
       setIncomingUser(from);
       setIncomingCall(true);
     };
@@ -1721,6 +1722,8 @@ export const ChatProvider = ({ children }) => {
       const otherUser = from === myUsername ? to : from;
 
       // Remove from deletedUsers if exists
+
+      console.log('messimg bhi ', msg)
       setDeletedUsers(prev => {
         if (prev.includes(otherUser)) {
           const updated = prev.filter(u => u !== otherUser);
@@ -1886,7 +1889,8 @@ export const ChatProvider = ({ children }) => {
       groupMessages,
       joinGroup,
       sendGroupMessage,
-      login, setlogin,
+      login,
+      setlogin,
       leaveGroup
     }}>
       {children}
