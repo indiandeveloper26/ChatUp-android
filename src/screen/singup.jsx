@@ -79,7 +79,9 @@ const Sing = () => {
       }
 
       Alert.alert("✅ Signup successful! You got 2 days premium!");
-      setlogin(true)
+
+      navigation.navigate('createpassword')
+
 
     } catch (error) {
       console.log(error);

@@ -33,12 +33,14 @@ export default function WhatsAppLayout() {
     const inputRef = useRef(null);
     const debounceTimeout = useRef(null);
 
-    const { setlogin } = useContext(ChatContext);
+    const { setlogin, clearAll } = useContext(ChatContext);
 
     // 🔓 Logout function
     const logout = async () => {
-        await AsyncStorage.clear();
-        setlogin(false);
+        navigation.navigate('Home')
+        await clearAll();
+
+
     };
 
     // 🔍 Search users API

@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const api = axios.create({
   // baseURL: 'https://calculator-chatapp-server-v-2.onrender.com', // yahan apna base URL daal
 
-  baseURL: 'http://10.174.17.92:4000', // yahan apna base URL daal
+  baseURL: 'http://192.168.31.144:4000', // yahan apna base URL daal
   timeout: 5000,
 });
 

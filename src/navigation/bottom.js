@@ -18,7 +18,8 @@ import ProfileScreen from "../component/profile";
 import AdsScreen from "../component/ads";
 import DummyAdsScreen from "../component/ads";
 import AnimatedAdsScreen from "../component/ads";
-import PopupAd from "../component/ads";
+import StackNavigator from "./stack";
+// import PopupAd from "../component/ads";
 
 const Tab = createBottomTabNavigator();
 
@@ -73,20 +74,23 @@ export default function BottomTabNavigator() {
                     tabBarLabel: "Chats",
                 }}
             />
+
+
+            {/* 
             <Tab.Screen
                 name="pass"
                 component={CreatePasswordScreen}
                 options={{
                     tabBarLabel: "cratepasss",
                 }}
-            />
-            <Tab.Screen
+            /> */}
+            {/* <Tab.Screen
                 name="verfy"
                 component={PopupAd}
                 options={{
                     tabBarLabel: "verifycratepasss",
                 }}
-            />
+            /> */}
 
             {/* Profile */}
             <Tab.Screen

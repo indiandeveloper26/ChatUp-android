@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 
-const socket = io('http://10.174.17.92:4000',
+const socket = io('http://192.168.31.144:4000',
   // const socket = io('https://calculator-chatapp-server-v-2.onrender.com/',
 
   {

@@ -1,4 +1,5 @@
 
+
 import React, { useContext, useState, useEffect, useRef } from "react";
 import {
   View,
@@ -11,12 +12,18 @@ import {
   Platform,
   StyleSheet,
   Modal,
-  Alert,
+  SafeAreaView,
+  Dimensions,
+  Alert
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { ChatContext } from "../component/contexapi";
+import { launchImageLibrary } from "react-native-image-picker";
+import { useNavigation } from "@react-navigation/native";
 
-export default function ChatRoom({ route, navigation }) {
+const { width } = Dimensions.get("window");
+
+export default function ChatRoom({ route }) {
   const { id } = route.params;
   const {
     messages,
@@ -24,35 +31,21 @@ export default function ChatRoom({ route, navigation }) {
     setactivechatrom,
     sendMessage,
     onlineUsers,
-    startCalling,
     socket,
     typingUser,
   } = useContext(ChatContext);
 
+  let navigation = useNavigation()
+
   const [input, setInput] = useState("");
   const [previewImg, setPreviewImg] = useState(null);
-  const [menuVisible, setMenuVisible] = useState(false); // 🔹 3-dot menu state
+  const [menuVisible, setMenuVisible] = useState(false);
   const flatListRef = useRef();
-
-
-
-  const videocall = async () => {
-
-    socket.emit("call-user", { from: myUsername, to: id });
-    navigation.navigate("videoroom", { userId: id })
-
-  }
 
   useEffect(() => {
     setactivechatrom(false);
+    return () => setactivechatrom(true);
   }, []);
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-      setactivechatrom(true);
-    });
-    return unsubscribe;
-  }, [navigation]);
 
   const filtered = messages.filter(
     (m) =>
@@ -66,7 +59,9 @@ export default function ChatRoom({ route, navigation }) {
       : filtered;
 
   useEffect(() => {
-    flatListRef.current?.scrollToEnd({ animated: true });
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
   }, [displayMessages]);
 
   const handleSend = () => {
@@ -80,7 +75,22 @@ export default function ChatRoom({ route, navigation }) {
     setInput(text);
     if (text.trim()) {
       socket.emit("typing", { from: myUsername, to: id });
+    } else {
+      socket.emit("stopTyping", { from: myUsername, to: id });
     }
+  };
+
+  const pickImage = () => {
+    launchImageLibrary(
+      { mediaType: "photo", quality: 0.7, includeBase64: true },
+      (response) => {
+        if (response.assets && response.assets[0]) {
+          const base64Image =
+            "data:image/jpeg;base64," + response.assets[0].base64;
+          sendMessage(id, base64Image, "image");
+        }
+      }
+    );
   };
 
   const renderItem = ({ item }) => {
@@ -90,8 +100,8 @@ export default function ChatRoom({ route, navigation }) {
     return (
       <View
         style={[
-          styles.messageContainer,
-          isMine ? styles.messageRight : styles.messageLeft,
+          styles.messageBubble,
+          isMine ? styles.rightBubble : styles.leftBubble,
         ]}
       >
         {isTyping ? (
@@ -109,7 +119,8 @@ export default function ChatRoom({ route, navigation }) {
             {item.message}
           </Text>
         )}
-        {isMine && !isTyping && (
+
+        {!isTyping && isMine && (
           <Text style={styles.statusText}>
             {item.seen ? "✓✓ Seen" : "✓ Sent"}
           </Text>
@@ -120,253 +131,166 @@ export default function ChatRoom({ route, navigation }) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={90}
+      style={{ flex: 1, backgroundColor: "#000" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 110 : 110} // <- input ऊपरी position
+      enabled
     >
-      {/* 🔹 Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{ marginRight: 10 }}
-        >
-          <Icon name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-
-        <Image
-          source={{ uri: `https://placekitten.com/40/40` }}
-          style={styles.avatar}
-        />
-
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerName}>{id}</Text>
-          <Text
-            style={[
-              styles.headerStatus,
-              onlineUsers.includes(id)
-                ? { color: "#34D399" }
-                : { color: "#9CA3AF" },
-            ]}
-          >
-            {onlineUsers.includes(id) ? "Online" : "Offline"}
-          </Text>
-        </View>
-
-        <View style={styles.headerIcons}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("AudioCall", { userId: id })}
-            style={styles.callButton}
-          >
-            <Icon name="call" size={18} color="#fff" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => videocall()}
-            style={[styles.callButton, { backgroundColor: "#3B82F6" }]}
-          >
-            <Icon name="videocam" size={18} color="#fff" />
-          </TouchableOpacity>
-
-          {/* 🔹 3 Dot Menu Button */}
-          <TouchableOpacity onPress={() => setMenuVisible(true)}>
-            <Icon name="ellipsis-vertical" size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* 🔹 Chat Messages */}
-      <FlatList
-        ref={flatListRef}
-        data={displayMessages}
-        keyExtractor={(item, idx) => item.id || idx.toString()}
-        renderItem={renderItem}
-        contentContainerStyle={{ padding: 8 }}
-      />
-
-      {/* 🔹 Input Bar */}
-      <View style={styles.inputContainer}>
-        <TouchableOpacity style={styles.imagePickerButton}>
-          <Icon name="image" size={24} color="#10B981" />
-        </TouchableOpacity>
-        <TextInput
-          value={input}
-          onChangeText={handleTyping}
-          placeholder="Type a message..."
-          placeholderTextColor="#9CA3AF"
-          style={styles.textInput}
-        />
-        <TouchableOpacity onPress={handleSend} style={styles.sendButton}>
-          <Icon name="send" size={20} color="#fff" />
-        </TouchableOpacity>
-      </View>
-
-      {/* 🔹 Image Preview */}
-      <Modal visible={!!previewImg} transparent animationType="fade">
-        <TouchableOpacity
-          style={styles.previewContainer}
-          onPress={() => setPreviewImg(null)}
-        >
-          <Image
-            source={{ uri: previewImg }}
-            style={styles.previewImage}
-            resizeMode="contain"
-          />
-        </TouchableOpacity>
-      </Modal>
-
-      {/* 🔹 3-dot Menu Modal */}
-      <Modal
-        visible={menuVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setMenuVisible(false)}
-      >
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setMenuVisible(false)}
-          style={styles.menuOverlay}
-        >
-          <View style={styles.menuBox}>
-            <TouchableOpacity
-              onPress={() => {
-                setMenuVisible(false);
-                navigation.navigate("paypatner", { userId: id });
-              }}
-              style={styles.menuItem}
-            >
-              <Icon name="person" size={18} color="#10B981" />
-              <Text style={styles.menuText}>View Profile</Text>
+      <SafeAreaView style={{ flex: 1 }}>
+        {/* HEADER */}
+        <TouchableOpacity onPress={() => navigation.navigate('partnerpremiunchoose', { 'user': id })}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Icon name="arrow-back" size={26} color="#fff" />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => {
-                setMenuVisible(false);
-                alert("Coming soon 🚧");
-              }}
-              style={styles.menuItem}
-            >
-              <Icon name="alert" size={18} color="#F59E0B" />
-              <Text style={styles.menuText}>Report User</Text>
-            </TouchableOpacity>
+            <Image
+              source={{ uri: `https://placekitten.com/40/40` }}
+              style={styles.avatar}
+            />
 
-            <TouchableOpacity
-              onPress={() => {
-                setMenuVisible(false);
-                alert("User blocked ❌");
-              }}
-              style={styles.menuItem}
-            >
-              <Icon name="hand" size={18} color="#EF4444" />
-              <Text style={styles.menuText}>Block User</Text>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={styles.headerName}>{id}</Text>
+              <Text
+                style={[
+                  styles.headerStatus,
+                  onlineUsers.includes(id)
+                    ? { color: "#4ADE80" }
+                    : { color: "#9CA3AF" },
+                ]}
+              >
+                {onlineUsers.includes(id) ? "Online" : "Offline"}
+              </Text>
+            </View>
+
+            <TouchableOpacity onPress={() => setMenuVisible(true)}>
+              <Icon name="ellipsis-vertical" size={22} color="#fff" />
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
-      </Modal>
+
+        {/* CHAT MESSAGES */}
+        <FlatList
+          ref={flatListRef}
+          data={displayMessages}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => item?.id || index.toString()}
+          contentContainerStyle={{ padding: 10, flexGrow: 1 }}
+          style={{ flex: 1 }}
+        />
+
+        {/* MESSAGE INPUT */}
+        <View style={styles.inputBar}>
+          <TouchableOpacity onPress={pickImage}>
+            <Icon name="image" size={26} color="#22C55E" />
+          </TouchableOpacity>
+
+          <TextInput
+            placeholder="Message..."
+            value={input}
+            onChangeText={handleTyping}
+            placeholderTextColor="#A1A1AA"
+            style={styles.textInput}
+          />
+
+          <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
+            <Icon name="send" color="#fff" size={18} />
+          </TouchableOpacity>
+        </View>
+
+        {/* IMAGE PREVIEW */}
+        <Modal transparent visible={!!previewImg} animationType="fade">
+          <TouchableOpacity
+            style={styles.previewWrapper}
+            onPress={() => setPreviewImg(null)}
+          >
+            <Image
+              source={{ uri: previewImg }}
+              style={styles.previewImage}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </Modal>
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#121212" },
   header: {
     flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#1F1F1F",
     padding: 12,
+    backgroundColor: "#18181B",
+    alignItems: "center",
   },
-  avatar: { width: 40, height: 40, borderRadius: 20, marginRight: 8 },
-  headerName: { fontSize: 16, fontWeight: "600", color: "#fff" },
-  headerStatus: { fontSize: 12 },
-  headerIcons: { flexDirection: "row", alignItems: "center", gap: 8 },
-  callButton: {
-    backgroundColor: "#10B981",
-    padding: 8,
-    borderRadius: 20,
-    marginHorizontal: 2,
-  },
-  messageContainer: {
-    maxWidth: "80%",
-    borderRadius: 16,
+  avatar: { width: 42, height: 42, borderRadius: 21 },
+  headerName: { color: "#fff", fontSize: 17, fontWeight: "600" },
+  headerStatus: { fontSize: 12, marginTop: 2 },
+
+  messageBubble: {
+    maxWidth: width * 0.75,
     padding: 10,
     marginVertical: 4,
+    borderRadius: 14,
   },
-  messageLeft: {
-    backgroundColor: "#2C2C2C",
+  leftBubble: {
     alignSelf: "flex-start",
+    backgroundColor: "#262626",
     borderBottomLeftRadius: 0,
   },
-  messageRight: {
-    backgroundColor: "#10B981",
+  rightBubble: {
     alignSelf: "flex-end",
+    backgroundColor: "#22C55E",
     borderBottomRightRadius: 0,
   },
-  messageText: { fontSize: 14, color: "#E5E7EB" },
-  statusText: { fontSize: 10, marginTop: 2, color: "#D1D5DB" },
-  typingDots: { flexDirection: "row", gap: 4 },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#9CA3AF",
-    marginHorizontal: 1,
+  messageText: { fontSize: 15, color: "#eee" },
+  statusText: {
+    textAlign: "right",
+    fontSize: 10,
+    marginTop: 3,
+    color: "#E5E5E5",
   },
-  inputContainer: {
+  imageMessage: { width: width * 0.55, height: width * 0.55, borderRadius: 10 },
+  typingDots: { flexDirection: "row", gap: 6 },
+  dot: { width: 7, height: 7, borderRadius: 7, backgroundColor: "#ccc" },
+
+  inputBar: {
     flexDirection: "row",
-    padding: 8,
     alignItems: "center",
-    backgroundColor: "#1F1F1F",
+    backgroundColor: "#18181B",
+    paddingVertical: 12,
+    paddingHorizontal: 10,
   },
   textInput: {
     flex: 1,
-    backgroundColor: "#2C2C2C",
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: Platform.OS === "ios" ? 10 : 6,
-    marginHorizontal: 6,
-    color: "#E5E7EB",
-  },
-  sendButton: {
-    backgroundColor: "#10B981",
-    paddingHorizontal: 16,
+    backgroundColor: "#27272A",
     paddingVertical: 10,
-    borderRadius: 20,
+    paddingHorizontal: 14,
+    borderRadius: 25,
+    fontSize: 15,
+    color: "#fff",
+    marginHorizontal: 10,
   },
-  imagePickerButton: { padding: 8 },
-  previewContainer: {
+  sendBtn: {
+    backgroundColor: "#22C55E",
+    padding: 12,
+    borderRadius: 25,
+  },
+
+  previewWrapper: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.9)",
     justifyContent: "center",
     alignItems: "center",
   },
   previewImage: { width: "90%", height: "90%" },
-  imageMessage: { width: 200, height: 200, borderRadius: 12 },
-
-  // 🔹 Menu styles
-  menuOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-start",
-    alignItems: "flex-end",
-  },
-  menuBox: {
-    backgroundColor: "#1F1F1F",
-    width: 180,
-    marginTop: 55,
-    marginRight: 10,
-    borderRadius: 8,
-    paddingVertical: 6,
-    elevation: 6,
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderBottomColor: "#2C2C2C",
-    borderBottomWidth: 1,
-  },
-  menuText: { color: "#E5E7EB", fontSize: 14, marginLeft: 10 },
 });
+
+
+
+
+
+
 
 
 

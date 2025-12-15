@@ -272,7 +272,7 @@
 
 
 
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -318,6 +318,8 @@ const Login = () => {
   };
 
   const handleLogin = async () => {
+
+    console.log('login')
     if (!validate()) return;
     setLoading(true);
     const lowerUsername = username.toLowerCase();
@@ -345,7 +347,8 @@ const Login = () => {
       }
 
       Alert.alert("✅ Login Successful!");
-      setlogin(true)
+      navigation.navigate('createpassword')
+      // setlogin(true)
 
 
     } catch (err) {
@@ -355,6 +358,9 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+
+
 
   return (
     <KeyboardAvoidingView

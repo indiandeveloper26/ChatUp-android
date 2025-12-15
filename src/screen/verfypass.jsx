@@ -33,7 +33,7 @@ export default function VerifyPasswordScreen({ navigation }) {
         }
         if (password === storedPassword) {
             Alert.alert("Success", "Password verified!");
-            navigation.replace("Home"); // next screen after verification
+            navigation.replace("ChatList"); // next screen after verification
         } else {
             Alert.alert("Error", "Password is incorrect");
         }
