@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useState, useEffect, useRef } from "react";
 import {
   View,
@@ -14,17 +12,20 @@ import {
   Modal,
   SafeAreaView,
   Dimensions,
-  Alert
+  Alert,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { ChatContext } from "../component/contexapi";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useNavigation } from "@react-navigation/native";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
+const AVATAR_SIZE = Math.round(width * 0.12);
 
 export default function ChatRoom({ route }) {
   const { id } = route.params;
+  const navigation = useNavigation();
+
   const {
     messages,
     myUsername,
@@ -35,17 +36,30 @@ export default function ChatRoom({ route }) {
     typingUser,
   } = useContext(ChatContext);
 
-  let navigation = useNavigation()
-
   const [input, setInput] = useState("");
   const [previewImg, setPreviewImg] = useState(null);
-  const [menuVisible, setMenuVisible] = useState(false);
   const flatListRef = useRef();
 
   useEffect(() => {
     setactivechatrom(false);
     return () => setactivechatrom(true);
   }, []);
+
+  const avatarColors = [
+    "#25D366", "#34B7F1", "#F59E0B", "#EF4444",
+    "#8B5CF6", "#EC4899", "#14B8A6", "#F97316",
+  ];
+
+  const getAvatarColor = (name = "") => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return avatarColors[Math.abs(hash) % avatarColors.length];
+  };
+
+  const firstLetter = id?.charAt(0).toUpperCase();
+  const bgColor = getAvatarColor(id);
 
   const filtered = messages.filter(
     (m) =>
@@ -82,15 +96,61 @@ export default function ChatRoom({ route }) {
 
   const pickImage = () => {
     launchImageLibrary(
-      { mediaType: "photo", quality: 0.7, includeBase64: true },
-      (response) => {
-        if (response.assets && response.assets[0]) {
-          const base64Image =
-            "data:image/jpeg;base64," + response.assets[0].base64;
-          sendMessage(id, base64Image, "image");
+      { mediaType: "photo", includeBase64: true, quality: 0.7 },
+      (res) => {
+        if (res.assets?.[0]) {
+          sendMessage(
+            id,
+            "data:image/jpeg;base64," + res.assets[0].base64,
+            "image"
+          );
         }
       }
     );
+  };
+
+  const generateUserID = () => {
+    let idd = myUsername + id;
+    let final = Date.now();
+    return idd + final;
+  };
+  let idd = generateUserID();
+
+  const calling = async () => {
+    try {
+      socket.emit("call-user", {
+        from: myUsername,
+        to: id,
+        callType: "video",
+        roomId: idd,
+      });
+      navigation.navigate("videoscreen", {
+        to: id,
+        callType: "video",
+        from: myUsername,
+        roomid: idd,
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const audioo = async () => {
+
+    try {
+      socket.emit("call-user", {
+        from: myUsername,
+        to: id,
+        callType: "audio",
+      });
+      navigation.navigate("AudioCall", {
+        toUser: id,
+        callType: "audio",
+        from: myUsername,
+      });
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const renderItem = ({ item }) => {
@@ -130,56 +190,62 @@ export default function ChatRoom({ route }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#000" }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 110 : 110} // <- input ऊपरी position
-      enabled
-    >
-      <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#0f172a" }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      >
         {/* HEADER */}
-        <TouchableOpacity onPress={() => navigation.navigate('partnerpremiunchoose', { 'user': id })}>
-          <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Icon name="arrow-back" size={26} color="#fff" />
-            </TouchableOpacity>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.navigate("ChatList")}>
+            <Icon name="arrow-back" size={26} color="#fff" />
+          </TouchableOpacity>
 
-            <Image
-              source={{ uri: `https://placekitten.com/40/40` }}
-              style={styles.avatar}
-            />
-
-            <View style={{ flex: 1, marginLeft: 8 }}>
-              <Text style={styles.headerName}>{id}</Text>
-              <Text
-                style={[
-                  styles.headerStatus,
-                  onlineUsers.includes(id)
-                    ? { color: "#4ADE80" }
-                    : { color: "#9CA3AF" },
-                ]}
-              >
-                {onlineUsers.includes(id) ? "Online" : "Offline"}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={() => setMenuVisible(true)}>
-              <Icon name="ellipsis-vertical" size={22} color="#fff" />
+          <View style={[styles.avatarCircle, { backgroundColor: bgColor }]}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("partnerpremiunchoose", { user: id })
+              }
+            >
+              <Text style={styles.avatarLetter}>{firstLetter}</Text>
             </TouchableOpacity>
           </View>
-        </TouchableOpacity>
 
-        {/* CHAT MESSAGES */}
+          <View style={{ flex: 1, marginLeft: 8 }}>
+            <Text style={styles.headerName}>{id}</Text>
+            <Text
+              style={[
+                styles.headerStatus,
+                onlineUsers.includes(id)
+                  ? { color: "#4ADE80" }
+                  : { color: "#9CA3AF" },
+              ]}
+            >
+              {onlineUsers.includes(id) ? "Online" : "Offline"}
+            </Text>
+          </View>
+
+          <TouchableOpacity onPress={calling} style={{ marginRight: 16 }}>
+            <Icon name="videocam" size={24} color="#22C55E" />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={audioo} style={{ marginRight: 8 }}>
+            <Icon name="call" size={22} color="#22C55E" />
+          </TouchableOpacity>
+        </View>
+
+        {/* CHAT LIST */}
         <FlatList
           ref={flatListRef}
           data={displayMessages}
           renderItem={renderItem}
           keyExtractor={(item, index) => item?.id || index.toString()}
-          contentContainerStyle={{ padding: 10, flexGrow: 1 }}
-          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: 10, flexGrow: 1, justifyContent: "flex-end" }}
+          keyboardShouldPersistTaps="handled"
         />
 
-        {/* MESSAGE INPUT */}
+        {/* INPUT */}
         <View style={styles.inputBar}>
           <TouchableOpacity onPress={pickImage}>
             <Icon name="image" size={26} color="#22C55E" />
@@ -199,38 +265,49 @@ export default function ChatRoom({ route }) {
         </View>
 
         {/* IMAGE PREVIEW */}
-        <Modal transparent visible={!!previewImg} animationType="fade">
+        <Modal transparent visible={!!previewImg}>
           <TouchableOpacity
             style={styles.previewWrapper}
             onPress={() => setPreviewImg(null)}
           >
-            <Image
-              source={{ uri: previewImg }}
-              style={styles.previewImage}
-              resizeMode="contain"
-            />
+            <Image source={{ uri: previewImg }} style={styles.previewImage} />
           </TouchableOpacity>
         </Modal>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
+// Styles
 const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
-    padding: 12,
+    alignItems: "center",
+    paddingVertical: height * 0.015,
+    paddingHorizontal: width * 0.04,
     backgroundColor: "#18181B",
+    marginTop: Platform.OS === "android" ? 0 : 0,
+    marginTop: 29,
+  },
+  avatarCircle: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    justifyContent: "center",
     alignItems: "center",
   },
-  avatar: { width: 42, height: 42, borderRadius: 21 },
-  headerName: { color: "#fff", fontSize: 17, fontWeight: "600" },
-  headerStatus: { fontSize: 12, marginTop: 2 },
+  avatarLetter: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: AVATAR_SIZE * 0.5,
+  },
+  headerName: { color: "#fff", fontSize: width * 0.045, fontWeight: "600" },
+  headerStatus: { fontSize: width * 0.03, marginTop: 2 },
 
   messageBubble: {
     maxWidth: width * 0.75,
-    padding: 10,
-    marginVertical: 4,
+    padding: width * 0.03,
+    marginVertical: height * 0.005,
     borderRadius: 14,
   },
   leftBubble: {
@@ -243,40 +320,40 @@ const styles = StyleSheet.create({
     backgroundColor: "#22C55E",
     borderBottomRightRadius: 0,
   },
-  messageText: { fontSize: 15, color: "#eee" },
+  messageText: { fontSize: width * 0.038, color: "#eee" },
   statusText: {
     textAlign: "right",
-    fontSize: 10,
+    fontSize: width * 0.028,
     marginTop: 3,
     color: "#E5E5E5",
   },
   imageMessage: { width: width * 0.55, height: width * 0.55, borderRadius: 10 },
+
   typingDots: { flexDirection: "row", gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 7, backgroundColor: "#ccc" },
 
   inputBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#18181B",
-    paddingVertical: 12,
-    paddingHorizontal: 10,
+    backgroundColor: "#0f172a",
+    paddingVertical: height * 0.015,
+    paddingHorizontal: width * 0.03,
   },
   textInput: {
     flex: 1,
     backgroundColor: "#27272A",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: height * 0.015,
+    paddingHorizontal: width * 0.04,
     borderRadius: 25,
-    fontSize: 15,
+    fontSize: width * 0.038,
     color: "#fff",
-    marginHorizontal: 10,
+    marginHorizontal: width * 0.02,
   },
   sendBtn: {
     backgroundColor: "#22C55E",
-    padding: 12,
+    padding: width * 0.035,
     borderRadius: 25,
   },
-
   previewWrapper: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.9)",
@@ -285,23 +362,3 @@ const styles = StyleSheet.create({
   },
   previewImage: { width: "90%", height: "90%" },
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

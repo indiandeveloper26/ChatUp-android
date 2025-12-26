@@ -37,6 +37,7 @@ import CalculatorScreenn from "./src/component/calculator.jsx";
 import VerifyPasswordScreen from "./src/screen/verfypass.jsx";
 import PremiumScreenchoose from "./src/component/permiunpertneroption.jsx";
 import TokenPremiumScreen from "./src/component/perimunchoosewithtoken.jsx";
+import OutgoingCallScreen from "./src/component/videoscrren.jsx";
 // import CalculatorScreen from "./src/component/calculator.jsx";
 
 const Stack = createNativeStackNavigator();
@@ -104,7 +105,7 @@ function MainApp({ children }) {
   return (
     <NavigationContainer theme={MyTheme}>
       <AppStateRedirector>
-        {cureentscren === 'Home' ? null : <WhatsApplayout />}
+        {cureentscren === 'Home' || cureentscren === "ChatRoom" ? null : <WhatsApplayout />}
         {/* {login && showPopupAd && <PopupAd />}  */}
 
         <Stack.Navigator
@@ -142,6 +143,7 @@ function MainApp({ children }) {
             <Stack.Screen name="ChatBot" component={GeminiChatScreen} />
             <Stack.Screen name="videoroom" component={VideoCall} />
             <Stack.Screen name="paypatner" component={paypatner} />
+            <Stack.Screen name="videoscreen" component={OutgoingCallScreen} />
             <Stack.Screen name="verypass" component={VerifyPasswordScreen} />
             <Stack.Screen name="Call" component={NewCall} />
             <Stack.Screen name="IncomingCall" component={IncomingCall} />

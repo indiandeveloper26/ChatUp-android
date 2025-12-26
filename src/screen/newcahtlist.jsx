@@ -22,6 +22,27 @@ export default function ChatList({ navigation }) {
 
     const { visibleChats = [], cureentscren, myUsername, setscrenname, login, onlineUsers = [], addToDeletedUsers } =
         useContext(ChatContext);
+    const avatarColors = [
+        "#25D366",
+        "#34B7F1",
+        "#F59E0B",
+        "#EF4444",
+        "#8B5CF6",
+        "#EC4899",
+        "#14B8A6",
+        "#F97316",
+    ];
+
+    const getAvatarColor = (name = "") => {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return avatarColors[Math.abs(hash) % avatarColors.length];
+    };
+
+
+
 
 
 
@@ -66,28 +87,33 @@ export default function ChatList({ navigation }) {
         setModalVisible(false);
         setSelectedUser(null);
     };
-
     const renderChatItem = ({ item }) => {
-        const user = item.adduser || "Unknown";
+        const user = item?.adduser || "Unknown";
         const firstLetter = user.charAt(0).toUpperCase();
         const isOnline = onlineUsers.includes(user);
+        const bgColor = getAvatarColor(user); // ✅ YAHIN PE
 
         return (
             <View style={styles.chatItem}>
                 <TouchableOpacity style={styles.chatLeft} onPress={() => openChat(item)}>
-                    <View style={styles.avatar}>
+
+                    <View style={[styles.avatar, { backgroundColor: bgColor }]}>
                         <Text style={styles.avatarText}>{firstLetter}</Text>
                         <View
                             style={[
                                 styles.onlineDot,
-                                { backgroundColor: isOnline ? "#34D399" : "#6B7280" },
+                                { backgroundColor: isOnline ? "#22C55E" : "#9CA3AF" },
                             ]}
                         />
                     </View>
+
                     <View style={styles.chatText}>
                         <Text style={styles.username}>{user}</Text>
-                        <Text style={styles.lastMessage}>{item.lastMessage || "Say hi!"}</Text>
+                        <Text style={styles.lastMessage}>
+                            {item.lastMessage || "Say hi!"}
+                        </Text>
                     </View>
+
                     {item.unreadCount > 0 && (
                         <View style={styles.unreadBadge}>
                             <Text style={styles.unreadText}>{item.unreadCount}</Text>
@@ -95,7 +121,6 @@ export default function ChatList({ navigation }) {
                     )}
                 </TouchableOpacity>
 
-                {/* 3-dot menu */}
                 <TouchableOpacity
                     style={styles.optionsButton}
                     onPress={() => confirmDelete(user)}
@@ -105,6 +130,8 @@ export default function ChatList({ navigation }) {
             </View>
         );
     };
+
+
 
     return (
         <View style={styles.container}>
@@ -162,11 +189,11 @@ export default function ChatList({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, paddingHorizontal: 12, backgroundColor: "#121212" },
+    container: { flex: 1, paddingHorizontal: 12, backgroundColor: "#0f172a" },
     chatItem: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#1F1F1F",
+        backgroundColor: "#0f172a",
         padding: 12,
         borderRadius: 12,
         marginBottom: 10,
@@ -265,4 +292,10 @@ const styles = StyleSheet.create({
     cancelButton: { backgroundColor: "#6B7280" },
     deleteButtonModal: { backgroundColor: "#EF4444" },
     modalButtonText: { color: "#fff", fontWeight: "600" },
+    avatarText: {
+        fontSize: 22,
+        fontWeight: "700",
+        color: "#fff",
+    },
+
 });

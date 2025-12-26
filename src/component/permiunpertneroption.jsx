@@ -25,7 +25,7 @@ export default function PremiumPartnerScreen({ route }) {
         <ScrollView contentContainerStyle={styles.container}>
             <LinearGradient colors={['#FF6F61', '#DE4313']} style={styles.header}>
                 <Text style={styles.headerText}>Activate Premium</Text>
-                <Text style={styles.subText}>for your partner</Text>
+                <Text style={styles.subText}>for your partner    <Text style={{ fontSize: 22, fontWeight: "bold" }}>{user}</Text></Text>
                 <Text style={styles.partnerName}>{user.username}</Text>
             </LinearGradient>
 

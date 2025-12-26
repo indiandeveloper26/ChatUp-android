@@ -9,9 +9,16 @@ import { AppState } from 'react-native';
 import socket from './socket'; // Socket.IO client instance
 import api from './basaxiosapi';
 
+
+
 export const ChatContext = createContext();
 
-export const ChatProvider = ({ children }) => {
+export const ChatProvider = ({ children, }) => {
+
+
+
+
+
   const [myUsername, setMyUsername] = useState('');
   const [messages, setMessages] = useState([]);
   const [chatList, setChatList] = useState([]);
@@ -25,9 +32,15 @@ export const ChatProvider = ({ children }) => {
   const [activechatrom, setactivechatrom] = useState(true);
   const [cureentscren, setscrenname] = useState([]);
   const [userdata, setuserdata] = useState()
+  const [setcurrenuser, setsetcurrenuser] = useState(null)
   const [acceptedCall, setAcceptedCall] = useState(false);
   const [incomingUser, setIncomingUser] = useState('');
   const [groupMessages, setGroupMessages] = useState({}); // groupId: [messages]
+  // ChatContext.js
+  // null ya username
+
+
+
 
   // UUID generator
   const uuidv4 = () =>
@@ -36,6 +49,7 @@ export const ChatProvider = ({ children }) => {
       const v = c === 'x' ? r : (r & 0x3 | 0x8);
       return v.toString(16);
     });
+
 
   // Connect socket + restore username
   useEffect(() => {
@@ -144,7 +158,7 @@ export const ChatProvider = ({ children }) => {
     };
 
     fetchUserData();
-  }, []);
+  }, [myUsername]);
 
 
 
@@ -177,17 +191,29 @@ export const ChatProvider = ({ children }) => {
       setIncomingUser(from);
       setIncomingCall(true);
     };
-    const handleCallAccepted = ({ from }) => setAcceptedCall(true);
-    const handleCallRejected = ({ from }) => setIncomingCall(false);
 
+
+    const handleCallAccepted = ({ from }) => {
+      console.log('call acpete kiya ', from)
+
+
+      setsetcurrenuser(from)
+    }
+
+
+    const handleCallRejected = ({ by }) => {
+      setIncomingCall(false)
+      console.log('call end kiya isne', by);
+
+    }
     socket.on('incoming-call', handleIncomingCall);
     socket.on('call-accepted', handleCallAccepted);
-    socket.on('call-rejected', handleCallRejected);
+    socket.on('end-call', handleCallRejected);
 
     return () => {
       socket.off('incoming-call', handleIncomingCall);
       socket.off('call-accepted', handleCallAccepted);
-      socket.off('call-rejected', handleCallRejected);
+      socket.off('end-call', handleCallRejected);
     };
   }, []);
 
@@ -324,6 +350,7 @@ export const ChatProvider = ({ children }) => {
     setOnlineUsers([]);
     setDeletedUsers([]);
     setIsPremium(false);
+    setuserdata("")
     await AsyncStorage.clear();
   };
 
@@ -361,6 +388,8 @@ export const ChatProvider = ({ children }) => {
       setIncomingUser,
       setIncomingCall,
       updatePremium,
+      setcurrenuser,
+      setsetcurrenuser,
       incomingUser,
       incomingCall,
       acceptedCall,
@@ -372,7 +401,9 @@ export const ChatProvider = ({ children }) => {
       login,
       setlogin,
       userdata,
-      leaveGroup
+      leaveGroup,
+
+
     }}>
       {children}
     </ChatContext.Provider>
