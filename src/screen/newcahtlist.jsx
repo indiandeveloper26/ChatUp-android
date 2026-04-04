@@ -1,69 +1,65 @@
-import React, { useEffect, useState, useContext, useRef } from "react";
+import React, { useContext, useState, useRef } from "react";
 import {
     View,
     Text,
     TouchableOpacity,
+    Modal,
+    TextInput,
     FlatList,
     StyleSheet,
-    Modal,
-    StatusBar,
-    Dimensions,
-    TextInput,
+    useColorScheme,
     ActivityIndicator,
     SafeAreaView,
+    StatusBar,
+    Platform,
+    Dimensions,
+    Alert // Confirmation ke liye Alert best rehta hai
 } from "react-native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import { useNavigation } from "@react-navigation/native";
 import { ChatContext } from "../component/contexapi";
-
+import api from "../component/basaxiosapi";
 
 const { width } = Dimensions.get("window");
+const STATUSBAR_HEIGHT = Platform.OS === 'ios' ? 44 : StatusBar.currentHeight;
 
-export default function ChatList({ navigation }) {
-    // --- States ---
+export default function WhatsAppLayout() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchedUsers, setSearchedUsers] = useState([]);
-    const [searchLoading, setSearchLoading] = useState(false);
-    const [modalVisible, setModalVisible] = useState(false); // Long press delete modal
-    const [selectedUser, setSelectedUser] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    const navigation = useNavigation();
+    const scheme = useColorScheme();
+    const isDark = scheme === "dark";
 
     const debounceTimeout = useRef(null);
-    const {
-        visibleChats = [],
-        myUsername,
-        onlineUsers = [],
-        addToDeletedUsers,
-        clearAll
-    } = useContext(ChatContext);
 
-    // --- Logout ---
+    // Yahan Context se addToDeletedUsers nikal lo
+    const { clearAll, visibleChats = [], onlineUsers = [], addToDeletedUsers } = useContext(ChatContext);
+
     const logout = async () => {
         setMenuOpen(false);
         await clearAll();
         navigation.navigate('Home');
     };
 
-    // --- Search Logic ---
-    const searchUsers = async (query) => {
-        if (!query.trim()) {
-            setSearchedUsers([]);
-            setSearchLoading(false);
-            return;
-        }
-        setSearchLoading(true);
-        try {
-            const response = await api.post("/search", { username: query });
-            const data = response?.data;
-            if (Array.isArray(data)) setSearchedUsers(data);
-            else if (data && !data.error) setSearchedUsers([data]);
-            else setSearchedUsers([]);
-        } catch (e) {
-            setSearchedUsers([]);
-        } finally {
-            setSearchLoading(false);
-        }
+    // --- DELETE LOGIC ---
+    const confirmDelete = (user) => {
+        Alert.alert(
+            "Delete Chat",
+            `Kya aap ${user} ki chat ko list se hatana chahte hain?`,
+            [
+                { text: "Nahi", style: "cancel" },
+                {
+                    text: "Haan, Delete",
+                    style: "destructive",
+                    onPress: () => addToDeletedUsers?.(user)
+                }
+            ]
+        );
     };
 
     const handleSearchInput = (text) => {
@@ -72,54 +68,46 @@ export default function ChatList({ navigation }) {
         debounceTimeout.current = setTimeout(() => searchUsers(text), 400);
     };
 
-    const avatarColors = ["#075E54", "#128C7E", "#25D366", "#34B7F1", "#F59E0B", "#8B5CF6", "#EC4899"];
-    const getAvatarColor = (name = "") => {
-        let hash = 0;
-        for (let i = 0; i < name.length; i++) {
-            hash = name.charCodeAt(i) + ((hash << 5) - hash);
-        }
-        return avatarColors[Math.abs(hash) % avatarColors.length];
+    const searchUsers = async (query) => {
+        if (!query.trim()) { setSearchedUsers([]); return; }
+        setLoading(true);
+        try {
+            const response = await api.post("/search", { username: query });
+            if (Array.isArray(response?.data)) setSearchedUsers(response.data);
+            else if (response?.data && !response?.data.error) setSearchedUsers([response.data]);
+        } catch (e) { console.log(e); }
+        finally { setLoading(false); }
     };
 
     const renderChatItem = ({ item }) => {
         const user = item?.adduser || "Unknown";
-        const firstLetter = user.charAt(0).toUpperCase();
         const isOnline = onlineUsers.includes(user);
-        const bgColor = getAvatarColor(user);
-
         return (
             <TouchableOpacity
-                style={styles.chatRow}
-                activeOpacity={0.7}
+                style={[styles.chatItem, { borderBottomColor: isDark ? "#1E293B" : "#E5E7EB" }]}
                 onPress={() => navigation.navigate("ChatRoom", { id: user })}
-                onLongPress={() => {
-                    setSelectedUser(user);
-                    setModalVisible(true);
-                }}
+                // --- LONG PRESS SE DELETE OPTION ---
+                onLongPress={() => confirmDelete(user)}
+                delayLongPress={500}
             >
-                <View style={styles.avatarWrapper}>
-                    <View style={[styles.avatar, { backgroundColor: bgColor }]}>
-                        <Text style={styles.avatarText}>{firstLetter}</Text>
+                <View style={styles.avatarContainer}>
+                    <View style={[styles.mainAvatar, { backgroundColor: isDark ? "#6366F1" : "#075E54" }]}>
+                        <Text style={styles.avatarText}>{user.charAt(0).toUpperCase()}</Text>
                     </View>
-                    {isOnline && <View style={styles.onlineStatus} />}
+                    {isOnline && <View style={styles.onlineDot} />}
                 </View>
-                <View style={styles.infoContainer}>
-                    <View style={styles.topRow}>
-                        <Text style={styles.usernameText} numberOfLines={1}>{user}</Text>
-                        <Text style={styles.timeText}>10:42 PM</Text>
+                <View style={styles.chatInfo}>
+                    <View style={styles.chatHeaderRow}>
+                        <Text style={[styles.userName, { color: isDark ? "#F9FAFB" : "#111827" }]}>{user}</Text>
+                        <Text style={styles.chatTime}>10:45 PM</Text>
                     </View>
-                    <View style={styles.bottomRow}>
-                        <View style={styles.msgWrapper}>
-                            <Icon name="check-all" size={16} color="#34B7F1" style={{ marginRight: 4 }} />
-                            <Text style={styles.messageText} numberOfLines={1}>
-                                {item.lastMessage || "Start a new conversation..."}
-                            </Text>
-                        </View>
-                        {item.unreadCount > 0 && (
-                            <View style={styles.unreadBadge}>
-                                <Text style={styles.unreadText}>{item.unreadCount}</Text>
-                            </View>
-                        )}
+                    <View style={styles.lastMsgRow}>
+                        <Text style={styles.lastMsg} numberOfLines={1}>{item.lastMessage || "No messages yet"}</Text>
+
+                        {/* Option: Chhota sa delete icon right mein */}
+                        <TouchableOpacity onPress={() => confirmDelete(user)} style={{ paddingLeft: 10 }}>
+                            <Ionicons name="trash-outline" size={16} color={isDark ? "#475569" : "#94A3B8"} />
+                        </TouchableOpacity>
                     </View>
                 </View>
             </TouchableOpacity>
@@ -127,172 +115,111 @@ export default function ChatList({ navigation }) {
     };
 
     return (
-        <View style={styles.container}>
-            <StatusBar barStyle="light-content" backgroundColor="#0B141B" />
+        <View style={[styles.mainContainer, { backgroundColor: isDark ? "#0F172A" : "#fff" }]}>
+            <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+            <View style={{ height: STATUSBAR_HEIGHT, backgroundColor: isDark ? "#0F172A" : "#075E54" }} />
 
-            {/* --- Header Section --- */}
-            <View style={styles.header}>
-                <Text style={styles.headerTitle}>ChatApp</Text>
-                <View style={styles.headerIcons}>
-                    <TouchableOpacity onPress={() => setSearchOpen(true)}>
-                        <Ionicons name="search-outline" size={24} color="#8596A0" />
+            <View style={[styles.header, { backgroundColor: isDark ? "#0F172A" : "#075E54" }]}>
+                <Text style={styles.title}>ChatApp</Text>
+                <View style={styles.iconsContainer}>
+                    <TouchableOpacity onPress={() => setSearchOpen(true)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                        <Ionicons name="search-outline" size={24} color="#fff" />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setMenuOpen(true)}>
-                        <Ionicons name="ellipsis-vertical" size={24} color="#8596A0" style={{ marginLeft: 15 }} />
+                    <TouchableOpacity onPress={() => setMenuOpen(true)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                        <Ionicons name="ellipsis-vertical" size={24} color="#fff" />
                     </TouchableOpacity>
                 </View>
             </View>
 
-            {/* --- Chat List --- */}
             <FlatList
                 data={visibleChats}
-                keyExtractor={(item) => item.adduser || Math.random().toString()}
+                keyExtractor={(item, index) => index.toString()}
                 renderItem={renderChatItem}
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
                 contentContainerStyle={{ paddingBottom: 100 }}
                 ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Icon name="message-plus-outline" size={60} color="#233138" />
-                        <Text style={styles.emptyText}>No chats available</Text>
+                    <View style={styles.emptyBox}>
+                        <MaterialCommunityIcons name="message-text-outline" size={50} color="#94A3B8" />
+                        <Text style={styles.emptyText}>No conversations yet</Text>
                     </View>
                 }
             />
 
-            {/* Floating Action Button */}
-            <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate("Payment", { myUsername })}>
-                <Icon name="message-text" size={26} color="#fff" />
+            <TouchableOpacity style={styles.fab} onPress={() => setSearchOpen(true)}>
+                <MaterialCommunityIcons name="message-plus" size={26} color="#fff" />
             </TouchableOpacity>
 
-            {/* --- 3-Dot Menu Modal --- */}
+            {/* Menu Modal (Logout etc) */}
             <Modal visible={menuOpen} transparent animationType="fade">
-                <TouchableOpacity style={styles.menuOverlay} onPress={() => setMenuOpen(false)} activeOpacity={1}>
-                    <View style={styles.dropdownMenu}>
-                        {["New group", "Settings"].map((item, idx) => (
-                            <TouchableOpacity key={idx} style={styles.menuItem} onPress={() => setMenuOpen(false)}>
-                                <Text style={styles.menuItemText}>{item}</Text>
-                            </TouchableOpacity>
-                        ))}
+                <TouchableOpacity style={styles.modalOverlay} onPress={() => setMenuOpen(false)} activeOpacity={1}>
+                    <View style={[styles.menu, { backgroundColor: isDark ? "#1E293B" : "#fff", top: STATUSBAR_HEIGHT + 40 }]}>
                         <TouchableOpacity style={styles.menuItem} onPress={logout}>
-                            <Text style={[styles.menuItemText, { color: "#EF4444" }]}>Logout</Text>
+                            <Text style={{ color: "#EF4444", fontWeight: "700" }}>Logout</Text>
                         </TouchableOpacity>
                     </View>
                 </TouchableOpacity>
             </Modal>
 
-            {/* --- Search Modal --- */}
+            {/* Search Modal */}
             <Modal visible={searchOpen} animationType="slide">
-                <SafeAreaView style={styles.searchContainer}>
-                    <View style={styles.searchHeader}>
+                <SafeAreaView style={{ flex: 1, backgroundColor: isDark ? "#0F172A" : "#fff" }}>
+                    <View style={[styles.searchHeader, { backgroundColor: isDark ? "#1E293B" : "#075E54" }]}>
                         <TouchableOpacity onPress={() => setSearchOpen(false)}>
-                            <Ionicons name="arrow-back" size={26} color="#E9EDEF" />
+                            <Ionicons name="arrow-back" size={26} color="#fff" />
                         </TouchableOpacity>
                         <TextInput
                             autoFocus
-                            placeholder="Search users..."
-                            placeholderTextColor="#8596A0"
-                            style={styles.searchInputField}
                             value={searchQuery}
                             onChangeText={handleSearchInput}
+                            placeholder="Search users..."
+                            placeholderTextColor="#CBD5E1"
+                            style={styles.searchInput}
                         />
                     </View>
-
-                    {searchLoading ? (
-                        <ActivityIndicator style={{ marginTop: 20 }} color="#25D366" />
-                    ) : (
-                        <FlatList
-                            data={searchedUsers}
-                            keyExtractor={(item) => item._id || item.username}
-                            renderItem={({ item }) => (
-                                <TouchableOpacity
-                                    style={styles.searchResultItem}
-                                    onPress={() => {
-                                        setSearchOpen(false);
-                                        navigation.navigate("ChatRoom", { id: item.username });
-                                    }}
-                                >
-                                    <View style={[styles.avatarSmall, { backgroundColor: getAvatarColor(item.username) }]}>
-                                        <Text style={{ color: '#fff', fontWeight: 'bold' }}>{item.username.charAt(0).toUpperCase()}</Text>
-                                    </View>
-                                    <Text style={styles.usernameText}>{item.username}</Text>
-                                </TouchableOpacity>
-                            )}
-                        />
-                    )}
+                    {loading ? <ActivityIndicator style={{ marginTop: 20 }} color="#075E54" /> :
+                        <FlatList data={searchedUsers} keyExtractor={(i, idx) => idx.toString()} renderItem={({ item }) => (
+                            <TouchableOpacity style={styles.userItem} onPress={() => { setSearchOpen(false); navigation.navigate("ChatRoom", { id: item.username }) }}>
+                                <View style={styles.avatarSmall}><Text style={{ color: '#fff' }}>{item.username?.charAt(0).toUpperCase()}</Text></View>
+                                <Text style={{ color: isDark ? '#fff' : '#000' }}>{item.username}</Text>
+                            </TouchableOpacity>
+                        )} />
+                    }
                 </SafeAreaView>
-            </Modal>
-
-            {/* --- Delete Modal --- */}
-            <Modal transparent visible={modalVisible} animationType="slide">
-                <TouchableOpacity style={styles.deleteOverlay} activeOpacity={1} onPress={() => setModalVisible(false)}>
-                    <View style={styles.modalCard}>
-                        <Text style={styles.modalTitle}>Chat with {selectedUser}</Text>
-                        <TouchableOpacity style={styles.modalOption} onPress={() => {
-                            addToDeletedUsers?.(selectedUser);
-                            setModalVisible(false);
-                        }}>
-                            <Icon name="delete-outline" size={24} color="#EF4444" />
-                            <Text style={[styles.modalOptionText, { color: '#EF4444' }]}>Delete Conversation</Text>
-                        </TouchableOpacity>
-                    </View>
-                </TouchableOpacity>
             </Modal>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#0B141B" },
+    mainContainer: { flex: 1 },
     header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
         paddingHorizontal: 20,
-        paddingTop: 50,
         paddingBottom: 15,
-        backgroundColor: "#0B141B"
+        paddingTop: 5,
     },
-    headerTitle: { fontSize: 22, fontWeight: '700', color: '#E9EDEF' },
-    headerIcons: { flexDirection: 'row', alignItems: 'center' },
-
-    // Chat Row
-    chatRow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 12, alignItems: "center" },
-    avatarWrapper: { position: 'relative' },
-    avatar: { width: 54, height: 54, borderRadius: 27, justifyContent: "center", alignItems: "center", marginRight: 15 },
-    avatarText: { fontSize: 22, fontWeight: "bold", color: "#fff" },
-    onlineStatus: { width: 14, height: 14, borderRadius: 7, backgroundColor: "#25D366", position: "absolute", bottom: 2, right: 15, borderWidth: 2, borderColor: "#0B141B" },
-    infoContainer: { flex: 1, justifyContent: "center" },
-    topRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-    usernameText: { fontSize: 17, fontWeight: "600", color: "#E9EDEF" },
-    timeText: { fontSize: 12, color: "#8596A0" },
-    bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-    msgWrapper: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-    messageText: { fontSize: 14, color: "#8596A0", flex: 1 },
-    unreadBadge: { backgroundColor: "#25D366", minWidth: 22, height: 22, borderRadius: 11, justifyContent: "center", alignItems: "center", marginLeft: 10 },
-    unreadText: { color: "#0B141B", fontSize: 11, fontWeight: "bold" },
-    separator: { height: 0.5, backgroundColor: "#233138", marginLeft: 85 },
-
-    // FAB
-    fab: { position: "absolute", bottom: 25, right: 20, width: 60, height: 60, borderRadius: 30, backgroundColor: "#25D366", justifyContent: "center", alignItems: "center", elevation: 8 },
-
-    // Dropdown Menu
-    menuOverlay: { flex: 1, backgroundColor: 'transparent' },
-    dropdownMenu: { position: 'absolute', top: 50, right: 15, width: 180, borderRadius: 12, paddingVertical: 10, backgroundColor: "#233138", elevation: 10 },
-    menuItem: { paddingVertical: 12, paddingHorizontal: 20 },
-    menuItemText: { color: "#E9EDEF", fontSize: 16 },
-
-    // Search Section
-    searchContainer: { flex: 1, backgroundColor: "#0B141B" },
-    searchHeader: { flexDirection: 'row', alignItems: 'center', padding: 15, backgroundColor: "#233138" },
-    searchInputField: { flex: 1, marginLeft: 15, fontSize: 17, color: '#E9EDEF' },
-    searchResultItem: { flexDirection: 'row', alignItems: 'center', padding: 15, borderBottomWidth: 0.5, borderBottomColor: '#233138' },
-    avatarSmall: { width: 45, height: 45, borderRadius: 22.5, justifyContent: 'center', alignItems: 'center', marginRight: 15 },
-
-    // Modals
-    emptyContainer: { flex: 1, alignItems: "center", marginTop: 150 },
-    emptyText: { color: "#8596A0", marginTop: 10, fontSize: 16 },
-    deleteOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.8)", justifyContent: "flex-end" },
-    modalCard: { backgroundColor: "#233138", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 25, paddingBottom: 40 },
-    modalTitle: { color: "#E9EDEF", fontSize: 18, fontWeight: '700', marginBottom: 20 },
-    modalOption: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-    modalOptionText: { fontSize: 16, marginLeft: 15, fontWeight: '600' }
+    title: { fontSize: 22, fontWeight: "700", color: "#fff" },
+    iconsContainer: { flexDirection: "row", gap: 20 },
+    chatItem: { flexDirection: "row", padding: 15, alignItems: "center", borderBottomWidth: 0.5 },
+    avatarContainer: { position: "relative" },
+    mainAvatar: { width: 52, height: 52, borderRadius: 26, justifyContent: "center", alignItems: "center" },
+    avatarText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+    onlineDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: "#22C55E", position: "absolute", bottom: 2, right: 0, borderWidth: 2, borderColor: "#fff" },
+    chatInfo: { flex: 1, marginLeft: 15 },
+    chatHeaderRow: { flexDirection: "row", justifyContent: "space-between" },
+    lastMsgRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    userName: { fontSize: 16, fontWeight: "600" },
+    chatTime: { fontSize: 11, color: "#94A3B8" },
+    lastMsg: { fontSize: 13, color: "#64748B", marginTop: 2, flex: 1 },
+    fab: { position: "absolute", bottom: 30, right: 20, backgroundColor: "#22C55E", width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", elevation: 5 },
+    emptyBox: { flex: 1, alignItems: "center", justifyContent: "center", marginTop: 100 },
+    emptyText: { color: "#94A3B8", marginTop: 10 },
+    modalOverlay: { flex: 1, backgroundColor: "transparent" },
+    menu: { position: "absolute", right: 10, width: 160, borderRadius: 8, elevation: 5, padding: 5, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84 },
+    menuItem: { padding: 15 },
+    searchHeader: { flexDirection: "row", alignItems: "center", padding: 10 },
+    searchInput: { flex: 1, color: "#fff", marginLeft: 15, fontSize: 18, height: 45 },
+    userItem: { flexDirection: "row", alignItems: "center", padding: 15, gap: 15 },
+    avatarSmall: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#94A3B8', justifyContent: 'center', alignItems: 'center' }
 });

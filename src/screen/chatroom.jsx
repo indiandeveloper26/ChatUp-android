@@ -13,7 +13,8 @@ import {
   SafeAreaView,
   Dimensions,
   StatusBar,
-  Animated
+  Animated,
+  Keyboard // Keyboard listener ke liye import kiya
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { ChatContext } from "../component/contexapi";
@@ -27,7 +28,6 @@ export default function ChatRoom({ route }) {
   const { id } = route.params;
   const navigation = useNavigation();
 
-  // Context Data
   const {
     messages,
     myUsername,
@@ -38,23 +38,31 @@ export default function ChatRoom({ route }) {
     typingUser,
   } = useContext(ChatContext);
 
-  // States
   const [input, setInput] = useState("");
   const [previewImg, setPreviewImg] = useState(null);
   const flatListRef = useRef();
   const sendBtnScale = useRef(new Animated.Value(1)).current;
 
-  // Active Chat Status
   useEffect(() => {
     setactivechatrom(false);
-    return () => setactivechatrom(true);
+
+    // Keyboard open hone par list ko end tak scroll karne ke liye listener
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }
+    );
+
+    return () => {
+      setactivechatrom(true);
+      keyboardDidShowListener.remove();
+    };
   }, []);
 
-  // Avatar Logic
   const firstLetter = id?.charAt(0).toUpperCase() || "?";
   const isOnline = onlineUsers.includes(id);
 
-  // Filter Messages for this specific chat
   const filteredMessages = messages.filter(
     (m) => (m.from === myUsername && m.to === id) || (m.from === id && m.to === myUsername)
   );
@@ -62,8 +70,6 @@ export default function ChatRoom({ route }) {
   const displayMessages = typingUser === id
     ? [...filteredMessages, { id: "typing", from: id, type: "typing" }]
     : filteredMessages;
-
-  // --- Functions ---
 
   const handleSend = () => {
     if (input.trim()) {
@@ -75,12 +81,10 @@ export default function ChatRoom({ route }) {
 
   const handleTyping = (text) => {
     setInput(text);
-    // Button Animation
     Animated.spring(sendBtnScale, {
       toValue: text.length > 0 ? 1.1 : 1,
       useNativeDriver: true,
     }).start();
-
     socket.emit(text.trim() ? "typing" : "stopTyping", { from: myUsername, to: id });
   };
 
@@ -140,92 +144,100 @@ export default function ChatRoom({ route }) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor="#1e293b" />
 
-      {/* Background Subtle Wallpaper */}
-      <Image
-        source={{ uri: 'https://i.pinimg.com/originals/ab/ab/60/abab600fbc968600bcc5e3478e1784c0.jpg' }}
-        style={styles.bgPattern}
-        opacity={0.04}
-      />
+      {/* Wrapper View taaki keyboard avoid sahi se kaam kare */}
+      <View style={{ flex: 1 }}>
 
-      {/* HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Icon name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
+        {/* HEADER */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.navigate("ChatList")} style={styles.backBtn}>
+            <Icon name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => navigation.navigate("partnerpremiunchoose", { user: id })}
-          style={styles.headerProfile}
-        >
-          <View style={[styles.avatar, { backgroundColor: isOnline ? "#22c55e" : "#6366f1" }]}>
-            <Text style={styles.avatarLetter}>{firstLetter}</Text>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("partnerpremiunchoose", { user: id })}
+            style={styles.headerProfile}
+          >
+            <View style={[styles.avatar, { backgroundColor: isOnline ? "#22c55e" : "#6366f1" }]}>
+              <Text style={styles.avatarLetter}>{firstLetter}</Text>
+            </View>
+            <View style={styles.headerText}>
+              <Text style={styles.headerName} numberOfLines={1}>{id}</Text>
+              <Text style={[styles.headerStatus, { color: isOnline ? "#4ade80" : "#94a3b8" }]}>
+                {isOnline ? "Online" : "Offline"}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={styles.headerIcons}>
+            <TouchableOpacity onPress={calling} style={styles.hIcon}><Icon name="videocam-outline" size={24} color="#fff" /></TouchableOpacity>
+            <TouchableOpacity onPress={audioo} style={styles.hIcon}><Icon name="call-outline" size={22} color="#fff" /></TouchableOpacity>
           </View>
-          <View style={styles.headerText}>
-            <Text style={styles.headerName} numberOfLines={1}>{id}</Text>
-            <Text style={[styles.headerStatus, { color: isOnline ? "#4ade80" : "#94a3b8" }]}>
-              {isOnline ? "Online" : "Offline"}
-            </Text>
-          </View>
-        </TouchableOpacity>
-
-        <View style={styles.headerIcons}>
-          <TouchableOpacity onPress={calling} style={styles.hIcon}><Icon name="videocam-outline" size={24} color="#fff" /></TouchableOpacity>
-          <TouchableOpacity onPress={audioo} style={styles.hIcon}><Icon name="call-outline" size={22} color="#fff" /></TouchableOpacity>
         </View>
-      </View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : null}
-        keyboardVerticalOffset={90}
-      >
-        <FlatList
-          ref={flatListRef}
-          data={displayMessages}
-          renderItem={renderItem}
-          keyExtractor={(_, index) => index.toString()}
-          contentContainerStyle={styles.listContent}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+        <Image
+          source={{ uri: 'https://i.pinimg.com/originals/ab/ab/60/abab600fbc968600bcc5e3478e1784c0.jpg' }}
+          style={styles.bgPattern}
+          opacity={0.04}
         />
 
-        {/* INPUT BAR */}
-        <View style={styles.inputArea}>
-          <View style={styles.inputContainer}>
-            <TouchableOpacity onPress={() => { }} style={styles.utilBtn}>
-              <Icon name="happy-outline" size={24} color="#94a3b8" />
-            </TouchableOpacity>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          // Android ke liye null ya height use karein, iOS ke liye padding
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          // Header ki height ke barabar offset de taaki input bar na dabe
+          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+        >
+          <FlatList
+            ref={flatListRef}
+            data={displayMessages}
+            renderItem={renderItem}
+            keyExtractor={(_, index) => index.toString()}
+            contentContainerStyle={styles.listContent}
+            // Jab content badhe toh automatically scroll kare niche
+            onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+            // Jab layout change ho (keyboard khule) tab scroll kare
+            onLayout={() => flatListRef.current?.scrollToEnd({ animated: true })}
+          />
 
-            <TextInput
-              placeholder="Message..."
-              value={input}
-              onChangeText={handleTyping}
-              placeholderTextColor="#64748b"
-              style={styles.textInput}
-              multiline
-            />
+          {/* INPUT BAR */}
+          <View style={styles.inputArea}>
+            <View style={styles.inputContainer}>
+              <TouchableOpacity style={styles.utilBtn}>
+                <Icon name="happy-outline" size={24} color="#94a3b8" />
+              </TouchableOpacity>
 
-            <TouchableOpacity onPress={pickImage} style={styles.utilBtn}>
-              <Icon name="camera-outline" size={24} color="#94a3b8" />
-            </TouchableOpacity>
+              <TextInput
+                placeholder="Message..."
+                value={input}
+                onChangeText={handleTyping}
+                placeholderTextColor="#64748b"
+                style={styles.textInput}
+                multiline
+              />
+
+              <TouchableOpacity onPress={pickImage} style={styles.utilBtn}>
+                <Icon name="camera-outline" size={24} color="#94a3b8" />
+              </TouchableOpacity>
+            </View>
+
+            <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
+              <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
+                <Icon name={input.trim() ? "send" : "mic"} color="#fff" size={20} />
+              </TouchableOpacity>
+            </Animated.View>
           </View>
+        </KeyboardAvoidingView>
+      </View>
 
-          <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
-            <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
-              <Icon name={input.trim() ? "send" : "mic"} color="#fff" size={20} />
-            </TouchableOpacity>
-          </Animated.View>
+      {/* FULL IMAGE MODAL */}
+      <Modal transparent visible={!!previewImg} animationType="fade">
+        <View style={styles.previewContainer}>
+          <TouchableOpacity style={styles.closeModal} onPress={() => setPreviewImg(null)}>
+            <Icon name="close" size={35} color="#fff" />
+          </TouchableOpacity>
+          <Image source={{ uri: previewImg }} style={styles.fullImage} resizeMode="contain" />
         </View>
-
-        {/* FULL IMAGE MODAL */}
-        <Modal transparent visible={!!previewImg} animationType="fade">
-          <View style={styles.previewContainer}>
-            <TouchableOpacity style={styles.closeModal} onPress={() => setPreviewImg(null)}>
-              <Icon name="close" size={35} color="#fff" />
-            </TouchableOpacity>
-            <Image source={{ uri: previewImg }} style={styles.fullImage} resizeMode="contain" />
-          </View>
-        </Modal>
-      </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -236,12 +248,11 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingTop: 45,
+    paddingTop: Platform.OS === 'ios' ? 10 : StatusBar.currentHeight + 10,
     paddingBottom: 12,
     paddingHorizontal: 15,
     backgroundColor: "#1e293b",
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#334155",
+    zIndex: 10,
   },
   backBtn: { paddingRight: 10 },
   headerProfile: { flex: 1, flexDirection: "row", alignItems: "center" },
@@ -264,7 +275,12 @@ const styles = StyleSheet.create({
   meta: { flexDirection: "row", alignSelf: "flex-end", marginTop: 4, alignItems: "center" },
   time: { fontSize: 10, color: "rgba(255,255,255,0.5)" },
 
-  inputArea: { flexDirection: "row", padding: 10, alignItems: "flex-end" },
+  inputArea: {
+    flexDirection: "row",
+    padding: 10,
+    alignItems: "flex-end",
+    backgroundColor: "#0f172a" // Background zaroori hai taaki list piche dikhe
+  },
   inputContainer: {
     flex: 1,
     flexDirection: "row",

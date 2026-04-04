@@ -1,27 +1,13 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useColorScheme } from "react-native";
+import { useColorScheme, View, StyleSheet, Platform, Dimensions } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 
 import ChatListNew from "../screen/newcahtlist";
-import PaymentScreen from "../component/payment";
-import Notification from "../component/payment";
-import SearchBar from "../sub-componet/searchbar";
-import EnterPasswordScreen from "../screen/passcrate";
-import CreatePasswordScreen from "../screen/passwordscrren";
-import VerifyPasswordScreen from "../screen/passwordscrren";
-import verfypass from "../screen/verfypass";
-import TestPaymentScreen from "../component/payment";
-import payment from "../component/payment";
-import profile from "../component/profile";
 import ProfileScreen from "../component/profile";
-import AdsScreen from "../component/ads";
-import DummyAdsScreen from "../component/ads";
-import AnimatedAdsScreen from "../component/ads";
-import StackNavigator from "./stack";
-// import PopupAd from "../component/ads";
 
 const Tab = createBottomTabNavigator();
+const { width } = Dimensions.get('window');
 
 export default function BottomTabNavigator() {
     const scheme = useColorScheme();
@@ -33,40 +19,49 @@ export default function BottomTabNavigator() {
             screenOptions={({ route }) => ({
                 headerShown: false,
                 tabBarShowLabel: true,
+
+                // --- RESPONSIVE & NON-BLOCKING STYLE ---
                 tabBarStyle: {
-                    backgroundColor: isDark ? "#0F172A" : "#075E54",
+                    backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
                     borderTopWidth: 0,
-                    height: 60,
-                    paddingBottom: 5,
-                    elevation: 8,
+                    // Height dynamic rakhi hai taaki content na chhupe
+                    height: Platform.OS === 'ios' ? 85 : 65,
+                    paddingBottom: Platform.OS === 'ios' ? 25 : 10,
+                    paddingTop: 10,
+                    elevation: 20,
                     shadowColor: "#000",
-                    shadowOpacity: 0.3,
-                    shadowOffset: { width: 0, height: -2 },
-                    shadowRadius: 4,
+                    shadowOpacity: 0.1,
+                    shadowOffset: { width: 0, height: -5 },
+                    shadowRadius: 15,
+                    // Neeche se gap hataya hai taaki content overlap na ho
+                    position: 'relative',
                 },
+
                 tabBarLabelStyle: {
                     fontSize: 12,
-                    fontWeight: "600",
-                    marginBottom: 4,
+                    fontWeight: "700",
+                    fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
                 },
-                tabBarActiveTintColor: isDark ? "#22C55E" : "#fff",
-                tabBarInactiveTintColor: isDark ? "#94A3B8" : "#D1D5DB",
-                tabBarIcon: ({ focused, color, size }) => {
-                    let iconName;
 
+                tabBarActiveTintColor: isDark ? "#6366F1" : "#4F46E5",
+                tabBarInactiveTintColor: isDark ? "#64748B" : "#94A3B8",
+
+                tabBarIcon: ({ focused, color }) => {
+                    let iconName;
                     if (route.name === "chatlist") {
-                        iconName = focused ? "chatbubble" : "chatbubble-outline";
-                    } else if (route.name === "Status") {
-                        iconName = focused ? "ellipse" : "ellipse-outline";
+                        iconName = focused ? "chatbubbles" : "chatbubbles-outline";
                     } else if (route.name === "Profile") {
-                        iconName = focused ? "person" : "person-outline";
+                        iconName = focused ? "person-circle" : "person-circle-outline";
                     }
 
-                    return <Icon name={iconName} size={24} color={color} />;
+                    return (
+                        <View style={focused ? styles.activeIconContainer : null}>
+                            <Icon name={iconName} size={focused ? 26 : 24} color={color} />
+                        </View>
+                    );
                 },
             })}
         >
-            {/* Chats */}
             <Tab.Screen
                 name="chatlist"
                 component={ChatListNew}
@@ -75,24 +70,6 @@ export default function BottomTabNavigator() {
                 }}
             />
 
-
-            {/* 
-            <Tab.Screen
-                name="pass"
-                component={CreatePasswordScreen}
-                options={{
-                    tabBarLabel: "cratepasss",
-                }}
-            /> */}
-            {/* <Tab.Screen
-                name="verfy"
-                component={PopupAd}
-                options={{
-                    tabBarLabel: "verifycratepasss",
-                }}
-            /> */}
-
-            {/* Profile */}
             <Tab.Screen
                 name="Profile"
                 component={ProfileScreen}
@@ -101,7 +78,14 @@ export default function BottomTabNavigator() {
                 }}
             />
         </Tab.Navigator>
-
-
     );
 }
+
+const styles = StyleSheet.create({
+    activeIconContainer: {
+        // Halka sa scale up effect bina layout bigade
+        transform: [{ scale: 1.1 }],
+        alignItems: 'center',
+        justifyContent: 'center',
+    }
+});
