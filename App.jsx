@@ -105,8 +105,8 @@ function MainApp({ children }) {
   return (
     <NavigationContainer theme={MyTheme}>
       <AppStateRedirector>
-        {cureentscren === 'Home' || cureentscren === "ChatRoom" ? null : <WhatsApplayout />}
-        {/* {login && showPopupAd && <PopupAd />}  */}
+        {/* {cureentscren === 'Home' || cureentscren === "ChatRoom" ? null : <WhatsApplayout />}
+        {login && showPopupAd && <PopupAd />}  */}
 
         <Stack.Navigator
           screenOptions={{

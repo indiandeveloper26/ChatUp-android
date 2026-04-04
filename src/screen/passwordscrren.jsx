@@ -1,194 +1,45 @@
-// import React, { useContext, useState } from "react";
-// import {
-//   View,
-//   Text,
-//   TextInput,
-//   TouchableOpacity,
-//   StyleSheet,
-//   Alert,
-//   KeyboardAvoidingView,
-//   Platform,
-// } from "react-native";
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-// import Icon from "react-native-vector-icons/Ionicons";
-// import { ChatContext } from "../component/contexapi";
-// import { useNavigation } from "@react-navigation/native";
-
-// export default function CreatePasswordScreen({ navigation }) {
-//   const [password, setPassword] = useState("");
-//   const [verifyPassword, setVerifyPassword] = useState("");
-//   const [showPassword, setShowPassword] = useState(false);
-//   const [showVerify, setShowVerify] = useState(false);
-
-//   let { setlogin } = useContext(ChatContext)
-
-//   let navigationn = useNavigation()
-
-//   const savePassword = async () => {
-//     if (!password.trim() || !verifyPassword.trim()) {
-//       Alert.alert("Error", "Please fill both fields");
-//       return;
-//     }
-//     if (password !== verifyPassword) {
-//       Alert.alert("Error", "Passwords do not match");
-//       return;
-//     }
-
-//     await AsyncStorage.setItem("userPassword", password);
-//     await AsyncStorage.setItem("login", "true");
-//     Alert.alert("Success", "Password created successfully");
-//     navigationn.navigate('ChatList')
-
-//     setlogin(true)
-//   };
-
-//   return (
-//     <View style={styles.bg}>
-//       <KeyboardAvoidingView
-//         style={styles.container}
-//         behavior={Platform.OS === "ios" ? "padding" : undefined}
-//       >
-//         <View style={styles.card}>
-//           <Text style={styles.title}>Create Password</Text>
-
-//           {/* Password Input */}
-//           <View style={styles.inputContainer}>
-//             <TextInput
-//               placeholder="Enter password"
-//               placeholderTextColor="#AAA"
-//               secureTextEntry={!showPassword}
-//               style={styles.input}
-//               value={password}
-//               onChangeText={setPassword}
-//             />
-//             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-//               <Icon
-//                 name={showPassword ? "eye-off" : "eye"}
-//                 size={22}
-//                 color="#888"
-//               />
-//             </TouchableOpacity>
-//           </View>
-
-//           {/* Verify Password */}
-//           <View style={styles.inputContainer}>
-//             <TextInput
-//               placeholder="Verify password"
-//               placeholderTextColor="#AAA"
-//               secureTextEntry={!showVerify}
-//               style={styles.input}
-//               value={verifyPassword}
-//               onChangeText={setVerifyPassword}
-//             />
-//             <TouchableOpacity onPress={() => setShowVerify(!showVerify)}>
-//               <Icon
-//                 name={showVerify ? "eye-off" : "eye"}
-//                 size={22}
-//                 color="#888"
-//               />
-//             </TouchableOpacity>
-//           </View>
-
-//           <TouchableOpacity style={styles.button} onPress={savePassword}>
-//             <Text style={styles.buttonText}>Create</Text>
-//           </TouchableOpacity>
-//         </View>
-//       </KeyboardAvoidingView>
-//     </View>
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   bg: {
-//     flex: 1,
-//     backgroundColor: "#121212", // Solid dark background
-//   },
-//   container: {
-//     flex: 1,
-//     justifyContent: "center",
-//     padding: 20,
-//   },
-//   card: {
-//     width: "100%",
-//     backgroundColor: "#1E1E1E",
-//     borderRadius: 20,
-//     padding: 25,
-//     shadowColor: "#000",
-//     shadowOpacity: 0.3,
-//     shadowOffset: { width: 0, height: 4 },
-//     shadowRadius: 10,
-//     elevation: 6,
-//   },
-//   title: {
-//     fontSize: 26,
-//     fontWeight: "bold",
-//     color: "#fff",
-//     marginBottom: 25,
-//     textAlign: "center",
-//   },
-//   inputContainer: {
-//     flexDirection: "row",
-//     alignItems: "center",
-//     backgroundColor: "#2B2B2B",
-//     borderRadius: 12,
-//     paddingHorizontal: 15,
-//     marginBottom: 18,
-//   },
-//   input: {
-//     flex: 1,
-//     height: 50,
-//     color: "#fff",
-//   },
-//   button: {
-//     backgroundColor: "#0FBCF9",
-//     paddingVertical: 14,
-//     borderRadius: 15,
-//     alignItems: "center",
-//     marginTop: 10,
-//   },
-//   buttonText: {
-//     color: "#fff",
-//     fontSize: 17,
-//     fontWeight: "bold",
-//   },
-// });
-
-
-
-
-
-
-
-
 import React, { useContext, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StatusBar,
+  Dimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Icon from "react-native-vector-icons/Ionicons";
-import { ChatContext } from "../component/contexapi";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import LinearGradient from "react-native-linear-gradient";
+import { TextInput, Surface, Provider as PaperProvider } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
+import { ChatContext } from "../component/contexapi";
 
-export default function CreatePasswordScreen({ navigation }) {
+const { width } = Dimensions.get("window");
+
+export default function CreatePasswordScreen() {
   const [password, setPassword] = useState("");
   const [verifyPassword, setVerifyPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showVerify, setShowVerify] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  let { setlogin } = useContext(ChatContext);
-  let navigationn = useNavigation();
+  const { setlogin } = useContext(ChatContext);
+  const navigation = useNavigation();
 
-  // ✅ Save password handler
+  // Branding Colors
+  const primaryColor = "#6366F1"; // Modern Indigo
+  const secondaryColor = "#A855F7"; // Purple
+
   const savePassword = async () => {
     if (!password.trim() || !verifyPassword.trim()) {
-      Alert.alert("Error", "Please fill both fields");
+      setErrors({
+        password: !password.trim() ? "Required" : null,
+        verify: !verifyPassword.trim() ? "Required" : null,
+      });
       return;
     }
     if (password !== verifyPassword) {
@@ -196,142 +47,152 @@ export default function CreatePasswordScreen({ navigation }) {
       return;
     }
 
-    await AsyncStorage.setItem("userPassword", password);
-    await AsyncStorage.setItem("login", "true");
-    Alert.alert("Success", "Password created successfully");
-    navigationn.navigate("ChatList");
-    setlogin(true);
+    try {
+      await AsyncStorage.setItem("userPassword", password);
+      await AsyncStorage.setItem("login", "true");
+      Alert.alert("Success", "Security lock established.");
+      setlogin(true);
+      navigation.navigate("ChatList");
+    } catch (e) {
+      Alert.alert("Error", "Failed to save security key.");
+    }
   };
 
-  // ✅ Skip password handler
   const skipPassword = async () => {
-    await AsyncStorage.setItem("login", "true"); // Optional: mark login
-    navigationn.navigate("ChatList");
+    await AsyncStorage.setItem("login", "true");
     setlogin(true);
+    navigation.navigate("ChatList");
   };
 
   return (
-    <View style={styles.bg}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <View style={styles.card}>
-          <Text style={styles.title}>Create Password</Text>
+    <PaperProvider>
+      <View style={styles.container}>
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <TextInput
-              placeholder="Enter password"
-              placeholderTextColor="#AAA"
-              secureTextEntry={!showPassword}
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Icon
-                name={showPassword ? "eye-off" : "eye"}
-                size={22}
-                color="#888"
-              />
-            </TouchableOpacity>
-          </View>
+        <LinearGradient
+          colors={["#0F172A", "#1E1E2E"]}
+          style={styles.gradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+          >
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {/* Security Header */}
+              <View style={styles.header}>
+                <View style={styles.iconGlow}>
+                  <Icon name="shield-lock-outline" size={55} color="#fff" />
+                </View>
+                <Text style={styles.brandTitle}>SECURITY</Text>
+                <Text style={styles.brandSubtitle}>Establish Your Access Key</Text>
+              </View>
 
-          {/* Verify Password */}
-          <View style={styles.inputContainer}>
-            <TextInput
-              placeholder="Verify password"
-              placeholderTextColor="#AAA"
-              secureTextEntry={!showVerify}
-              style={styles.input}
-              value={verifyPassword}
-              onChangeText={setVerifyPassword}
-            />
-            <TouchableOpacity onPress={() => setShowVerify(!showVerify)}>
-              <Icon
-                name={showVerify ? "eye-off" : "eye"}
-                size={22}
-                color="#888"
-              />
-            </TouchableOpacity>
-          </View>
+              {/* Glassmorphism Card */}
+              <Surface style={styles.glassCard}>
+                <Text style={styles.loginHeader}>App Lock Setup</Text>
 
-          {/* Create Button */}
-          <TouchableOpacity style={styles.button} onPress={savePassword}>
-            <Text style={styles.buttonText}>Create</Text>
-          </TouchableOpacity>
+                <TextInput
+                  label="Enter Password"
+                  mode="flat"
+                  value={password}
+                  secureTextEntry={!showPassword}
+                  onChangeText={(t) => {
+                    setPassword(t);
+                    if (errors.password) setErrors({ ...errors, password: null });
+                  }}
+                  error={!!errors.password}
+                  left={<TextInput.Icon icon="form-textbox-password" color="#94A3B8" />}
+                  right={
+                    <TextInput.Icon
+                      icon={showPassword ? "eye-off" : "eye"}
+                      color="#94A3B8"
+                      onPress={() => setShowPassword(!showPassword)}
+                    />
+                  }
+                  style={styles.inputStyle}
+                  activeUnderlineColor={primaryColor}
+                  textColor="#fff"
+                />
 
-          {/* Skip Button */}
-          <TouchableOpacity style={styles.skipButton} onPress={skipPassword}>
-            <Text style={styles.skipText}>Skip</Text>
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
-    </View>
+                <TextInput
+                  label="Verify Password"
+                  mode="flat"
+                  value={verifyPassword}
+                  secureTextEntry={!showVerify}
+                  onChangeText={(t) => {
+                    setVerifyPassword(t);
+                    if (errors.verify) setErrors({ ...errors, verify: null });
+                  }}
+                  error={!!errors.verify}
+                  left={<TextInput.Icon icon="check-shield-outline" color="#94A3B8" />}
+                  right={
+                    <TextInput.Icon
+                      icon={showVerify ? "eye-off" : "eye"}
+                      color="#94A3B8"
+                      onPress={() => setShowVerify(!showVerify)}
+                    />
+                  }
+                  style={[styles.inputStyle, { marginTop: 10 }]}
+                  activeUnderlineColor={primaryColor}
+                  textColor="#fff"
+                />
+
+                {/* Create Button */}
+                <TouchableOpacity activeOpacity={0.9} onPress={savePassword} style={styles.btnContainer}>
+                  <LinearGradient
+                    colors={[primaryColor, secondaryColor]}
+                    style={styles.loginBtn}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                  >
+                    <Text style={styles.loginBtnText}>ACTIVATE LOCK</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+
+                {/* Skip Button */}
+                <TouchableOpacity style={styles.skipBtn} onPress={skipPassword}>
+                  <Text style={styles.skipBtnText}>I'll setup later (Skip)</Text>
+                </TouchableOpacity>
+              </Surface>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </LinearGradient>
+      </View>
+    </PaperProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  bg: {
-    flex: 1,
-    backgroundColor: "#121212",
+  container: { flex: 1 },
+  gradient: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: "center", padding: 25 },
+  header: { alignItems: "center", marginBottom: 35 },
+  iconGlow: {
+    width: 90, height: 90, borderRadius: 45,
+    backgroundColor: "rgba(99, 102, 241, 0.15)",
+    justifyContent: "center", alignItems: "center",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.2)",
+    marginBottom: 15,
   },
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 20,
+  brandTitle: { fontSize: 42, fontWeight: "900", color: "#fff", letterSpacing: 6 },
+  brandSubtitle: { fontSize: 14, color: "rgba(255,255,255,0.6)", fontWeight: "400", textTransform: 'uppercase' },
+  glassCard: {
+    borderRadius: 35, padding: 30, width: "100%",
+    backgroundColor: "rgba(30, 41, 59, 0.7)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    elevation: 10,
   },
-  card: {
-    width: "100%",
-    backgroundColor: "#1E1E1E",
-    borderRadius: 20,
-    padding: 25,
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 25,
-    textAlign: "center",
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#2B2B2B",
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    marginBottom: 18,
-  },
-  input: {
-    flex: 1,
-    height: 50,
-    color: "#fff",
-  },
-  button: {
-    backgroundColor: "#0FBCF9",
-    paddingVertical: 14,
-    borderRadius: 15,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 17,
-    fontWeight: "bold",
-  },
-  skipButton: {
-    marginTop: 15,
-    alignItems: "center",
-  },
-  skipText: {
-    color: "#0FBCF9",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+  loginHeader: { fontSize: 22, fontWeight: "700", color: "#fff", marginBottom: 25, textAlign: "center" },
+  inputStyle: { backgroundColor: "transparent", fontSize: 16 },
+  btnContainer: { marginTop: 25 },
+  loginBtn: { height: 60, borderRadius: 18, justifyContent: "center", alignItems: "center" },
+  loginBtnText: { color: "#fff", fontSize: 16, fontWeight: "bold", letterSpacing: 2 },
+  skipBtn: { marginTop: 20, alignItems: "center", padding: 10 },
+  skipBtnText: { color: "rgba(255,255,255,0.5)", fontSize: 14, textDecorationLine: 'underline' },
 });

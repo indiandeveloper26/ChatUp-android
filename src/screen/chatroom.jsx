@@ -12,20 +12,22 @@ import {
   Modal,
   SafeAreaView,
   Dimensions,
-  Alert,
+  StatusBar,
+  Animated
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { ChatContext } from "../component/contexapi";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useNavigation } from "@react-navigation/native";
 
-const { width, height } = Dimensions.get("window");
-const AVATAR_SIZE = Math.round(width * 0.12);
+const { width } = Dimensions.get("window");
+const AVATAR_SIZE = 42;
 
 export default function ChatRoom({ route }) {
   const { id } = route.params;
   const navigation = useNavigation();
 
+  // Context Data
   const {
     messages,
     myUsername,
@@ -36,329 +38,248 @@ export default function ChatRoom({ route }) {
     typingUser,
   } = useContext(ChatContext);
 
+  // States
   const [input, setInput] = useState("");
   const [previewImg, setPreviewImg] = useState(null);
   const flatListRef = useRef();
+  const sendBtnScale = useRef(new Animated.Value(1)).current;
 
+  // Active Chat Status
   useEffect(() => {
     setactivechatrom(false);
     return () => setactivechatrom(true);
   }, []);
 
-  const avatarColors = [
-    "#25D366", "#34B7F1", "#F59E0B", "#EF4444",
-    "#8B5CF6", "#EC4899", "#14B8A6", "#F97316",
-  ];
+  // Avatar Logic
+  const firstLetter = id?.charAt(0).toUpperCase() || "?";
+  const isOnline = onlineUsers.includes(id);
 
-  const getAvatarColor = (name = "") => {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return avatarColors[Math.abs(hash) % avatarColors.length];
-  };
-
-  const firstLetter = id?.charAt(0).toUpperCase();
-  const bgColor = getAvatarColor(id);
-
-  const filtered = messages.filter(
-    (m) =>
-      (m.from === myUsername && m.to === id) ||
-      (m.from === id && m.to === myUsername)
+  // Filter Messages for this specific chat
+  const filteredMessages = messages.filter(
+    (m) => (m.from === myUsername && m.to === id) || (m.from === id && m.to === myUsername)
   );
 
-  const displayMessages =
-    typingUser === id
-      ? [...filtered, { id: "typing", from: id, message: "" }]
-      : filtered;
+  const displayMessages = typingUser === id
+    ? [...filteredMessages, { id: "typing", from: id, type: "typing" }]
+    : filteredMessages;
 
-  useEffect(() => {
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  }, [displayMessages]);
+  // --- Functions ---
 
   const handleSend = () => {
     if (input.trim()) {
       sendMessage(id, input.trim(), "text");
       setInput("");
+      socket.emit("stopTyping", { from: myUsername, to: id });
     }
   };
 
   const handleTyping = (text) => {
     setInput(text);
-    if (text.trim()) {
-      socket.emit("typing", { from: myUsername, to: id });
-    } else {
-      socket.emit("stopTyping", { from: myUsername, to: id });
-    }
+    // Button Animation
+    Animated.spring(sendBtnScale, {
+      toValue: text.length > 0 ? 1.1 : 1,
+      useNativeDriver: true,
+    }).start();
+
+    socket.emit(text.trim() ? "typing" : "stopTyping", { from: myUsername, to: id });
   };
 
   const pickImage = () => {
-    launchImageLibrary(
-      { mediaType: "photo", includeBase64: true, quality: 0.7 },
-      (res) => {
-        if (res.assets?.[0]) {
-          sendMessage(
-            id,
-            "data:image/jpeg;base64," + res.assets[0].base64,
-            "image"
-          );
-        }
+    launchImageLibrary({ mediaType: "photo", includeBase64: true, quality: 0.7 }, (res) => {
+      if (res.assets?.[0]) {
+        sendMessage(id, "data:image/jpeg;base64," + res.assets[0].base64, "image");
       }
-    );
+    });
   };
 
-  const generateUserID = () => {
-    let idd = myUsername + id;
-    let final = Date.now();
-    return idd + final;
-  };
-  let idd = generateUserID();
-
-  const calling = async () => {
-    try {
-      socket.emit("call-user", {
-        from: myUsername,
-        to: id,
-        callType: "video",
-        roomId: idd,
-      });
-      navigation.navigate("videoscreen", {
-        to: id,
-        callType: "video",
-        from: myUsername,
-        roomid: idd,
-      });
-    } catch (error) {
-      console.log(error);
-    }
+  const calling = () => {
+    let idd = myUsername + id + Date.now();
+    socket.emit("call-user", { from: myUsername, to: id, callType: "video", roomId: idd });
+    navigation.navigate("videoscreen", { to: id, callType: "video", from: myUsername, roomid: idd });
   };
 
-  const audioo = async () => {
-
-    try {
-      socket.emit("call-user", {
-        from: myUsername,
-        to: id,
-        callType: "audio",
-      });
-      navigation.navigate("AudioCall", {
-        toUser: id,
-        callType: "audio",
-        from: myUsername,
-      });
-    } catch (error) {
-      console.log(error);
-    }
+  const audioo = () => {
+    socket.emit("call-user", { from: myUsername, to: id, callType: "audio" });
+    navigation.navigate("AudioCall", { toUser: id, callType: "audio", from: myUsername });
   };
 
   const renderItem = ({ item }) => {
     const isMine = item.from === myUsername;
-    const isTyping = item.id === "typing";
+    const isTyping = item.type === "typing";
 
     return (
-      <View
-        style={[
-          styles.messageBubble,
-          isMine ? styles.rightBubble : styles.leftBubble,
-        ]}
-      >
-        {isTyping ? (
-          <View style={styles.typingDots}>
-            <View style={styles.dot} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
-          </View>
-        ) : item.type === "image" ? (
-          <TouchableOpacity onPress={() => setPreviewImg(item.message)}>
-            <Image source={{ uri: item.message }} style={styles.imageMessage} />
-          </TouchableOpacity>
-        ) : (
-          <Text style={[styles.messageText, isMine && { color: "#fff" }]}>
-            {item.message}
-          </Text>
-        )}
+      <View style={[styles.msgWrapper, isMine ? { alignItems: "flex-end" } : { alignItems: "flex-start" }]}>
+        <View style={[styles.bubble, isMine ? styles.myBubble : styles.theirBubble]}>
+          {isTyping ? (
+            <Text style={styles.typingText}>typing...</Text>
+          ) : item.type === "image" ? (
+            <TouchableOpacity onPress={() => setPreviewImg(item.message)}>
+              <Image source={{ uri: item.message }} style={styles.imageMsg} />
+            </TouchableOpacity>
+          ) : (
+            <Text style={[styles.msgText, { color: isMine ? "#fff" : "#f1f5f9" }]}>{item.message}</Text>
+          )}
 
-        {!isTyping && isMine && (
-          <Text style={styles.statusText}>
-            {item.seen ? "✓✓ Seen" : "✓ Sent"}
-          </Text>
-        )}
+          <View style={styles.meta}>
+            <Text style={styles.time}>10:45 PM</Text>
+            {isMine && !isTyping && (
+              <Icon
+                name={item.seen ? "checkmark-done" : "checkmark"}
+                size={15}
+                color={item.seen ? "#38bdf8" : "#94a3b8"}
+                style={{ marginLeft: 4 }}
+              />
+            )}
+          </View>
+        </View>
       </View>
     );
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0f172a" }}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-      >
-        {/* HEADER */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.navigate("ChatList")}>
-            <Icon name="arrow-back" size={26} color="#fff" />
-          </TouchableOpacity>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor="#1e293b" />
 
-          <View style={[styles.avatarCircle, { backgroundColor: bgColor }]}>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate("partnerpremiunchoose", { user: id })
-              }
-            >
-              <Text style={styles.avatarLetter}>{firstLetter}</Text>
-            </TouchableOpacity>
+      {/* Background Subtle Wallpaper */}
+      <Image
+        source={{ uri: 'https://i.pinimg.com/originals/ab/ab/60/abab600fbc968600bcc5e3478e1784c0.jpg' }}
+        style={styles.bgPattern}
+        opacity={0.04}
+      />
+
+      {/* HEADER */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Icon name="arrow-back" size={24} color="#fff" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => navigation.navigate("partnerpremiunchoose", { user: id })}
+          style={styles.headerProfile}
+        >
+          <View style={[styles.avatar, { backgroundColor: isOnline ? "#22c55e" : "#6366f1" }]}>
+            <Text style={styles.avatarLetter}>{firstLetter}</Text>
           </View>
-
-          <View style={{ flex: 1, marginLeft: 8 }}>
-            <Text style={styles.headerName}>{id}</Text>
-            <Text
-              style={[
-                styles.headerStatus,
-                onlineUsers.includes(id)
-                  ? { color: "#4ADE80" }
-                  : { color: "#9CA3AF" },
-              ]}
-            >
-              {onlineUsers.includes(id) ? "Online" : "Offline"}
+          <View style={styles.headerText}>
+            <Text style={styles.headerName} numberOfLines={1}>{id}</Text>
+            <Text style={[styles.headerStatus, { color: isOnline ? "#4ade80" : "#94a3b8" }]}>
+              {isOnline ? "Online" : "Offline"}
             </Text>
           </View>
+        </TouchableOpacity>
 
-          <TouchableOpacity onPress={calling} style={{ marginRight: 16 }}>
-            <Icon name="videocam" size={24} color="#22C55E" />
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={audioo} style={{ marginRight: 8 }}>
-            <Icon name="call" size={22} color="#22C55E" />
-          </TouchableOpacity>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity onPress={calling} style={styles.hIcon}><Icon name="videocam-outline" size={24} color="#fff" /></TouchableOpacity>
+          <TouchableOpacity onPress={audioo} style={styles.hIcon}><Icon name="call-outline" size={22} color="#fff" /></TouchableOpacity>
         </View>
+      </View>
 
-        {/* CHAT LIST */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : null}
+        keyboardVerticalOffset={90}
+      >
         <FlatList
           ref={flatListRef}
           data={displayMessages}
           renderItem={renderItem}
-          keyExtractor={(item, index) => item?.id || index.toString()}
-          contentContainerStyle={{ padding: 10, flexGrow: 1, justifyContent: "flex-end" }}
-          keyboardShouldPersistTaps="handled"
+          keyExtractor={(_, index) => index.toString()}
+          contentContainerStyle={styles.listContent}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
         />
 
-        {/* INPUT */}
-        <View style={styles.inputBar}>
-          <TouchableOpacity onPress={pickImage}>
-            <Icon name="image" size={26} color="#22C55E" />
-          </TouchableOpacity>
+        {/* INPUT BAR */}
+        <View style={styles.inputArea}>
+          <View style={styles.inputContainer}>
+            <TouchableOpacity onPress={() => { }} style={styles.utilBtn}>
+              <Icon name="happy-outline" size={24} color="#94a3b8" />
+            </TouchableOpacity>
 
-          <TextInput
-            placeholder="Message..."
-            value={input}
-            onChangeText={handleTyping}
-            placeholderTextColor="#A1A1AA"
-            style={styles.textInput}
-          />
+            <TextInput
+              placeholder="Message..."
+              value={input}
+              onChangeText={handleTyping}
+              placeholderTextColor="#64748b"
+              style={styles.textInput}
+              multiline
+            />
 
-          <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
-            <Icon name="send" color="#fff" size={18} />
-          </TouchableOpacity>
+            <TouchableOpacity onPress={pickImage} style={styles.utilBtn}>
+              <Icon name="camera-outline" size={24} color="#94a3b8" />
+            </TouchableOpacity>
+          </View>
+
+          <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
+            <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
+              <Icon name={input.trim() ? "send" : "mic"} color="#fff" size={20} />
+            </TouchableOpacity>
+          </Animated.View>
         </View>
 
-        {/* IMAGE PREVIEW */}
-        <Modal transparent visible={!!previewImg}>
-          <TouchableOpacity
-            style={styles.previewWrapper}
-            onPress={() => setPreviewImg(null)}
-          >
-            <Image source={{ uri: previewImg }} style={styles.previewImage} />
-          </TouchableOpacity>
+        {/* FULL IMAGE MODAL */}
+        <Modal transparent visible={!!previewImg} animationType="fade">
+          <View style={styles.previewContainer}>
+            <TouchableOpacity style={styles.closeModal} onPress={() => setPreviewImg(null)}>
+              <Icon name="close" size={35} color="#fff" />
+            </TouchableOpacity>
+            <Image source={{ uri: previewImg }} style={styles.fullImage} resizeMode="contain" />
+          </View>
         </Modal>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: "#0f172a" },
+  bgPattern: { ...StyleSheet.absoluteFillObject },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.04,
-    backgroundColor: "#18181B",
-    marginTop: Platform.OS === "android" ? 0 : 0,
-    marginTop: 29,
+    paddingTop: 45,
+    paddingBottom: 12,
+    paddingHorizontal: 15,
+    backgroundColor: "#1e293b",
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#334155",
   },
-  avatarCircle: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarLetter: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: AVATAR_SIZE * 0.5,
-  },
-  headerName: { color: "#fff", fontSize: width * 0.045, fontWeight: "600" },
-  headerStatus: { fontSize: width * 0.03, marginTop: 2 },
+  backBtn: { paddingRight: 10 },
+  headerProfile: { flex: 1, flexDirection: "row", alignItems: "center" },
+  avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: 21, justifyContent: "center", alignItems: "center" },
+  avatarLetter: { color: "#fff", fontWeight: "bold", fontSize: 18 },
+  headerText: { marginLeft: 12 },
+  headerName: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  headerStatus: { fontSize: 11, fontWeight: "500" },
+  headerIcons: { flexDirection: "row" },
+  hIcon: { paddingHorizontal: 10 },
 
-  messageBubble: {
-    maxWidth: width * 0.75,
-    padding: width * 0.03,
-    marginVertical: height * 0.005,
-    borderRadius: 14,
-  },
-  leftBubble: {
-    alignSelf: "flex-start",
-    backgroundColor: "#262626",
-    borderBottomLeftRadius: 0,
-  },
-  rightBubble: {
-    alignSelf: "flex-end",
-    backgroundColor: "#22C55E",
-    borderBottomRightRadius: 0,
-  },
-  messageText: { fontSize: width * 0.038, color: "#eee" },
-  statusText: {
-    textAlign: "right",
-    fontSize: width * 0.028,
-    marginTop: 3,
-    color: "#E5E5E5",
-  },
-  imageMessage: { width: width * 0.55, height: width * 0.55, borderRadius: 10 },
+  listContent: { paddingHorizontal: 15, paddingBottom: 20, paddingTop: 10 },
+  msgWrapper: { marginVertical: 5 },
+  bubble: { maxWidth: width * 0.78, padding: 12, borderRadius: 20 },
+  myBubble: { backgroundColor: "#6366f1", borderBottomRightRadius: 4 },
+  theirBubble: { backgroundColor: "#1e293b", borderBottomLeftRadius: 4 },
+  msgText: { fontSize: 15, lineHeight: 22 },
+  imageMsg: { width: width * 0.65, height: 250, borderRadius: 15 },
+  typingText: { color: "#94a3b8", fontStyle: "italic" },
+  meta: { flexDirection: "row", alignSelf: "flex-end", marginTop: 4, alignItems: "center" },
+  time: { fontSize: 10, color: "rgba(255,255,255,0.5)" },
 
-  typingDots: { flexDirection: "row", gap: 6 },
-  dot: { width: 7, height: 7, borderRadius: 7, backgroundColor: "#ccc" },
-
-  inputBar: {
+  inputArea: { flexDirection: "row", padding: 10, alignItems: "flex-end" },
+  inputContainer: {
+    flex: 1,
     flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#0f172a",
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.03,
-  },
-  textInput: {
-    flex: 1,
-    backgroundColor: "#27272A",
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.04,
+    backgroundColor: "#1e293b",
     borderRadius: 25,
-    fontSize: width * 0.038,
-    color: "#fff",
-    marginHorizontal: width * 0.02,
-  },
-  sendBtn: {
-    backgroundColor: "#22C55E",
-    padding: width * 0.035,
-    borderRadius: 25,
-  },
-  previewWrapper: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.9)",
-    justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: 10,
+    marginRight: 8,
+    minHeight: 48
   },
-  previewImage: { width: "90%", height: "90%" },
+  textInput: { flex: 1, color: "#fff", fontSize: 16, paddingVertical: 8, maxHeight: 100 },
+  utilBtn: { padding: 8 },
+  sendBtn: { width: 50, height: 50, borderRadius: 25, backgroundColor: "#6366f1", justifyContent: "center", alignItems: "center", elevation: 5 },
+
+  previewContainer: { flex: 1, backgroundColor: "#000", justifyContent: "center" },
+  fullImage: { width: "100%", height: "80%" },
+  closeModal: { position: "absolute", top: 50, right: 20, zIndex: 10 }
 });

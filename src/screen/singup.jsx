@@ -1,28 +1,27 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation } from "@react-navigation/native";
 import React, { useContext, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  ImageBackground,
   ActivityIndicator,
-  Image,
   useColorScheme,
+  StatusBar,
+  Dimensions,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { ChatContext } from "../component/contexapi";
-import api from "../component/basaxiosapi";
+import LinearGradient from "react-native-linear-gradient";
+import { TextInput, Surface, Provider as PaperProvider } from "react-native-paper";
+import { useNavigation } from "@react-navigation/native";
+import { ChatContext } from "../component/contexapi.jsx";
+import api from "../component/basaxiosapi.jsx";
 
-// ✅ Static background image & optional logo
-import bgImage from "../../assets/images/login.jpg"
-import logo from "../../assets/images/login.jpg"
+const { width } = Dimensions.get("window");
 
 const Sing = () => {
   const [username, setUsername] = useState("");
@@ -34,17 +33,19 @@ const Sing = () => {
   const [loading, setLoading] = useState(false);
 
   const navigation = useNavigation();
-  const { setMyUsername, updatePremium, setlogin } = useContext(ChatContext);
-
+  const { setMyUsername, updatePremium } = useContext(ChatContext);
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
+
+  const primaryColor = "#6366F1";
+  const secondaryColor = "#A855F7";
 
   const validate = () => {
     const newErrors = {};
     if (!username.trim()) newErrors.username = "Username is required";
     if (!password) newErrors.password = "Password is required";
-    else if (password.length < 6) newErrors.password = "Min 6 chars";
-    if (!confirmPassword) newErrors.confirmPassword = "Confirm password is required";
+    else if (password.length < 6) newErrors.password = "Min 6 characters";
+    if (!confirmPassword) newErrors.confirmPassword = "Confirm your password";
     else if (password !== confirmPassword)
       newErrors.confirmPassword = "Passwords do not match";
     setErrors(newErrors);
@@ -54,14 +55,12 @@ const Sing = () => {
   const handleSignup = async () => {
     if (!validate()) return;
     setLoading(true);
-    const lowerUsername = username.toLowerCase();
 
     try {
       const { data } = await api.post("/singup", {
-        username: lowerUsername,
+        username: username.toLowerCase().trim(),
         password,
       });
-      console.log('carating user', data)
 
       if (data.token) await AsyncStorage.setItem("tokenn", data.token);
       if (data.user?.username) {
@@ -69,7 +68,6 @@ const Sing = () => {
         setMyUsername(data.user.username);
       }
 
-      // ✅ Save premium info
       if (data.user?.premiumExpiry) {
         await AsyncStorage.setItem("premiumExpiry", data.user.premiumExpiry);
       }
@@ -78,206 +76,178 @@ const Sing = () => {
         updatePremium(data.user.isPremium, data.user.premiumExpiry);
       }
 
-      Alert.alert("✅ Signup successful! You got 2 days premium!");
-
-      navigation.navigate('createpassword')
-
-
+      Alert.alert("Success", "Signup successful! Welcome.");
+      navigation.navigate("createpassword");
     } catch (error) {
-      console.log(error);
-      Alert.alert("❌ Signup failed", "Please try again!");
+      Alert.alert("Signup Failed", "Could not create account. Try another username.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <PaperProvider>
+      <View style={styles.container}>
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: isDark ? "rgba(0,0,0,0.75)" : "rgba(255,255,255,0.9)" },
-          ]}
+        <LinearGradient
+          colors={isDark ? ["#0F172A", "#1E1E2E"] : ["#4F46E5", "#7C3AED", "#C026D3"]}
+          style={styles.gradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
         >
-          <Image source={logo} style={styles.logo} />
-          <Text style={[styles.title, { color: isDark ? "#fff" : "#0F172A" }]}>
-            Create Account
-          </Text>
-          <Text style={[styles.subtitle, { color: isDark ? "#CBD5E1" : "#475569" }]}>
-            Sign up to start chatting
-          </Text>
-
-          {/* Username */}
-          <View style={styles.inputWrapper}>
-            <Icon name="account-outline" size={22} color="#6B7280" style={{ marginRight: 8 }} />
-            <TextInput
-              style={[styles.input, { color: isDark ? "#fff" : "#111827" }]}
-              placeholder="Username"
-              placeholderTextColor="#9CA3AF"
-              value={username}
-              onChangeText={(text) => {
-                setUsername(text);
-                if (errors.username) setErrors((prev) => ({ ...prev, username: null }));
-              }}
-            />
-          </View>
-          {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
-
-          {/* Password */}
-          <View style={styles.inputWrapper}>
-            <Icon name="lock-outline" size={22} color="#6B7280" style={{ marginRight: 8 }} />
-            <TextInput
-              style={[styles.input, { color: isDark ? "#fff" : "#111827" }]}
-              placeholder="Password"
-              placeholderTextColor="#9CA3AF"
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                if (errors.password) setErrors((prev) => ({ ...prev, password: null }));
-              }}
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Icon
-                name={showPassword ? "eye-off-outline" : "eye-outline"}
-                size={22}
-                color="#6B7280"
-              />
-            </TouchableOpacity>
-          </View>
-          {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
-
-          {/* Confirm Password */}
-          <View style={styles.inputWrapper}>
-            <Icon name="lock-check-outline" size={22} color="#6B7280" style={{ marginRight: 8 }} />
-            <TextInput
-              style={[styles.input, { color: isDark ? "#fff" : "#111827" }]}
-              placeholder="Confirm Password"
-              placeholderTextColor="#9CA3AF"
-              secureTextEntry={!showConfirmPassword}
-              value={confirmPassword}
-              onChangeText={(text) => {
-                setConfirmPassword(text);
-                if (errors.confirmPassword)
-                  setErrors((prev) => ({ ...prev, confirmPassword: null }));
-              }}
-            />
-            <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-              <Icon
-                name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
-                size={22}
-                color="#6B7280"
-              />
-            </TouchableOpacity>
-          </View>
-          {errors.confirmPassword && (
-            <Text style={styles.errorText}>{errors.confirmPassword}</Text>
-          )}
-
-          {/* Signup Button */}
-          <TouchableOpacity
-            style={[styles.button, loading && { opacity: 0.7 }]}
-            onPress={handleSignup}
-            disabled={loading}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
           >
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign Up</Text>}
-          </TouchableOpacity>
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {/* Header Section - Matching Login */}
+              <View style={styles.header}>
+                <View style={styles.iconGlow}>
+                  <Icon name="account-plus-outline" size={50} color="#fff" />
+                </View>
+                <Text style={styles.brandTitle}>JOIN</Text>
+                <Text style={styles.brandSubtitle}>Create Your Secure Account</Text>
+              </View>
 
-          {/* Login Button */}
-          <TouchableOpacity
-            style={[styles.button, styles.altButton]}
-            onPress={() => navigation.navigate("Login")}
-            disabled={loading}
-          >
-            <Text style={[styles.buttonText, { color: "#0F172A" }]}>Login</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+              {/* Signup Card */}
+              <Surface
+                style={[
+                  styles.glassCard,
+                  { backgroundColor: isDark ? "rgba(30, 41, 59, 0.7)" : "rgba(255, 255, 255, 0.25)" }
+                ]}
+              >
+                {/* Username Input */}
+                <TextInput
+                  label="Username"
+                  mode="flat"
+                  value={username}
+                  onChangeText={(t) => {
+                    setUsername(t);
+                    if (errors.username) setErrors({ ...errors, username: null });
+                  }}
+                  error={!!errors.username}
+                  left={<TextInput.Icon icon="account-outline" color={isDark ? "#94A3B8" : "#fff"} />}
+                  style={styles.inputStyle}
+                  activeUnderlineColor={isDark ? primaryColor : "#fff"}
+                  textColor="#fff"
+                  placeholderTextColor="rgba(255,255,255,0.6)"
+                />
+                {errors.username && <Text style={styles.errorText}>{errors.username}</Text>}
 
-    </KeyboardAvoidingView>
+                {/* Password Input */}
+                <TextInput
+                  label="Password"
+                  mode="flat"
+                  value={password}
+                  secureTextEntry={!showPassword}
+                  onChangeText={(t) => {
+                    setPassword(t);
+                    if (errors.password) setErrors({ ...errors, password: null });
+                  }}
+                  error={!!errors.password}
+                  left={<TextInput.Icon icon="lock-outline" color={isDark ? "#94A3B8" : "#fff"} />}
+                  right={
+                    <TextInput.Icon
+                      icon={showPassword ? "eye-off" : "eye"}
+                      color={isDark ? "#94A3B8" : "#fff"}
+                      onPress={() => setShowPassword(!showPassword)}
+                    />
+                  }
+                  style={styles.inputStyle}
+                  activeUnderlineColor={isDark ? primaryColor : "#fff"}
+                  textColor="#fff"
+                />
+                {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
+                {/* Confirm Password Input */}
+                <TextInput
+                  label="Confirm Password"
+                  mode="flat"
+                  value={confirmPassword}
+                  secureTextEntry={!showConfirmPassword}
+                  onChangeText={(t) => {
+                    setConfirmPassword(t);
+                    if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: null });
+                  }}
+                  error={!!errors.confirmPassword}
+                  left={<TextInput.Icon icon="lock-check-outline" color={isDark ? "#94A3B8" : "#fff"} />}
+                  right={
+                    <TextInput.Icon
+                      icon={showConfirmPassword ? "eye-off" : "eye"}
+                      color={isDark ? "#94A3B8" : "#fff"}
+                      onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                    />
+                  }
+                  style={styles.inputStyle}
+                  activeUnderlineColor={isDark ? primaryColor : "#fff"}
+                  textColor="#fff"
+                />
+                {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
+
+                {/* Signup Button */}
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  onPress={handleSignup}
+                  disabled={loading}
+                  style={styles.btnContainer}
+                >
+                  <LinearGradient
+                    colors={[primaryColor, secondaryColor]}
+                    style={styles.loginBtn}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                  >
+                    {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginBtnText}>CREATE ACCOUNT</Text>}
+                  </LinearGradient>
+                </TouchableOpacity>
+
+                {/* Navigation to Login */}
+                <View style={styles.footer}>
+                  <Text style={{ color: "rgba(255,255,255,0.7)" }}>Already have an account?</Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("Login")}>
+                    <Text style={styles.signupText}> Sign In</Text>
+                  </TouchableOpacity>
+                </View>
+              </Surface>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </LinearGradient>
+      </View>
+    </PaperProvider>
   );
 };
 
 export default Sing;
 
 const styles = StyleSheet.create({
-  bgImage: {
-    flex: 1,
+  container: { flex: 1 },
+  gradient: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: "center", padding: 25 },
+  header: { alignItems: "center", marginBottom: 30 },
+  iconGlow: {
+    width: 90, height: 90, borderRadius: 45,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    justifyContent: "center", alignItems: "center",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.2)",
+    marginBottom: 15,
   },
-  scrollContainer: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 20,
+  brandTitle: { fontSize: 48, fontWeight: "900", color: "#fff", letterSpacing: 5 },
+  brandSubtitle: { fontSize: 14, color: "rgba(255,255,255,0.6)", fontWeight: "400", textTransform: 'uppercase', letterSpacing: 2 },
+  glassCard: {
+    borderRadius: 35, padding: 30, width: "100%",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+    overflow: "hidden", elevation: 12,
   },
-  card: {
-    width: "100%",
-    maxWidth: 380,
-    borderRadius: 20,
-    padding: 24,
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 5,
-    alignItems: "center",
-  },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    textAlign: "center",
-  },
-  subtitle: {
-    fontSize: 14,
-    marginBottom: 20,
-    textAlign: "center",
-  },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.15)",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-    paddingHorizontal: 12,
-    marginBottom: 16,
-    width: "100%",
-  },
-  input: {
-    flex: 1,
-    paddingVertical: Platform.OS === "ios" ? 14 : 10,
-  },
-  errorText: {
-    color: "#EF4444",
-    fontSize: 13,
-    marginBottom: 8,
-    alignSelf: "flex-start",
-  },
-  button: {
-    backgroundColor: "#2563EB",
-    width: "100%",
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  altButton: {
-    backgroundColor: "#fff",
-    marginTop: 12,
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 16,
-  },
+  inputStyle: { marginBottom: 5, backgroundColor: "transparent", fontSize: 16 },
+  errorText: { color: "#FFAAAA", fontSize: 12, marginBottom: 10, marginLeft: 5 },
+  btnContainer: { marginTop: 25 },
+  loginBtn: { height: 60, borderRadius: 18, justifyContent: "center", alignItems: "center" },
+  loginBtnText: { color: "#fff", fontSize: 18, fontWeight: "bold", letterSpacing: 2 },
+  footer: { flexDirection: "row", justifyContent: "center", marginTop: 30 },
+  signupText: { color: "#fff", fontWeight: "900", textDecorationLine: "underline" },
 });
