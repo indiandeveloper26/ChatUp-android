@@ -1,610 +1,260 @@
-
-
-// // import React, { useContext, useEffect, useRef } from "react";
-// // import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
-// // import { ChatContext } from "../component/contexapi";
-// // import Sound from "react-native-sound"; // local audio ke liye
-
-// // export default function IncomingCall() {
-// //     const { incomingCall, setIncomingCall, myUsername, socket } = useContext(ChatContext);
-// //     const ringtoneRef = useRef(null);
-
-// //     // Play ringtone jab incoming call aaye
-// //     useEffect(() => {
-// //         if (incomingCall) {
-// //             // Audio initialize karo
-// //             const ringtone = new Sound('incoming_call', Sound.MAIN_BUNDLE, (error) => {
-// //                 if (error) {
-// //                     console.log('Failed to load sound', error);
-// //                     return;
-// //                 }
-// //                 ringtone.setNumberOfLoops(-1); // loop
-// //                 ringtone.play();
-// //             });
-
-// //             ringtoneRef.current = ringtone; // <- Ye line missing thi
-
-// //         } else {
-// //             // Stop ringtone jab call accept/reject ho
-// //             if (ringtoneRef.current) {
-// //                 ringtoneRef.current.stop(() => ringtoneRef.current.release());
-// //                 ringtoneRef.current = null;
-// //             }
-// //         }
-
-// //         return () => {
-// //             if (ringtoneRef.current) {
-// //                 ringtoneRef.current.stop(() => ringtoneRef.current.release());
-// //                 ringtoneRef.current = null;
-// //             }
-// //         };
-// //     }, [incomingCall]);
-
-
-// //     const acceptCall = () => {
-// //         console.log("Call accepted from", incomingCall.from);
-// //         setIncomingCall(null);
-// //         if (ringtoneRef.current) {
-// //             ringtoneRef.current.stop(() => ringtoneRef.current.release());
-// //         }
-// //         // navigation.navigate('CallScreen', { withUser: incomingCall.from });
-// //     };
-
-// //     const rejectCall = () => {
-// //         socket.emit("reject-call", { from: myUsername, to: incomingCall.from });
-// //         setIncomingCall(null);
-// //         if (ringtoneRef.current) {
-// //             ringtoneRef.current.stop(() => ringtoneRef.current.release());
-// //         }
-// //     };
-
-// //     if (!incomingCall) return null;
-
-// //     return (
-// //         <Modal transparent={true} animationType="fade" visible={!!incomingCall}>
-// //             <View style={styles.overlay}>
-// //                 <View style={styles.card}>
-// //                     <Text style={styles.title}>
-// //                         {incomingCall.from} is calling you ({incomingCall.type})
-// //                     </Text>
-
-// //                     <View style={styles.buttons}>
-// //                         <TouchableOpacity style={[styles.button, styles.accept]} onPress={acceptCall}>
-// //                             <Text style={styles.buttonText}>Accept</Text>
-// //                         </TouchableOpacity>
-
-// //                         <TouchableOpacity style={[styles.button, styles.reject]} onPress={rejectCall}>
-// //                             <Text style={styles.buttonText}>Reject</Text>
-// //                         </TouchableOpacity>
-// //                     </View>
-// //                 </View>
-// //             </View>
-// //         </Modal>
-// //     );
-// // }
-
-// // const styles = StyleSheet.create({
-// //     overlay: {
-// //         flex: 1,
-// //         backgroundColor: "rgba(0,0,0,0.7)",
-// //         justifyContent: "center",
-// //         alignItems: "center",
-// //     },
-// //     card: {
-// //         backgroundColor: "#fff",
-// //         padding: 30,
-// //         borderRadius: 20,
-// //         width: "85%",
-// //         alignItems: "center",
-// //         shadowColor: "#000",
-// //         shadowOpacity: 0.3,
-// //         shadowRadius: 10,
-// //         shadowOffset: { width: 0, height: 5 },
-// //         elevation: 10,
-// //     },
-// //     title: {
-// //         fontSize: 18,
-// //         color: "#000",
-// //         textAlign: "center",
-// //         marginBottom: 20,
-// //         fontWeight: "600",
-// //     },
-// //     buttons: {
-// //         flexDirection: "row",
-// //         justifyContent: "space-between",
-// //         width: "100%",
-// //     },
-// //     button: {
-// //         flex: 1,
-// //         paddingVertical: 12,
-// //         marginHorizontal: 5,
-// //         borderRadius: 12,
-// //         alignItems: "center",
-// //     },
-// //     accept: { backgroundColor: "#4CAF50" },
-// //     reject: { backgroundColor: "#f44336" },
-// //     buttonText: {
-// //         color: "#fff",
-// //         fontWeight: "bold",
-// //         fontSize: 16,
-// //     },
-// // });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useContext, useEffect, useRef } from "react";
-// import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
-// import { ChatContext } from "../component/contexapi";
-// import Sound from "react-native-sound"; // local audio ke liye
-
-// export default function IncomingCall() {
-//     const { incomingCall, setIncomingCall, myUsername, socket } = useContext(ChatContext);
-//     const ringtoneRef = useRef(null);
-
-//     // Play ringtone jab incoming call aaye
-//     useEffect(() => {
-//         if (incomingCall) {
-//             // Ensure file 'incoming_call.mp3' Android me: android/app/src/main/res/raw/incoming_call.mp3
-//             // iOS: Xcode project me include
-//             const ringtone = new Sound('incoming_call.mp3', Sound.MAIN_BUNDLE, (error) => {
-//                 if (error) {
-//                     console.log('Failed to load sound', error);
-//                     return;
-//                 }
-//                 ringtone.setNumberOfLoops(-1); // loop
-//                 ringtone.play();
-//             });
-
-//             ringtoneRef.current = ringtone;
-
-//         } else {
-//             if (ringtoneRef.current) {
-//                 ringtoneRef.current.stop(() => ringtoneRef.current.release());
-//                 ringtoneRef.current = null;
-//             }
-//         }
-
-//         return () => {
-//             if (ringtoneRef.current) {
-//                 ringtoneRef.current.stop(() => ringtoneRef.current.release());
-//                 ringtoneRef.current = null;
-//             }
-//         };
-//     }, [incomingCall]);
-
-//     const acceptCall = () => {
-//         console.log("Call accepted from", incomingCall.from);
-//         setIncomingCall(null);
-
-//         if (ringtoneRef.current) {
-//             ringtoneRef.current.stop(() => ringtoneRef.current.release());
-//             ringtoneRef.current = null;
-//         }
-
-//         // Navigation to call screen example
-//         // navigation.navigate('CallScreen', { withUser: incomingCall.from });
-//     };
-
-//     const rejectCall = () => {
-//         socket.emit("reject-call", { from: myUsername, to: incomingCall.from });
-//         setIncomingCall(null);
-
-//         if (ringtoneRef.current) {
-//             ringtoneRef.current.stop(() => ringtoneRef.current.release());
-//             ringtoneRef.current = null;
-//         }
-//     };
-
-//     if (!incomingCall) return null;
-
-//     return (
-//         <Modal transparent={true} animationType="fade" visible={!!incomingCall}>
-//             <View style={styles.overlay}>
-//                 <View style={styles.card}>
-//                     <Text style={styles.title}>
-//                         {incomingCall.from} is calling you ({incomingCall.type})
-//                     </Text>
-
-//                     <View style={styles.buttons}>
-//                         <TouchableOpacity style={[styles.button, styles.accept]} onPress={acceptCall}>
-//                             <Text style={styles.buttonText}>Accept</Text>
-//                         </TouchableOpacity>
-
-//                         <TouchableOpacity style={[styles.button, styles.reject]} onPress={rejectCall}>
-//                             <Text style={styles.buttonText}>Reject</Text>
-//                         </TouchableOpacity>
-//                     </View>
-//                 </View>
-//             </View>
-//         </Modal>
-//     );
-// }
-
-// const styles = StyleSheet.create({
-//     overlay: {
-//         flex: 1,
-//         backgroundColor: "rgba(0,0,0,0.7)",
-//         justifyContent: "center",
-//         alignItems: "center",
-//     },
-//     card: {
-//         backgroundColor: "#fff",
-//         padding: 30,
-//         borderRadius: 20,
-//         width: "85%",
-//         alignItems: "center",
-//         shadowColor: "#000",
-//         shadowOpacity: 0.3,
-//         shadowRadius: 10,
-//         shadowOffset: { width: 0, height: 5 },
-//         elevation: 10,
-//     },
-//     title: {
-//         fontSize: 18,
-//         color: "#000",
-//         textAlign: "center",
-//         marginBottom: 20,
-//         fontWeight: "600",
-//     },
-//     buttons: {
-//         flexDirection: "row",
-//         justifyContent: "space-between",
-//         width: "100%",
-//     },
-//     button: {
-//         flex: 1,
-//         paddingVertical: 12,
-//         marginHorizontal: 5,
-//         borderRadius: 12,
-//         alignItems: "center",
-//     },
-//     accept: { backgroundColor: "#4CAF50" },
-//     reject: { backgroundColor: "#f44336" },
-//     buttonText: {
-//         color: "#fff",
-//         fontWeight: "bold",
-//         fontSize: 16,
-//     },
-// });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useContext, useEffect, useRef } from "react";
-// import { View, Text, TouchableOpacity, StyleSheet, Modal, Platform } from "react-native";
-// import { ChatContext } from "../component/contexapi";
-// import Sound from "react-native-sound";
-
-// export default function IncomingCall() {
-//     const { incomingCall, setIncomingCall, myUsername, socket } = useContext(ChatContext);
-//     const ringtoneRef = useRef(null);
-
-//     useEffect(() => {
-//         if (incomingCall) {
-//             const fileName = Platform.OS === "android" ? "ringtone.mp3" : "ringtone.mp3";
-
-//             const sound = new Sound(fileName, Sound.MAIN_BUNDLE, (error) => {
-//                 if (error) {
-//                     console.log("❌ Failed to load sound", error);
-//                     return;
-//                 }
-//                 sound.setNumberOfLoops(-1); // infinite loop
-//                 sound.play((success) => {
-//                     if (!success) console.log("Playback failed");
-//                 });
-//                 ringtoneRef.current = sound;
-//             });
-//         } else {
-//             // Stop ringtone when no call
-//             stopRingtone();
-//         }
-
-//         return () => stopRingtone();
-//     }, [incomingCall]);
-
-//     const stopRingtone = () => {
-//         if (ringtoneRef.current) {
-//             ringtoneRef.current.stop(() => {
-//                 ringtoneRef.current.release();
-//                 ringtoneRef.current = null;
-//             });
-//         }
-//     };
-
-//     const acceptCall = () => {
-//         console.log("✅ Call accepted from", incomingCall.from);
-//         stopRingtone();
-//         setIncomingCall(null);
-
-//         // Example: navigate to call screen
-//         // navigation.navigate("VideoCall", { withUser: incomingCall.from });
-//     };
-
-//     const rejectCall = () => {
-//         console.log("❌ Call rejected from", myUsername);
-//         socket.emit("reject-call", { from: myUsername, to: incomingCall.from });
-//         stopRingtone();
-//         setIncomingCall(null);
-//     };
-
-//     if (!incomingCall) return null;
-
-//     return (
-//         <Modal transparent animationType="fade" visible={!!incomingCall}>
-//             <View style={styles.overlay}>
-//                 <View style={styles.card}>
-//                     <Text style={styles.title}>
-//                         📞 {incomingCall.from} is calling you ({incomingCall.type})
-//                     </Text>
-
-//                     <View style={styles.buttons}>
-//                         <TouchableOpacity
-//                             style={[styles.button, styles.accept]}
-//                             onPress={acceptCall}
-//                         >
-//                             <Text style={styles.buttonText}>Accept</Text>
-//                         </TouchableOpacity>
-
-//                         <TouchableOpacity
-//                             style={[styles.button, styles.reject]}
-//                             onPress={rejectCall}
-//                         >
-//                             <Text style={styles.buttonText}>Reject</Text>
-//                         </TouchableOpacity>
-//                     </View>
-//                 </View>
-//             </View>
-//         </Modal>
-//     );
-// }
-
-// const styles = StyleSheet.create({
-//     overlay: {
-//         flex: 1,
-//         backgroundColor: "rgba(0,0,0,0.6)",
-//         justifyContent: "center",
-//         alignItems: "center",
-//     },
-//     card: {
-//         backgroundColor: "#fff",
-//         padding: 30,
-//         borderRadius: 20,
-//         width: "85%",
-//         alignItems: "center",
-//         shadowColor: "#000",
-//         shadowOpacity: 0.3,
-//         shadowRadius: 10,
-//         shadowOffset: { width: 0, height: 5 },
-//         elevation: 10,
-//     },
-//     title: {
-//         fontSize: 20,
-//         color: "#111",
-//         textAlign: "center",
-//         marginBottom: 25,
-//         fontWeight: "600",
-//     },
-//     buttons: {
-//         flexDirection: "row",
-//         justifyContent: "space-between",
-//         width: "100%",
-//     },
-//     button: {
-//         flex: 1,
-//         paddingVertical: 14,
-//         marginHorizontal: 8,
-//         borderRadius: 12,
-//         alignItems: "center",
-//     },
-//     accept: {
-//         backgroundColor: "#4CAF50",
-//     },
-//     reject: {
-//         backgroundColor: "#f44336",
-//     },
-//     buttonText: {
-//         color: "#fff",
-//         fontWeight: "bold",
-//         fontSize: 16,
-//     },
-// });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useContext, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Platform } from "react-native";
+import {
+    View, Text, TouchableOpacity, StyleSheet, Modal,
+    StatusBar, Animated, SafeAreaView, Platform
+} from "react-native";
 import { ChatContext } from "../component/contexapi";
 import Sound from "react-native-sound";
 import { useNavigation } from "@react-navigation/native";
 
-
 export default function IncomingCall() {
-    const { incomingCall, setIncomingCall, incomingUser, myUsername, socket } = useContext(ChatContext);
+    const { incomingCall, setIncomingCall, incomingUser, myUsername, calltype, socket } = useContext(ChatContext);
     const ringtoneRef = useRef(null);
-
-
-    // In useEffect cleanup, call with true
-
     const navigation = useNavigation();
+
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const scaleAnim = useRef(new Animated.Value(0.9)).current;
+
     useEffect(() => {
         if (incomingCall) {
-            const fileName = Platform.OS === "android" ? "ringtone.mp3" : "ringtone.mp3";
-            const sound = new Sound(fileName, Sound.MAIN_BUNDLE, (error) => {
-                if (error) {
-                    console.log("❌ Failed to load sound", error);
-                    return;
-                }
-                sound.setNumberOfLoops(-1);
-                sound.play();
-                ringtoneRef.current = sound;
-            });
-        } else {
-            stopRingtone();
-        }
+            // Entrance Animation
+            Animated.parallel([
+                Animated.timing(fadeAnim, {
+                    toValue: 1,
+                    duration: 400,
+                    useNativeDriver: true,
+                }),
+                Animated.spring(scaleAnim, {
+                    toValue: 1,
+                    friction: 5,
+                    useNativeDriver: true,
+                })
+            ]).start();
 
-        return () => stopRingtone(true); // release only on unmount
+            const sound = new Sound("ringtone.mp3", Sound.MAIN_BUNDLE, (error) => {
+                if (!error) {
+                    sound.setNumberOfLoops(-1);
+                    sound.play();
+                    ringtoneRef.current = sound;
+                }
+            });
+        }
+        return () => stopRingtone(true);
     }, [incomingCall]);
+
     const stopRingtone = (shouldRelease = false) => {
         if (ringtoneRef.current) {
-            try {
-                ringtoneRef.current.stop(() => {
-                    if (shouldRelease) {
-                        ringtoneRef.current.release();
-                        ringtoneRef.current = null;
-                    }
-                });
-            } catch (e) {
-                console.log("⚠️ Stop error ignored:", e.message);
-            }
+            ringtoneRef.current.stop(() => {
+                if (shouldRelease) {
+                    ringtoneRef.current.release();
+                    ringtoneRef.current = null;
+                }
+            });
         }
     };
 
     const acceptCall = () => {
-        try {
-            console.log("✅ Call accepted from", { from: myUsername, to: incomingUser });
-            socket.emit("accept-call", { from: myUsername, to: incomingUser });
-            stopRingtone();
-            setIncomingCall(null);
-            navigation.navigate('videoroom', { userId: incomingUser })
-        } catch (error) {
-            console.log(error)
-        }
+        socket.emit("accept-call", { from: myUsername, to: incomingUser });
+        stopRingtone();
+        setIncomingCall(null);
 
-        // Example: navigate to video call screen
-        // navigation.navigate("VideoCall", { withUser: incomingCall.from });
+
+        if (calltype === 'video') {
+            navigation.navigate('videoroom', { userId: incomingUser });
+        } else {
+            navigation.navigate('AudioCall', { userId: incomingUser });
+        }
     };
 
     const rejectCall = () => {
-        // console.log("❌ Call rejected by", myUsername);
-        // console.log(JSON.stringify(incomingUser))
         socket.emit("end-call", { from: myUsername, to: incomingUser });
-        // stopRingtone();
+        stopRingtone();
         setIncomingCall(null);
     };
 
     if (!incomingCall) return null;
 
     return (
-        <Modal transparent animationType="fade" visible={!!incomingCall}>
-            <View style={styles.overlay}>
-                <View style={styles.card}>
-                    <Text style={styles.title}>
-                        📞 {incomingCall.from} is calling you ({incomingUser})
-                    </Text>
+        <Modal transparent visible={!!incomingCall} animationType="none">
+            <StatusBar barStyle="light-content" backgroundColor="#0A0A0A" />
+            <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
+                <SafeAreaView style={styles.safeArea}>
 
-                    <View style={styles.buttons}>
-                        <TouchableOpacity style={[styles.button, styles.accept]} onPress={acceptCall}>
-                            <Text style={styles.buttonText}>Accept</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={[styles.button, styles.reject]} onPress={rejectCall}>
-                            <Text style={styles.buttonText}>Reject</Text>
-                        </TouchableOpacity>
+                    {/* Top Section */}
+                    <View style={styles.header}>
+                        <View style={styles.badge}>
+                            <View style={styles.dot} />
+                            <Text style={styles.statusText}>
+                                INCOMING {calltype?.toUpperCase()} CALL
+                            </Text>
+                        </View>
+                        <Text style={styles.userNameText} numberOfLines={1}>
+                            {incomingUser || "Unknown User"}
+                        </Text>
+                        <Text style={styles.subText}>App Audio...</Text>
                     </View>
-                </View>
-            </View>
+
+                    {/* Minimalist Center Piece */}
+                    <Animated.View style={[styles.centerSection, { transform: [{ scale: scaleAnim }] }]}>
+                        <View style={styles.outerCircle}>
+                            <View style={styles.innerCircle}>
+                                <Text style={styles.initialText}>
+                                    {incomingUser?.charAt(0).toUpperCase() || "?"}
+                                </Text>
+                            </View>
+                        </View>
+                    </Animated.View>
+
+                    {/* Actions Section */}
+                    <View style={styles.footer}>
+                        <View style={styles.buttonContainer}>
+                            {/* Decline */}
+                            <View style={styles.actionWrapper}>
+                                <TouchableOpacity
+                                    style={[styles.mainBtn, styles.declineBg]}
+                                    onPress={rejectCall}
+                                    activeOpacity={0.7}
+                                >
+                                    <Text style={styles.btnIcon}>✕</Text>
+                                </TouchableOpacity>
+                                <Text style={styles.labelText}>Decline</Text>
+                            </View>
+
+                            {/* Accept */}
+                            <View style={styles.actionWrapper}>
+                                <TouchableOpacity
+                                    style={[styles.mainBtn, styles.acceptBg]}
+                                    onPress={acceptCall}
+                                    activeOpacity={0.7}
+                                >
+                                    <Text style={styles.btnIcon}>✓</Text>
+                                </TouchableOpacity>
+                                <Text style={styles.labelText}>Accept</Text>
+                            </View>
+                        </View>
+                    </View>
+
+                </SafeAreaView>
+            </Animated.View>
         </Modal>
     );
 }
 
 const styles = StyleSheet.create({
-    overlay: {
+    container: {
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.6)",
-        justifyContent: "center",
-        alignItems: "center",
+        backgroundColor: "#0A0A0A", // Rich deep black
     },
-    card: {
-        backgroundColor: "#fff",
-        padding: 30,
+    safeArea: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 50,
+    },
+    header: {
+        alignItems: 'center',
+        paddingHorizontal: 20,
+    },
+    badge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255,255,255,0.05)',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
         borderRadius: 20,
-        width: "85%",
-        alignItems: "center",
-        shadowColor: "#000",
-        shadowOpacity: 0.3,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 5 },
-        elevation: 10,
+        marginBottom: 15,
     },
-    title: {
-        fontSize: 20,
-        color: "#111",
-        textAlign: "center",
-        marginBottom: 25,
-        fontWeight: "600",
+    dot: {
+        width: 6,
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: '#30D158',
+        marginRight: 8,
     },
-    buttons: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        width: "100%",
+    statusText: {
+        color: 'rgba(255,255,255,0.5)',
+        fontSize: 11,
+        fontWeight: 'bold',
+        letterSpacing: 1.5,
     },
-    button: {
-        flex: 1,
-        paddingVertical: 14,
-        marginHorizontal: 8,
-        borderRadius: 12,
-        alignItems: "center",
+    userNameText: {
+        color: '#FFFFFF',
+        fontSize: 38,
+        fontWeight: '200', // Sleek light font
+        textAlign: 'center',
     },
-    accept: { backgroundColor: "#4CAF50" },
-    reject: { backgroundColor: "#f44336" },
-    buttonText: {
-        color: "#fff",
-        fontWeight: "bold",
+    subText: {
+        color: 'rgba(255,255,255,0.3)',
         fontSize: 16,
+        marginTop: 8,
     },
+    centerSection: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    outerCircle: {
+        width: 140,
+        height: 140,
+        borderRadius: 70,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.1)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    innerCircle: {
+        width: 110,
+        height: 110,
+        borderRadius: 55,
+        backgroundColor: '#111',
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...Platform.select({
+            ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.5, shadowRadius: 10 },
+            android: { elevation: 10 }
+        })
+    },
+    initialText: {
+        color: '#FFF',
+        fontSize: 45,
+        fontWeight: '100',
+    },
+    footer: {
+        width: '100%',
+        paddingBottom: 40,
+    },
+    buttonContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-evenly',
+        alignItems: 'center',
+        width: '100%',
+    },
+    actionWrapper: {
+        alignItems: 'center',
+    },
+    mainBtn: {
+        width: 75,
+        height: 75,
+        borderRadius: 40,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    declineBg: {
+        backgroundColor: '#FF3B30',
+    },
+    acceptBg: {
+        backgroundColor: '#30D158',
+    },
+    btnIcon: {
+        color: '#FFF',
+        fontSize: 28,
+        fontWeight: '300',
+    },
+    labelText: {
+        color: '#FFF',
+        fontSize: 14,
+        opacity: 0.5,
+        fontWeight: '500',
+    }
 });

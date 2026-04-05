@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useContext } from "react";
-import { View, TouchableOpacity, Text, StyleSheet, Animated, SafeAreaView, StatusBar, Dimensions } from "react-native";
+import { View, TouchableOpacity, Text, StyleSheet, Animated, SafeAreaView, StatusBar, Dimensions, Platform } from "react-native";
 import { mediaDevices, RTCPeerConnection } from "react-native-webrtc";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
@@ -10,10 +10,11 @@ const configuration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] }
 
 export default function AudioCall({ route }) {
     const { fromUser, toUser } = route.params;
-    const { socket, myUsername } = useContext(ChatContext);
+    const { socket, myUsername, roomid, incomingUser } = useContext(ChatContext);
     const navigation = useNavigation();
 
-    const roomId = '123456';
+    const roomId = roomid;
+
     const pc = useRef(new RTCPeerConnection(configuration));
     const [localStream, setLocalStream] = useState(null);
     const [remoteStream, setRemoteStream] = useState(null);
@@ -91,8 +92,8 @@ export default function AudioCall({ route }) {
     const startPulseAnimation = () => {
         pulseLoop.current = Animated.loop(
             Animated.sequence([
-                Animated.timing(pulseAnim, { toValue: 1.4, duration: 1200, useNativeDriver: true }),
-                Animated.timing(pulseAnim, { toValue: 1, duration: 1200, useNativeDriver: true }),
+                Animated.timing(pulseAnim, { toValue: 1.5, duration: 1500, useNativeDriver: true }),
+                Animated.timing(pulseAnim, { toValue: 1, duration: 1500, useNativeDriver: true }),
             ])
         );
         pulseLoop.current.start();
@@ -132,52 +133,69 @@ export default function AudioCall({ route }) {
 
     return (
         <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="light-content" />
+            <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-            {/* Top Section: Info */}
-            <View style={styles.topSection}>
-                <Icon name="lock-closed" size={14} color="#94a3b8" />
-                <Text style={styles.encryptionText}>End-to-end encrypted</Text>
+            {/* Top Bar */}
+            <View style={styles.header}>
+                <View style={styles.secureBadge}>
+                    <Icon name="shield-checkmark" size={12} color="#10b981" />
+                    <Text style={styles.encryptionText}>SECURE CALL</Text>
+                </View>
             </View>
 
-            {/* Middle Section: Avatar & Pulse */}
+            {/* Middle Section: Premium Avatar Design */}
             <View style={styles.avatarSection}>
-                {!connected && (
-                    <Animated.View style={[styles.pulseCircle, { transform: [{ scale: pulseAnim }] }]} />
-                )}
-                <View style={styles.avatarContainer}>
-                    <Text style={styles.avatarLetter}>{toUser?.charAt(0).toUpperCase()}</Text>
+                <View style={styles.mainCircleContainer}>
+                    {!connected && (
+                        <>
+                            <Animated.View style={[styles.pulseCircle, { transform: [{ scale: pulseAnim }], opacity: 0.3 }]} />
+                            <Animated.View style={[styles.pulseCircle, { transform: [{ scale: Animated.multiply(pulseAnim, 0.8) }], opacity: 0.5 }]} />
+                        </>
+                    )}
+                    <View style={styles.avatarGlowBorder}>
+                        <View style={styles.avatarContainer}>
+                            <Text style={styles.avatarLetter}>
+                                {(incomingUser || toUser)?.charAt(0).toUpperCase()}
+                            </Text>
+                        </View>
+                    </View>
                 </View>
 
-                <Text style={styles.userName}>{toUser}</Text>
-                <Text style={styles.statusText}>
-                    {connected ? formatTime(callTime) : "Calling..."}
-                </Text>
+                <View style={styles.infoContainer}>
+                    <Text style={styles.userName}>{incomingUser || toUser}</Text>
+                    <View style={styles.statusBadge}>
+                        <Text style={styles.statusText}>
+                            {connected ? formatTime(callTime) : "RINGING..."}
+                        </Text>
+                    </View>
+                </View>
             </View>
 
-            {/* Bottom Section: Controls */}
+            {/* Bottom Controls: Sleek Panel */}
             <View style={styles.bottomSection}>
-                <View style={styles.controlsRow}>
-                    {/* Speaker Button */}
-                    <TouchableOpacity
-                        style={[styles.iconBtn, isSpeaker && styles.activeBtn]}
-                        onPress={() => setIsSpeaker(!isSpeaker)}
-                    >
-                        <Icon name={isSpeaker ? "volume-high" : "volume-medium-outline"} size={26} color={isSpeaker ? "#000" : "#fff"} />
-                    </TouchableOpacity>
+                <View style={styles.glassPanel}>
+                    <View style={styles.controlsRow}>
+                        {/* Speaker */}
+                        <TouchableOpacity
+                            style={[styles.iconBtn, isSpeaker && styles.activeBtn]}
+                            onPress={() => setIsSpeaker(!isSpeaker)}
+                        >
+                            <Icon name={isSpeaker ? "volume-high" : "volume-medium-outline"} size={24} color={isSpeaker ? "#000" : "#fff"} />
+                        </TouchableOpacity>
 
-                    {/* End Call Button */}
-                    <TouchableOpacity style={styles.endCallBtn} onPress={endCall}>
-                        <Icon name="call" size={32} color="#fff" style={{ transform: [{ rotate: "135deg" }] }} />
-                    </TouchableOpacity>
+                        {/* End Call (Center & Large) */}
+                        <TouchableOpacity style={styles.endCallBtn} onPress={endCall}>
+                            <Icon name="call" size={32} color="#fff" style={{ transform: [{ rotate: "135deg" }] }} />
+                        </TouchableOpacity>
 
-                    {/* Mute Button */}
-                    <TouchableOpacity
-                        style={[styles.iconBtn, isMuted && styles.activeBtn]}
-                        onPress={toggleMute}
-                    >
-                        <Icon name={isMuted ? "mic-off" : "mic-outline"} size={26} color={isMuted ? "#000" : "#fff"} />
-                    </TouchableOpacity>
+                        {/* Mute */}
+                        <TouchableOpacity
+                            style={[styles.iconBtn, isMuted && styles.activeBtn]}
+                            onPress={toggleMute}
+                        >
+                            <Icon name={isMuted ? "mic-off" : "mic-outline"} size={24} color={isMuted ? "#000" : "#fff"} />
+                        </TouchableOpacity>
+                    </View>
                 </View>
             </View>
         </SafeAreaView>
@@ -185,60 +203,95 @@ export default function AudioCall({ route }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#0f172a" }, // Darker premium navy
-    topSection: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 20 },
-    encryptionText: { color: "#94a3b8", fontSize: 12, marginLeft: 5 },
+    container: { flex: 1, backgroundColor: "#020617" }, // Pure deep navy/black
+    header: { alignItems: 'center', marginTop: 20 },
+    secureBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255,255,255,0.05)',
+        paddingHorizontal: 12,
+        paddingVertical: 5,
+        borderRadius: 20
+    },
+    encryptionText: { color: "#64748b", fontSize: 10, fontWeight: '800', marginLeft: 6, letterSpacing: 1 },
 
     avatarSection: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    pulseCircle: {
-        width: 200,
-        height: 200,
-        borderRadius: 100,
-        backgroundColor: "rgba(99, 102, 241, 0.2)", // Indigo pulse
-        position: "absolute"
-    },
-    avatarContainer: {
-        width: 140,
-        height: 140,
-        borderRadius: 70,
-        backgroundColor: "#6366f1",
+    mainCircleContainer: {
+        width: 260,
+        height: 260,
         justifyContent: 'center',
         alignItems: 'center',
-        elevation: 10,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 5 },
-        shadowOpacity: 0.3,
-        shadowRadius: 10,
     },
-    avatarLetter: { color: "#fff", fontSize: 60, fontWeight: 'bold' },
-    userName: { color: "#fff", fontSize: 28, fontWeight: "700", marginTop: 25 },
-    statusText: { color: "#94a3b8", fontSize: 18, marginTop: 10, fontWeight: '500' },
+    pulseCircle: {
+        width: 180,
+        height: 180,
+        borderRadius: 90,
+        backgroundColor: "#6366f1",
+        position: "absolute"
+    },
+    avatarGlowBorder: {
+        width: 160,
+        height: 160,
+        borderRadius: 80,
+        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(99, 102, 241, 0.3)',
+    },
+    avatarContainer: {
+        width: 130,
+        height: 130,
+        borderRadius: 65,
+        backgroundColor: "#1e1b4b", // Dark indigo
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor: "#6366f1",
+        ...Platform.select({
+            ios: { shadowColor: "#6366f1", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 20 },
+            android: { elevation: 20 },
+        }),
+    },
+    avatarLetter: { color: "#fff", fontSize: 60, fontWeight: '200' },
+
+    infoContainer: { alignItems: 'center', marginTop: 40 },
+    userName: { color: "#fff", fontSize: 32, fontWeight: "300", letterSpacing: 1 },
+    statusBadge: { marginTop: 10 },
+    statusText: { color: "#6366f1", fontSize: 14, fontWeight: '700', letterSpacing: 3 },
 
     bottomSection: {
-        paddingBottom: 50,
-        paddingHorizontal: 30,
-        backgroundColor: "rgba(30, 41, 59, 0.8)",
-        borderTopLeftRadius: 40,
-        borderTopRightRadius: 40,
-        paddingTop: 30
+        paddingHorizontal: 25,
+        paddingBottom: 40,
     },
-    controlsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    glassPanel: {
+        backgroundColor: "rgba(30, 41, 59, 0.5)",
+        borderRadius: 40,
+        paddingVertical: 20,
+        paddingHorizontal: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
+    },
+    controlsRow: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
     iconBtn: {
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: "#334155",
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        backgroundColor: "rgba(255,255,255,0.1)",
         justifyContent: 'center',
         alignItems: 'center'
     },
-    activeBtn: { backgroundColor: "#fff" }, // Jab active ho to white background
+    activeBtn: { backgroundColor: "#fff" },
     endCallBtn: {
         width: 75,
         height: 75,
-        borderRadius: 37.5,
+        borderRadius: 40,
         backgroundColor: "#ef4444",
         justifyContent: 'center',
         alignItems: 'center',
-        elevation: 5
+        shadowColor: "#ef4444",
+        shadowOpacity: 0.5,
+        shadowRadius: 15,
+        elevation: 10
     }
 });

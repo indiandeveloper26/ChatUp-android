@@ -8,12 +8,18 @@ import { useNavigation } from "@react-navigation/native";
 const { width, height } = Dimensions.get("window");
 const configuration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
-export default function VideoCall({ route }) {
-    const { roomid } = route.params;
-    // Note: Maine yahan 'roomid' use kiya hai jo params se aa raha hai, static '123456' nahi.
-    const ROOM_ID = roomid || '123456';
+export default function VideoCall() {
 
-    const { socket } = useContext(ChatContext);
+    const { socket, roomid } = useContext(ChatContext);
+    // const { roomid } = route.params;
+    // Note: Maine yahan 'roomid' use kiya hai jo params se aa raha hai, static '123456' nahi.
+    const ROOM_ID = roomid
+
+
+
+    console.log('roomid here ', roomid)
+
+
     const navigation = useNavigation();
 
     const pc = useRef(new RTCPeerConnection(configuration));

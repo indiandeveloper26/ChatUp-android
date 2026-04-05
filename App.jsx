@@ -120,10 +120,10 @@ function MainApp({ children }) {
         >
 
           <>
-            <Stack.Screen name="Home" component={CalculatorScreen} />
-            <Stack.Screen name="Login" component={Login} />
+            {/* <Stack.Screen name="Home" component={CalculatorScreen} /> */}
+            {/* <Stack.Screen name="Login" component={Login} />
             <Stack.Screen name="Sing" component={Sing} />
-            <Stack.Screen name="createpassword" component={CreatePasswordScreen} />
+            <Stack.Screen name="createpassword" component={CreatePasswordScreen} /> */}
             <Stack.Screen name="ChatList" component={BottomTabNavigator} />
             <Stack.Screen name="SearchUser" component={SearchBar} />
             <Stack.Screen name="ChatRoom" component={ChatRoom}

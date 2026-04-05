@@ -31,10 +31,12 @@ export const ChatProvider = ({ children, }) => {
   const [incomingCall, setIncomingCall] = useState(false);
   const [activechatrom, setactivechatrom] = useState(true);
   const [cureentscren, setscrenname] = useState([]);
+  const [calltype, setcalltype] = useState(null)
   const [userdata, setuserdata] = useState()
   const [setcurrenuser, setsetcurrenuser] = useState(null)
   const [acceptedCall, setAcceptedCall] = useState(false);
   const [incomingUser, setIncomingUser] = useState('');
+  const [roomid, setroomid] = useState(null)
   const [groupMessages, setGroupMessages] = useState({}); // groupId: [messages]
   // ChatContext.js
   // null ya username
@@ -186,10 +188,12 @@ export const ChatProvider = ({ children, }) => {
 
   // Incoming call events
   useEffect(() => {
-    const handleIncomingCall = ({ from }) => {
-      console.log('incomig call', from)
+    const handleIncomingCall = ({ from, callType, roomId }) => {
+      console.log('incomig call', callType, roomId, from)
       setIncomingUser(from);
+      setcalltype(callType)
       setIncomingCall(true);
+      setroomid(roomId)
     };
 
 
@@ -388,12 +392,16 @@ export const ChatProvider = ({ children, }) => {
       setIncomingUser,
       setIncomingCall,
       updatePremium,
+      setroomid,
       setcurrenuser,
       setsetcurrenuser,
+
+      roomid,
       incomingUser,
       incomingCall,
       acceptedCall,
       premiumExpiry,
+      calltype,
       groupMessages,
       cureentscren, setscrenname,
       joinGroup,
